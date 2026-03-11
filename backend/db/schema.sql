@@ -1,0 +1,50 @@
+-- Enums to avoid 0/1 true/false values for binary db entries
+CREATE TYPE user_type AS ENUM ('standard', 'recruiter');
+CREATE TYPE verdict_type AS ENUM ('pass', 'fail');
+
+-- ON DELETE CASCADE enforces existence of information
+-- aids the administrator user role 
+-- deleted/banned accounts have all related information also deleted
+
+CREATE TABLE users (
+    user_id     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email       VARCHAR(255) NOT NULL UNIQUE,
+    google_id   VARCHAR(255) NOT NULL UNIQUE,
+    user_type   user_type NOT NULL DEFAULT 'standard',
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE resume_groups (
+    group_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    job_title   VARCHAR(255) NOT NULL,
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE resumes (
+    resume_id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    group_id            UUID NOT NULL REFERENCES resume_groups(group_id) ON DELETE CASCADE,
+    version             INTEGER NOT NULL DEFAULT 1, -- likely to be user defined
+    file_url            VARCHAR(255) NOT NULL,
+    aggregated_feedback TEXT,
+    upload_date         TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (group_id, version) -- can't have more than one per title/version
+);
+
+CREATE TABLE reviews (
+    review_id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    resume_id       UUID NOT NULL REFERENCES resumes(resume_id) ON DELETE CASCADE,
+    reviewer_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    verdict         verdict_type NOT NULL,
+    feedback        TEXT,
+    review_duration INTEGER NOT NULL,
+    created_at      TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE awards (
+    award_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    award_name  VARCHAR(255) NOT NULL,
+    award_type  VARCHAR(255),
+    awarded_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
