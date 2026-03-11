@@ -1,0 +1,39 @@
+services: 
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports: 
+      - "8080:8080"
+    env_file:
+      - ./backend/.env 
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - db 
+
+  frontend:
+    build: ./glance 
+    restart: unless-stopped 
+    ports: 
+      - "4200:4200"
+    volumes:
+      - ./glance:/app 
+      - /app/node_modules 
+    depends_on:
+      - backend 
+
+volumes:
+  pgdata:
