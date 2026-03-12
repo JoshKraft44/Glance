@@ -4,6 +4,8 @@ require('dotenv').config();
 // web framework stuff - default
 const express = require('express');
 const cors = require('cors');
+// path to db image
+const pool = require('../db/db');
 
 // app instance
 const app = express();
@@ -15,6 +17,16 @@ app.use(express.json());
 
 // health check - just to make sure backend is running
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+// db health check - confirms backend can reach the database, same as above
+app.get('/api/health/db', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok' });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: err.message });
+  }
+});
 
 // ROUTES GO HERE
 // app.use('/api/users', require('../routes/users'));
