@@ -9,3 +9,11 @@ The list of possible job titles is endlessly comprehensive and would be incredib
 "Generate a comprehensive list of as many job titles as you can, but ensure the titles are not overly specialized. For instance, I don't care about python database manager, software engineer will encapsulate all of those, though project manager should probably be separate. It should encompass as many scopes of work as possible. The list should be rather huge. Take your time doing this. Give me this list as a json object."
 
 Exact file can be found in backend/db/job_titles.json
+
+## Feedback Seeds
+
+The list of possible feedback sentences for a given resume review is difficult to generate. Since there is nothing structural generated, and it is a tedious task, a prompt was used to generate 30 separate feedback sentences for both a positive and negative possible feedback for the seeded version of our database:
+
+"Generate around 30 strictly two sentence generalized possible positive feedback on a resume. They can be about any aspect of it, but something a recruiter might say as a feedback after seeing a resume after 10-20 seconds. I also need a list of 30 negative feedback sentences"
+
+Exact output is under `POSITIVE_FEEDBACK_OPTIONS` and `NEGATIVE_FEEDBACK_OPTIONS` which can be found in backend/db/seed.js
