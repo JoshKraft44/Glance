@@ -1,0 +1,211 @@
+﻿<div class="profile-page">
+  <header class="dashboard-navbar">
+    <div class="brand">
+      <img src="/assets/glance-logo.png" alt="Glance logo" class="brand-icon" />
+      <span class="brand-name">Glance</span>
+    </div>
+
+    <nav class="dashboard-nav">
+      <a class="nav-link" routerLink="/dashboard">Dashboard</a>
+      <a class="nav-link" routerLink="/review">Review</a>
+      <div class="profile-icon active">ðŸ‘¤</div>
+    </nav>
+  </header>
+
+  <main class="profile-main">
+    <section class="summary-card">
+      <button class="continue-btn">Continue Reviewing</button>
+
+      <div class="user-header">
+        <div class="user-info">
+          <div class="name-section">
+            <h1 *ngIf="!isEditing">{{ userName }}</h1>
+            <input
+              *ngIf="isEditing"
+              type="text"
+              [(ngModel)]="tempUserName"
+              class="edit-input name-input"
+              placeholder="Enter your name"
+            />
+            <button
+              *ngIf="!isEditing"
+              class="edit-btn"
+              (click)="startEditing()"
+              title="Edit profile"
+            >
+              <i class="fas fa-edit"></i>
+            </button>
+          </div>
+
+          <div class="bio-section">
+            <p *ngIf="!isEditing" class="user-bio">{{ userBio }}</p>
+            <textarea
+              *ngIf="isEditing"
+              [(ngModel)]="tempUserBio"
+              class="edit-input bio-input"
+              placeholder="Tell us about yourself"
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div *ngIf="isEditing" class="edit-actions">
+            <button class="save-btn" (click)="saveChanges()">Save</button>
+            <button class="cancel-btn" (click)="cancelEditing()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Reputation Score</div>
+          <div class="summary-value orange">{{ stats.reputationScore }}</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Total Reviews</div>
+          <div class="summary-value">{{ stats.totalReviews }}</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Current Streak</div>
+          <div class="summary-value orange">{{ stats.currentStreak }}</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Helpful Votes</div>
+          <div class="summary-value">{{ stats.helpfulVotes }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="profile-grid">
+      <div class="left-column">
+        <div class="panel">
+          <h2>Performance Rates</h2>
+
+          <div class="perf-grid">
+            <div class="perf-card blue-light">
+              <div class="perf-title">Keep Rate</div>
+              <div class="perf-number">{{ performance.keepRate }}%</div>
+              <div class="mini-bar">
+                <div class="mini-fill green" [style.width.%]="performance.keepRate"></div>
+              </div>
+              <div class="perf-sub">Above average rating</div>
+            </div>
+
+            <div class="perf-card gray-light">
+              <div class="perf-title">Avg Review Time</div>
+              <div class="perf-number">{{ performance.avgReviewTime }}s</div>
+              <div class="perf-sub">Within optimal range (7-10s)</div>
+            </div>
+
+            <div class="perf-card blue-soft">
+              <div class="perf-title">Reviews This Week</div>
+              <div class="perf-number">{{ performance.reviewsThisWeek }}</div>
+              <div class="perf-sub">+8 from last week</div>
+            </div>
+
+            <div class="perf-card green-soft">
+              <div class="perf-title">Feedback Quality</div>
+              <div class="perf-number">{{ performance.feedbackQuality }}</div>
+              <div class="perf-sub">Based on helpful votes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Recent Activity</h2>
+
+          <div *ngIf="recentActivity.length > 0">
+            <div
+              class="activity-item"
+              *ngFor="let item of recentActivity"
+            >
+              <div>
+                <div class="activity-title">{{ item.title }}</div>
+                <div class="activity-date">{{ item.date }}</div>
+              </div>
+
+              <span
+                class="verdict"
+                [class.keep]="item.verdict === 'Keep'"
+                [class.trash]="item.verdict === 'Trash'"
+              >
+                {{ item.verdict }}
+              </span>
+            </div>
+          </div>
+
+          <div *ngIf="recentActivity.length === 0" class="empty-state">
+            <i class="fas fa-history text-4xl text-slate-300 mb-2"></i>
+            <p class="text-slate-500">No recent activity</p>
+            <p class="text-sm text-slate-400">Your review history will appear here</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="panel">
+          <h2>Badges</h2>
+
+          <div class="badges-grid" *ngIf="badges.length > 0">
+            <div
+              class="badge-card"
+              *ngFor="let badge of badges"
+              [class.earned]="badge.earned"
+              [class.highlight]="badge.highlight"
+              [class.locked]="!badge.earned"
+            >
+              <div class="badge-icon">{{ badge.icon }}</div>
+              <div class="badge-name">{{ badge.name }}</div>
+            </div>
+          </div>
+
+          <div *ngIf="badges.length === 0" class="empty-state">
+            <i class="fas fa-medal text-4xl text-slate-300 mb-2"></i>
+            <p class="text-slate-500">No badges earned yet</p>
+            <p class="text-sm text-slate-400">Start reviewing resumes to unlock achievements</p>
+          </div>
+        </div>
+
+        <div class="bottom-cards">
+          <div class="level-card">
+            <div class="level-title">Current Level</div>
+            <div class="level-value">Level {{ level.currentLevel }}</div>
+            <div class="level-sub">{{ level.levelTitle }}</div>
+            <div class="level-note" *ngIf="hasUploadedResume">
+              {{ level.reviewsToNext }} more reviews to unlock next badge and ranking level
+            </div>
+            <div class="level-note" *ngIf="!hasUploadedResume">
+              Upload your first resume to start reviewing and earning levels
+            </div>
+          </div>
+
+          <div class="impact-card">
+            <div class="impact-title">Your Impact</div>
+
+            <div class="impact-row">
+              <span>Resumes Reviewed</span>
+              <strong>{{ impact.resumesReviewed }}</strong>
+            </div>
+
+            <div class="impact-row">
+              <span>Helpful Feedback</span>
+              <strong>{{ impact.helpfulFeedback }}</strong>
+            </div>
+
+            <div class="impact-row">
+              <span>People Helped</span>
+              <strong>{{ impact.peopleHelped }}</strong>
+            </div>
+
+            <p class="impact-note">
+              Keep up the great work! Your feedback is making a difference
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+

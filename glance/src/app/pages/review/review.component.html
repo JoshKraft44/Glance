@@ -1,0 +1,41 @@
+﻿<div class="review-page">
+  <header class="review-navbar">
+    <div class="brand">
+      <img src="/assets/glance-logo.png" alt="Glance logo" class="brand-icon" />
+      <span class="brand-name">Glance</span>
+    </div>
+
+    <nav class="review-nav">
+      <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+      <a routerLink="/review" class="nav-link active">Review</a>
+      <a routerLink="/profile" class="profile-icon">ðŸ‘¤</a>
+    </nav>
+  </header>
+
+  <main class="review-main">
+    <section *ngIf="!hasAssignedResumes" class="empty-state">
+      <i class="fas fa-file-alt"></i>
+      <h2>No resume available for review</h2>
+      <p>Since backend is not connected and there are no users yet, review stats and resume content are hidden.</p>
+      <a routerLink="/dashboard">Go to Dashboard</a>
+    </section>
+
+    <section *ngIf="hasAssignedResumes" class="review-stats-bar">
+      <div class="stat-item">
+        <div class="stat-label">Reviews Today</div>
+        <div class="stat-value">{{ reviewStats?.reviewsToday }}</div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-label">Reputation</div>
+        <div class="stat-value orange">{{ reviewStats?.reputation }}</div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-label">Keep Rate</div>
+        <div class="stat-value">{{ reviewStats?.keepRate }}%</div>
+      </div>
+    </section>
+  </main>
+</div>
+
