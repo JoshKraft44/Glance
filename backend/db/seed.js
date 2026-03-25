@@ -263,6 +263,8 @@ function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
+// random ints between ranges
+// useful for number of awards, number of reviews, review duration
 function randomInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -284,7 +286,19 @@ function pickSomeUniques(list, count) {
     return randomize(list).slice(0, Math.min(count, list.length));
 }
 
-function buildName(index) {
-    const first = FIRST_NAMES[index % FIRST_NAMES.length];
-    const last = LAST_NAMES[Math.floor(index /FIRST_NAMES)]
+function buildName() {
+    const first = pickRandom(FIRST_NAMES);
+    const last = pickRandom(LAST_NAMES);
+    return `${first} ${last}`;
 }
+
+// Seeded values begin with seed to distinguish in DB
+
+function buildEmail(index, role) {
+    return `seed-${role}-${index + 1}@example.com`;
+}
+
+function buildGoogleId(index, role) {
+    return `seed-google-${role}-${index + 1}`;
+}
+
