@@ -1,0 +1,219 @@
+<div class="min-h-screen bg-slate-50 flex flex-col">
+
+  <!-- Navbar -->
+  <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
+    <a routerLink="/dashboard" class="flex items-center gap-2 font-bold text-lg text-slate-900 no-underline">
+      <img src="/assets/glance-logo.png" alt="Glance logo" class="h-7 w-7 object-contain" />
+      <span>Glance</span>
+    </a>
+    <nav class="flex items-center gap-6">
+      <a routerLink="/dashboard" class="text-sm text-slate-700 hover:text-cyan-600 no-underline">Dashboard</a>
+      <a routerLink="/review" class="text-sm text-slate-700 hover:text-cyan-600 no-underline">Review</a>
+      <a routerLink="/profile" class="w-9 h-9 rounded-full border-2 border-cyan-600 flex items-center justify-center text-cyan-600">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Step indicator -->
+  <div class="flex items-center justify-center gap-0 py-8">
+    <!-- Step 1 -->
+    <div class="flex items-center gap-2">
+      <div class="step-circle" [class.active]="step === 1" [class.done]="step > 1">1</div>
+      <span class="step-label" [class.active-label]="step === 1" [class.done-label]="step > 1">Upload PDF</span>
+    </div>
+    <div class="step-line" [class.filled]="step > 1"></div>
+    <!-- Step 2 -->
+    <div class="flex items-center gap-2">
+      <div class="step-circle" [class.active]="step === 2" [class.done]="step > 2">2</div>
+      <span class="step-label" [class.active-label]="step === 2" [class.done-label]="step > 2">Add Details</span>
+    </div>
+    <div class="step-line" [class.filled]="step > 2"></div>
+    <!-- Step 3 -->
+    <div class="flex items-center gap-2">
+      <div class="step-circle" [class.active]="step === 3">3</div>
+      <span class="step-label" [class.active-label]="step === 3">Confirm</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <main class="flex-1 flex items-start justify-center px-4 pb-12">
+    <div class="w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+
+      <!-- Step 1: Upload PDF -->
+      <ng-container *ngIf="step === 1">
+        <h1 class="text-2xl font-bold text-slate-900 text-center mb-1">Upload Your Resume</h1>
+        <p class="text-slate-500 text-center mb-6">Upload a PDF version of your resume to start receiving feedback</p>
+
+        <!-- Drop zone -->
+        <div
+          class="drop-zone"
+          [class.dragging]="isDragging"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
+          (click)="fileInput.click()"
+        >
+          <input #fileInput type="file" accept="application/pdf" class="hidden" (change)="onFileSelected($event)" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-slate-400 mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <p class="font-semibold text-slate-700">Click to upload or drag and drop</p>
+          <p class="text-sm text-slate-400 mt-1">PDF files only, max 5MB</p>
+        </div>
+
+        <!-- Tips -->
+        <div class="mt-5 rounded-xl bg-orange-50 border border-orange-100 p-4">
+          <p class="font-semibold text-slate-800 mb-2">Before you upload:</p>
+          <ul class="space-y-1">
+            <li class="flex items-start gap-2 text-sm text-slate-600">
+              <span class="text-orange-400 mt-0.5">•</span>
+              Make sure your resume is anonymized (no personal contact details visible)
+            </li>
+            <li class="flex items-start gap-2 text-sm text-slate-600">
+              <span class="text-orange-400 mt-0.5">•</span>
+              Use a clean, readable format (single column preferred)
+            </li>
+            <li class="flex items-start gap-2 text-sm text-slate-600">
+              <span class="text-orange-400 mt-0.5">•</span>
+              Keep it to 1-2 pages for optimal screening experience
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+
+      <!-- Step 2: Add Details -->
+      <ng-container *ngIf="step === 2">
+        <h1 class="text-2xl font-bold text-slate-900 mb-1">Resume Details</h1>
+        <p class="text-slate-500 mb-5">Help reviewers understand your context</p>
+
+        <!-- File pill -->
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 mb-6">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-cyan-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-800 truncate">{{ uploadedFileName }}</p>
+            <p class="text-xs text-slate-400">{{ uploadedFileSizeMB }} MB</p>
+          </div>
+          <button (click)="clearFile()" class="text-slate-400 hover:text-slate-600 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Form fields -->
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-1">Resume Title</label>
+            <input
+              type="text"
+              [(ngModel)]="resumeTitle"
+              placeholder="Senior Product Manager Resume"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+            />
+            <p class="text-xs text-slate-400 mt-1">Give this version a recognizable name</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-1">Target Job Title</label>
+            <input
+              type="text"
+              [(ngModel)]="targetJobTitle"
+              placeholder="e.g., Senior Product Manager"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
+            />
+            <p class="text-xs text-slate-400 mt-1">What role are you applying for?</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-1">Industry / Domain</label>
+            <select
+              [(ngModel)]="industry"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent bg-white"
+            >
+              <option value="" disabled>Select industry...</option>
+              <option *ngFor="let ind of industries" [value]="ind">{{ ind }}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-800 mb-2">Experience Level</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                *ngFor="let level of experienceLevels"
+                type="button"
+                (click)="experienceLevel = level"
+                class="exp-btn"
+                [class.selected]="experienceLevel === level"
+              >
+                <span class="exp-dot" [class.selected-dot]="experienceLevel === level"></span>
+                {{ level }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3 mt-8">
+          <button (click)="goBack()" class="px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            Back
+          </button>
+          <button
+            (click)="submitResume()"
+            [disabled]="!step2Valid"
+            class="flex-1 py-2.5 rounded-lg bg-cyan-600 text-white text-sm font-semibold hover:bg-cyan-700 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Submit Resume
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- Step 3: Success -->
+      <ng-container *ngIf="step === 3">
+        <div class="text-center py-4">
+          <h1 class="text-2xl font-bold text-slate-900 mb-2">Resume Uploaded Successfully!</h1>
+          <p class="text-slate-500 mb-6">Your resume is now in the review queue. You'll start receiving feedback within 24 hours</p>
+
+          <div class="rounded-xl bg-orange-50 border border-orange-100 p-6 text-left mb-8">
+            <p class="font-bold text-slate-900 text-center mb-4">What happens next?</p>
+            <ol class="space-y-3">
+              <li class="flex items-start gap-3 text-sm text-slate-700">
+                <span class="text-orange-500 font-bold shrink-0">1.</span>
+                Your resume enters the screening pool
+              </li>
+              <li class="flex items-start gap-3 text-sm text-slate-700">
+                <span class="text-orange-500 font-bold shrink-0">2.</span>
+                Reviewers will screen it in 10-second sessions
+              </li>
+              <li class="flex items-start gap-3 text-sm text-slate-700">
+                <span class="text-orange-500 font-bold shrink-0">3.</span>
+                You'll see feedback appear on your dashboard in real-time
+              </li>
+              <li class="flex items-start gap-3 text-sm text-slate-700">
+                <span class="text-orange-500 font-bold shrink-0">4.</span>
+                Review other resumes to boost your resume in the queue
+              </li>
+            </ol>
+          </div>
+
+          <div class="flex gap-3 justify-center">
+            <button (click)="goToDashboard()" class="px-6 py-2.5 rounded-lg bg-cyan-600 text-white font-semibold text-sm hover:bg-cyan-700">
+              View Dashboard
+            </button>
+            <button (click)="goToReview()" class="px-6 py-2.5 rounded-lg bg-orange-500 text-white font-semibold text-sm hover:bg-orange-600">
+              Start Reviewing
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </main>
+</div>

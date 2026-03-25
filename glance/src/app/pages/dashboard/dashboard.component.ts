@@ -1,17 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   constructor(private router: Router) {}
+
+  ngOnInit() {
+    // TODO: replace with GET /api/resumes once backend is wired
+    this.resumes = JSON.parse(localStorage.getItem('glance-resumes') ?? '[]');
+  }
 
   onLogout() {
     // TODO: call backend logout endpoint to invalidate token/session before clearing local state.
@@ -21,17 +25,6 @@ export class DashboardComponent {
 
   resumes: any[] = [];
 
-  // Upload flow state
-  // TODO: persist form state from backend if the user leaves mid-flow (e.g. local cache or server draft)
-  uploading = false;
-  uploadStep = 1; // 1: Upload PDF, 2: Add Details, 3: Confirm
-  uploadedFileName = '';
-  uploadedFileSize = 0;
-  resumeTitle = '';
-  targetJobTitle = '';
-  industry = '';
-  experienceLevel = '';
-
   // TODO: convert `resumes` into a typed model and fetch from backend on init
   // e.g. this.resumeService.getResumes(userId).subscribe(...)
 
@@ -40,65 +33,7 @@ export class DashboardComponent {
   }
 
   startUpload() {
-    this.uploading = true;
-    this.uploadStep = 1;
-    this.uploadedFileName = '';
-    this.uploadedFileSize = 0;
-    this.resumeTitle = '';
-    this.targetJobTitle = '';
-    this.industry = '';
-    this.experienceLevel = '';
-  }
-
-  handleFileChange(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      this.uploadedFileName = file.name;
-      this.uploadedFileSize = Math.round(file.size / 1024); // KB
-      this.uploadStep = 2;
-    }
-  }
-
-  nextStep() {
-    if (this.uploadStep < 3) {
-      this.uploadStep++;
-    }
-  }
-
-  prevStep() {
-    if (this.uploadStep > 1) {
-      this.uploadStep--;
-    }
-  }
-
-  submitDetails() {
-    if (!this.uploadedFileName || !this.resumeTitle || !this.targetJobTitle || !this.experienceLevel) {
-      return;
-    }
-    this.uploadStep = 3;
-  }
-
-  confirmUpload() {
-    // TODO: call backend endpoint /api/resumes (POST multipart/form-data)
-    // Steps:
-    // 1. send `file`, `resumeTitle`, `targetJobTitle`, `industry`, `experienceLevel`
-    // 2. backend returns resume record + current scores/stats (passRate, reviews, versions)
-    // 3. set `this.resumes` from backend response, not local push
-    // 4. optionally trigger live feedback refresh socket or polling
-
-    this.resumes.push({
-      title: this.resumeTitle || 'New Resume',
-      company: this.targetJobTitle,
-      passRate: 0,
-      reviews: 0,
-      versions: 1
-    });
-
-    // TODO: once backend is wired, replace this block with response mapping and local state updates
-
-    this.uploading = false;
-    this.uploadStep = 1;
+    this.router.navigate(['/upload']);
   }
 
   // TODO: replace with backend analytics response for current resume feedback themes.
