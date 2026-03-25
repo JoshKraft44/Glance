@@ -5,6 +5,7 @@ const {job_titles: job_titles} = require('./job_titles.json');
 const pool = require('./db');
 
 // Config - decide amount of data to create below
+const RESUME_COUNT = 50;
 const USER_COUNT = 50;
 const RECRUITER_COUNT = 3;
 const GROUPS_PER_USER = 2;
@@ -302,3 +303,36 @@ function buildGoogleId(index, role) {
     return `seed-google-${role}-${index + 1}`;
 }
 
+function buildUserType(index) {
+    return index < RECRUITER_COUNT ? 'recruiter' : 'standard';
+}
+
+function buildJobTitle() {
+    return pickRandom(job_titles);
+}
+
+function buildFileUrl() {
+    const index = randomInt(1, RESUME_COUNT);
+    return `uploads/seed/resume_${String(index).padStart(3, '0')}.pdf`;
+}
+
+function buildVersion(resumeIndex) {
+    return resumeIndex + 1;
+}
+
+function buildVerditc() {
+    return pickRandom(['pass', 'fail']);
+}
+
+function buildFeedback(verdict) {
+    return verdict === 'pass' ? pickRandom(POSITIVE_FEEDBACK_OPTIONS) : pickRandom(NEGATIVE_FEEDBACK_OPTIONS);
+}
+
+function buildReviewDuration() {
+    return randomInt(0, 10000); // measured in ms
+}
+
+function buildAward() {
+    const award = pickRandom(AWARD_NAMES);
+    return {name: award.name, type: award.type};
+}
