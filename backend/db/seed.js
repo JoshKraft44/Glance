@@ -13,159 +13,6 @@ const RESUMES_PER_GROUP = 3;
 const REVIEWS_PER_RESUME = 20;
 const MAX_AWARDS = 2;
 
-const FIRST_NAMES = [
-    'Avery',
-    'Alex',
-    'Ashley',
-    'Alison',
-    'Amie',
-    'Brandon',
-    'Beth',
-    'Charlie',
-    'Cameron',
-    'Camila',
-    'Diana',
-    'David',
-    'Deonn',
-    'Emily',
-    'Erica',
-    'Edgar',
-    'Frank',
-    'Francis',
-    'Fred',
-    'Gary',
-    'Ginny',
-    'Gordon',
-    'Henry',
-    'Helen',
-    'Irene',
-    'Iris',
-    'Jessica',
-    'Jamie',
-    'Jennifer',
-    'Joe',
-    'Kelly',
-    'Ken',
-    'Leon',
-    'Lily',
-    'Liam',
-    'Monica',
-    'Michael',
-    'Millie',
-    'Nick',
-    'Nicole',
-    'Ollie',
-    'Olivia',
-    'Paige',
-    'Peter',
-    'Piper',
-    'Quinton',
-    'Quincy',
-    'Ryan',
-    'Rain',
-    'Riley',
-    'Robert',
-    'Reagan',
-    'Rose',
-    'Samantha',
-    'Sawyer',
-    'Shane',
-    'Sean',
-    'Summer',
-    'Tom',
-    'Tim',
-    'Ted',
-    'Tiana',
-    'Uma',
-    'Victoria',
-    'Valerie',
-    'Violet',
-    'Victor',
-    'Wlad',
-    'Wyatt',
-    'Willow',
-    'Xavier',
-    'Yasmin',
-    'Yusef',
-    'Yara',
-    'Zack',
-    'Zoe',
-    'Zara'
-]
-
-const LAST_NAMES = [
-    'Adams',
-    'Anderson',
-    'Armstrong',
-    'Baker',
-    'Brown',
-    'Campbell',
-    'Carter',
-    'Clark',
-    'Davis',
-    'Davids',
-    'Dias',
-    'Dubois',
-    'Edwards',
-    'Ellis',
-    'Friedman',
-    'Fischer',
-    'Ford',
-    'Green',
-    'Gupta',
-    'Gonzalez',
-    'Garcia',
-    'Hall',
-    'Harris',
-    'Howard',
-    'Ivy',
-    'Ivanov',
-    'Jackson',
-    'Johnson',
-    'James',
-    'Jones',
-    'Kim',
-    'Lee',
-    'Lewis',
-    'Lopez',
-    'Martin',
-    'Miller',
-    'Moore',
-    'Nguyen',
-    "O'Connell",
-    "O'Reilly",
-    "O'Neil",
-    'Owen',
-    'Pace',
-    'Patel',
-    'Perez',
-    'Pratt',
-    'Quinn',
-    'Ramirez',
-    'Roberts',
-    'Rodriguez',
-    'Sanchez',
-    'Schmidt',
-    'Smith',
-    'Sanders',
-    'Stuart',
-    'Thompson',
-    'Thomas',
-    'Taylor',
-    'Underwood',
-    'Valdez',
-    'Villa',
-    'Vance',
-    'Walker',
-    'Walsh',
-    'Wang',
-    'Wilson',
-    'York',
-    'Yu',
-    'Zimmerman',
-    'Zimmer',
-    'Zeigler'
-]
 
 const POSITIVE_FEEDBACK_OPTIONS = [
     'The layout is incredibly clean and easy to scan. Your section headers really stand out.',
@@ -259,6 +106,8 @@ const AWARD_NAMES = [
     {name: 'Diamond', type: 'quality'}
 ]
 
+// Helper functions
+
 // Gets a random item from a given list
 function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
@@ -285,12 +134,6 @@ function randomize(list) {
 // Calls randomize to make sure we don't get the same thing every time
 function pickSomeUniques(list, count) {
     return randomize(list).slice(0, Math.min(count, list.length));
-}
-
-function buildName() {
-    const first = pickRandom(FIRST_NAMES);
-    const last = pickRandom(LAST_NAMES);
-    return `${first} ${last}`;
 }
 
 // Seeded values begin with seed to distinguish in DB
@@ -320,7 +163,7 @@ function buildVersion(resumeIndex) {
     return resumeIndex + 1;
 }
 
-function buildVerditc() {
+function buildVerdict() {
     return pickRandom(['pass', 'fail']);
 }
 
@@ -332,7 +175,126 @@ function buildReviewDuration() {
     return randomInt(0, 10000); // measured in ms
 }
 
-function buildAward() {
-    const award = pickRandom(AWARD_NAMES);
-    return {name: award.name, type: award.type};
+// Actual seed functions
+// Seed functions MUST run in order because of table dependencies
+// To enforce order functions have to work with promises, since pool is promise
+
+async function seedUsers(client) {
+    const userIds = [];
+
+    for (let i = 0; i < USER_COUNT; i++) {
+        const userType = buildUserType(i);
+        const role = userType === 'recruiter' ? 'recruiter' : 'user';
+        const result = await client.query(
+            `INSERT INTO users (email, google_id, user_type)
+             VALUES ($1, $2, $3)
+             RETURNING user_id`,
+            [buildEmail(i, role), buildGoogleId(i, role), userType]
+        );
+        userIds.push(result.rows[0].user_id);
+    }
+
+    console.log(`Seeded ${USER_COUNT} users (${RECRUITER_COUNT} recruiters, ${USER_COUNT - RECRUITER_COUNT} standard)`);
+    return userIds;
 }
+
+async function seedGroups(client, userIds) {
+    const groups = [];
+
+    for (const userId of userIds) {
+        for (let i = 0; i < GROUPS_PER_USER; i++) {
+            const result = await client.query(
+                `INSERT INTO resume_groups (owner_id, job_title)
+                 VALUES ($1, $2)
+                 RETURNING group_id`,
+                [userId, buildJobTitle()]
+            );
+            groups.push({ groupId: result.rows[0].group_id, ownerId: userId });
+        }
+    }
+
+    console.log(`Seeded ${groups.length} resume groups`);
+    return groups;
+}
+
+async function seedResumes(client, groups) {
+    const resumeIds = [];
+
+    for (const { groupId } of groups) {
+        for (let i = 0; i < RESUMES_PER_GROUP; i++) {
+            const result = await client.query(
+                `INSERT INTO resumes (group_id, version, file_url)
+                 VALUES ($1, $2, $3)
+                 RETURNING resume_id`,
+                [groupId, buildVersion(i), buildFileUrl()]
+            );
+            resumeIds.push(result.rows[0].resume_id);
+        }
+    }
+
+    console.log(`Seeded ${resumeIds.length} resumes`);
+    return resumeIds;
+}
+
+async function seedReviews(client, resumeIds, userIds) {
+    let count = 0;
+
+    for (const resumeId of resumeIds) {
+        const reviewers = pickSomeUniques(userIds, REVIEWS_PER_RESUME);
+        for (const reviewerId of reviewers) {
+            const verdict = buildVerdict();
+            await client.query(
+                `INSERT INTO reviews (resume_id, reviewer_id, verdict, feedback, review_duration)
+                 VALUES ($1, $2, $3, $4, $5)`,
+                [resumeId, reviewerId, verdict, buildFeedback(verdict), buildReviewDuration()]
+            );
+            count++;
+        }
+    }
+
+    console.log(`Seeded ${count} reviews`);
+}
+
+async function seedAwards(client, userIds) {
+    let count = 0;
+
+    for (const userId of userIds) {
+        const numAwards = randomInt(0, MAX_AWARDS);
+        const awards = pickSomeUniques(AWARD_NAMES, numAwards);
+        for (const award of awards) {
+            await client.query(
+                `INSERT INTO awards (user_id, award_name, award_type)
+                 VALUES ($1, $2, $3)`,
+                [userId, award.name, award.type]
+            );
+            count++;
+        }
+    }
+
+    console.log(`Seeded ${count} awards`);
+}
+
+async function seed() {
+    // connect to db
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+
+        const userIds = await seedUsers(client);
+        const groups = await seedGroups(client, userIds);
+        const resumeIds = await seedResumes(client, groups);
+        await seedReviews(client, resumeIds, userIds);
+        await seedAwards(client, userIds);
+
+        await client.query('COMMIT');
+        console.log('Seeding complete');
+    } catch (err) { // Undo changes on problem
+        await client.query('ROLLBACK');
+        console.error('Seeding failed:', err);
+    } finally { // at the end close the pool
+        client.release();
+        await pool.end();
+    }
+}
+
+seed();
