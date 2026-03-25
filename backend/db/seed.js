@@ -244,9 +244,22 @@ const NEGATIVE_FEEDBACK_OPTIONS = [
 ]
 
 const AWARD_NAMES = [
-
+    {name: 'Top Reviewer', type: 'community'},
+    {name: 'Fast Feedback', type: 'speed'},
+    {name: 'Resume Streak', type: 'engagement'},
+    {name: 'Insightful', type: 'quality'},
+    {name: 'Peer', type: 'community'},
+    {name: 'Rapid Fire', type: 'engagement'},
+    {name: 'Eagle Eye', type: 'quality'},
+    {name: 'Trendsetter', type: 'community'},
+    {name: 'Mentor', type: 'community'},
+    {name: 'Hooked', type: 'quality'},
+    {name: 'Open Minded', type: 'engagement'},
+    {name: 'Diamond', type: 'quality'}
 ]
 
+// Gets a random item from a given list
 function pickRandom(list) {
-    
+    return list[Math.floor(Math.random() * list.length)];
 }
+
