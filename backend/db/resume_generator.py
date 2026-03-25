@@ -500,13 +500,72 @@ companies = [
     "Stonewall Capital",
 ]
 
+def make_resume(index):
+    # create name title and email
+    first = random.choice(first_names)
+    last = random.choice(last_names)
+    title = random.choice(titles)
+    email = f"{first.lower()}.{last.lower()}{index}@example.com"
 
+    # enlist content in th efollowing order
+    story = [
+        Paragraph(f"{first} {last}", name_style),
+        Paragraph(f"{title} | {random.choice(cities)} | {email}", contact_style),
+        Spacer(1, 0.08 * inch),
+        Paragraph("PROFESSIONAL SUMMARY", section_style),
+        Paragraph(random.choice(summary_templates).format(title=title), body_style),
+        Paragraph("CORE SKILLS", section_style),
+        Paragraph(" - ".join(random.sample(skills_pool, k=6)), body_style),
+        Paragraph("EXPERIENCE", section_style),
+    ]
 
+    # make choices for sections
+    for role_number in range(2):
+        # title creation
+        role = title if role_number == 0 else random.choice(titles)
+        # date range
+        years = f"{2022 - role_number * 3}-{2026 - role_number * 2}"
+        # company name
+        story.append(Paragraph(f"<b>{role}</b> - {random.choice(companies)} | {years}", body_style))
+
+        for _ in range(3):
+            # uses the lists above to generate a randomized achievement to enlist under the job
+            achievement = random.choice(achievement_templates).format(
+                metric=random.choice(metrics),
+                pct=random.choice([12, 15, 18, 20, 22, 25, 30, 35, 40]),
+                initiative=random.choice(initiatives),
+                timeframe=random.choice(timeframes),
+                deliverable=random.choice(deliverables),
+                audience=random.choice(audiences),
+                teams=random.choice(teams_opts),
+                process=random.choice(processes),
+            )
+            story.append(Paragraph(f"- {achievement}", bullet_style))
+
+    # add education section
+    story.extend([
+        Paragraph("EDUCATION", section_style),
+        Paragraph(random.choice(education), body_style),
+    ])
+
+    # take path, set output name
+    path = OUTPUT_DIR / f"resume_{index:03d}.pdf"
+    # document content itself
+    SimpleDocTemplate(
+        str(path),
+        pagesize=LETTER,
+        leftMargin=0.55 * inch,
+        rightMargin=0.55 * inch,
+        topMargin=0.45 * inch,
+        bottomMargin=0.4 * inch,
+    ).build(story)
+
+# main
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     for index in range(1, RESUME_COUNT + 1):
-        make_resume(index, random.choice(titles))
+        make_resume(index)
 
 if __name__ == "__main__":
     main()
