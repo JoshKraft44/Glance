@@ -5,12 +5,12 @@ const {job_titles: job_titles} = require('./job_titles.json');
 const pool = require('./db');
 
 // Config - decide amount of data to create below
-USER_COUNT = 50;
-RECRUITER_COUNT = 3;
-GROUPS_PER_USER = 2;
-RESUMES_PER_GROUP = 3;
-REVIEWS_PER_RESUME = 20;
-MAX_AWARDS = 2;
+const USER_COUNT = 50;
+const RECRUITER_COUNT = 3;
+const GROUPS_PER_USER = 2;
+const RESUMES_PER_GROUP = 3;
+const REVIEWS_PER_RESUME = 20;
+const MAX_AWARDS = 2;
 
 const FIRST_NAMES = [
     'Avery',
@@ -263,3 +263,28 @@ function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
 }
 
+function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randomize(list) {
+    // copy of one-less-dimensional list
+    const copy = [...list];
+    // Just swaps places between values
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]]
+    }
+    return copy;
+}
+
+// Picks stuff from a given list
+// Calls randomize to make sure we don't get the same thing every time
+function pickSomeUniques(list, count) {
+    return randomize(list).slice(0, Math.min(count, list.length));
+}
+
+function buildName(index) {
+    const first = FIRST_NAMES[index % FIRST_NAMES.length];
+    const last = LAST_NAMES[Math.floor(index /FIRST_NAMES)]
+}
