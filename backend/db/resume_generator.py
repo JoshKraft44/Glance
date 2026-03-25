@@ -1,4 +1,9 @@
 # Easier to seed resumes that we can just generate randomly from scratch
+# MUST RUN
+# pip install reportlab
+# python db/resume_generator.py 
+
+# could always remove a script to de-seed, but just delete the contents of the folder
 
 import json
 from pathlib import Path
@@ -18,12 +23,12 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 # config for generator
 
 RESUME_COUNT = 50
-DB_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = DB_DIR/"uploads"/"seed"
+SCRIPT_DIR = Path(__file__).resolve().parent
+BACKEND_DIR = SCRIPT_DIR.parent
+OUTPUT_DIR = BACKEND_DIR / "uploads" / "seed"
 
-# pull names from seed.js and titles from job_titles.json
-with open(DB_DIR / "job_titles.json") as f:
-    titles = json.load(f)["job_titles"] # pull titles from existing bank
+with open(SCRIPT_DIR / "job_titles.json") as f:
+    titles = json.load(f)["job_titles"]
 
 # defines sections of the resume
 # straight from reportlab docs
