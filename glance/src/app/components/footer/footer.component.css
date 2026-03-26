@@ -1,0 +1,36 @@
+.footer {
+  background: white;
+  border-top: 1px solid #e5e7eb;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.footer-icons {
+  display: flex;
+  gap: 14px;
+}
+
+.footer-icons a {
+  display: flex;
+  align-items: center;
+  color: #9ca3af;
+  transition: color 0.15s;
+}
+
+.footer-icons a:hover {
+  color: #0891b2;
+}
+
+.footer-icons svg {
+  width: 16px;
+  height: 16px;
+}
+
+.footer-text {
+  font-size: 12px;
+  color: #9ca3af;
+}

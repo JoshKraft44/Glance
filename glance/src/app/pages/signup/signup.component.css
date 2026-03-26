@@ -3,6 +3,8 @@
 }
 
 .auth-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: #f7f7f8;
   font-family: Arial, Helvetica, sans-serif;
@@ -47,12 +49,13 @@
 .auth-main {
   display: flex;
   justify-content: center;
-  padding: 48px 20px 60px;
+  align-items: flex-start;
+  padding: 20px 20px 60px;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 400px;
+  max-width: 520px;
   background: #fff;
   border-radius: 16px;
   padding: 48px;
@@ -162,3 +165,4 @@
   text-decoration: none;
   font-weight: 600;
 }
+.auth-main { flex: 1; }
