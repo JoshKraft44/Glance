@@ -15,6 +15,10 @@ app.use(cors());
 // incoming requests formatted as json 
 app.use(express.json());
 
+// ****************************** API 
+
+app.use('/api', require('./routes/utility'));
+
 // health check - just to make sure backend is running
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
