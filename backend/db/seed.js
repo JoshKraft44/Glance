@@ -12,6 +12,7 @@ const GROUPS_PER_USER = 2;
 const RESUMES_PER_GROUP = 3;
 const REVIEWS_PER_RESUME = 20;
 const MAX_AWARDS = 2;
+const ADMIN_COUNT = 1;
 
 
 const POSITIVE_FEEDBACK_OPTIONS = [
@@ -147,7 +148,23 @@ function buildGoogleId(index, role) {
 }
 
 function buildUserType(index) {
-    return index < RECRUITER_COUNT ? 'recruiter' : 'standard';
+    if (index < ADMIN_COUNT) {
+        return 'admin';
+    }
+    if (index < ADMIN_COUNT + RECRUITER_COUNT) {
+        return 'recruiter';
+    }
+    return 'standard';
+}
+
+function buildReputation (userType) {
+    if (userType === 'admin') {
+        return 1000;
+    }
+    if (userType === 'recruiter') {
+        return randomInt(600, 900);
+    }
+    return randomInt(0, 599);
 }
 
 function buildJobTitle() {
@@ -184,17 +201,17 @@ async function seedUsers(client) {
 
     for (let i = 0; i < USER_COUNT; i++) {
         const userType = buildUserType(i);
-        const role = userType === 'recruiter' ? 'recruiter' : 'user';
+        const role = userType;
         const result = await client.query(
-            `INSERT INTO users (email, google_id, user_type)
-             VALUES ($1, $2, $3)
+            `INSERT INTO users (email, google_id, user_type, reputation)
+             VALUES ($1, $2, $3, $4)
              RETURNING user_id`,
-            [buildEmail(i, role), buildGoogleId(i, role), userType]
+            [buildEmail(i, role), buildGoogleId(i, role), userType, buildReputation(userType)]
         );
         userIds.push(result.rows[0].user_id);
     }
 
-    console.log(`Seeded ${USER_COUNT} users (${RECRUITER_COUNT} recruiters, ${USER_COUNT - RECRUITER_COUNT} standard)`);
+    console.log(`Seeded ${USER_COUNT} users (${ADMIN_COUNT} admin, ${RECRUITER_COUNT} recruiters, ${USER_COUNT - ADMIN_COUNT - RECRUITER_COUNT} standard)`);
     return userIds;
 }
 
@@ -218,9 +235,9 @@ async function seedGroups(client, userIds) {
 }
 
 async function seedResumes(client, groups) {
-    const resumeIds = [];
+    const resumes = [];
 
-    for (const { groupId } of groups) {
+    for (const { groupId, ownerId } of groups) {
         for (let i = 0; i < RESUMES_PER_GROUP; i++) {
             const result = await client.query(
                 `INSERT INTO resumes (group_id, version, file_url)
@@ -228,19 +245,24 @@ async function seedResumes(client, groups) {
                  RETURNING resume_id`,
                 [groupId, buildVersion(i), buildFileUrl()]
             );
-            resumeIds.push(result.rows[0].resume_id);
+            resumes.push({
+                resumeId: result.rows[0].resume_id,
+                ownerId // knowing the owner allows us to stay consistent with schema
+            });
         }
     }
 
-    console.log(`Seeded ${resumeIds.length} resumes`);
-    return resumeIds;
+    console.log(`Seeded ${resumes.length} resumes`);
+    return resumes;
 }
 
-async function seedReviews(client, resumeIds, userIds) {
+async function seedReviews(client, resumes, userIds) {
     let count = 0;
 
-    for (const resumeId of resumeIds) {
-        const reviewers = pickSomeUniques(userIds, REVIEWS_PER_RESUME);
+    for (const { resumeId, ownerId } of resumes) {
+        // now we can filter reviews so that we can't review our own resume
+        const eligibleReviewers = userIds.filter((userId) => userId !== ownerId);
+        const reviewers = pickSomeUniques(eligibleReviewers, REVIEWS_PER_RESUME);
         for (const reviewerId of reviewers) {
             const verdict = buildVerdict();
             await client.query(
@@ -282,8 +304,8 @@ async function seed() {
 
         const userIds = await seedUsers(client);
         const groups = await seedGroups(client, userIds);
-        const resumeIds = await seedResumes(client, groups);
-        await seedReviews(client, resumeIds, userIds);
+        const resumes = await seedResumes(client, groups);
+        await seedReviews(client, resumes, userIds);
         await seedAwards(client, userIds);
 
         await client.query('COMMIT');
