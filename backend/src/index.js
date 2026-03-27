@@ -29,9 +29,9 @@ app.get('/api/health/db', async (_req, res) => {
 });
 
 // ROUTES GO HERE
-// app.use('/api/users', require('../routes/users'));
-// app.use('/api/resumes', require('../routes/resumes'));
-// app.use('/api/reviews', require('../routes/reviews'));
+// app.use('/api/users', require('./routes/users'));
+// app.use('/api/resumes', require('./routes/resumes'));
+app.use('/api/reviews', require('./routes/reviews'));
 
 // read port from env 
 const PORT = process.env.PORT;
