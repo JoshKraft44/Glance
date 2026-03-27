@@ -6,6 +6,7 @@ const express = require('express');
 const cors = require('cors');
 // path to db image
 const pool = require('../db/db');
+const errorHandler = require('./middleware/errorHandler');
 
 // app instance
 const app = express();
@@ -14,10 +15,6 @@ const app = express();
 app.use(cors());
 // incoming requests formatted as json 
 app.use(express.json());
-
-// ****************************** API 
-
-app.use('/api', require('./routes/utility'));
 
 // health check - just to make sure backend is running
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
@@ -32,10 +29,13 @@ app.get('/api/health/db', async (_req, res) => {
   }
 });
 
-// ROUTES GO HERE
-// app.use('/api/users', require('../routes/users'));
-// app.use('/api/resumes', require('../routes/resumes'));
-// app.use('/api/reviews', require('../routes/reviews'));
+// ****************************** API 
+
+app.use('/api', require('./routes/utility'));
+app.use('/api/users', require('./routes/users'));
+
+// keep this separate
+app.use(errorHandler);
 
 // read port from env 
 const PORT = process.env.PORT;
