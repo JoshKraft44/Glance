@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ReviewService } from '../../services/review.service';
 
 @Component({
   selector: 'app-review',
@@ -43,7 +44,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
     '- Ask yourself if you would hire this person. Why or why not?',
   ];
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef, private reviewService: ReviewService) {}
 
   ngOnInit() {
     this.startTimer();
@@ -77,8 +78,14 @@ export class ReviewComponent implements OnInit, OnDestroy {
   submitVerdict(verdict: 'keep' | 'trash') {
     this.verdict = verdict;
     this.clearTimer();
-    // TODO: POST /api/reviews { resumeId, verdict, feedback, reviewDuration }
-    // Then load next resume
+    this.reviewService.submitReview({
+      resumeId: this.currentResume?.fileUrl ?? '',
+      verdict,
+      feedback: this.feedbackText,
+      reviewDuration: this.TIMER_START - this.timeRemaining,
+    }).subscribe(response => {
+      console.log('Review submitted:', response);
+    });
   }
 
   skipResume() {
