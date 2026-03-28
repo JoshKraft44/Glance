@@ -33,6 +33,7 @@ app.get('/api/health/db', async (_req, res) => {
 
 app.use('/api', require('./routes/utility'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/resume-groups', require('./routes/resumeGroups'));
 
 // keep this separate
 app.use(errorHandler);
