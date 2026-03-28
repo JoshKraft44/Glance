@@ -35,6 +35,7 @@ app.use('/api', require('./routes/utility'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/resume-groups', require('./routes/resumeGroups'));
 app.use('/api', require('./routes/resumes'));
+app.use('/api', require('./routes/reviews'));
 
 // keep this separate
 app.use(errorHandler);
