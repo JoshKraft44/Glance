@@ -4,8 +4,8 @@ const pool = require('../../db/db');
 async function createResumeGroup(ownerId, jobTitle) {
   const result = await pool.query(
     `INSERT INTO resume_groups (owner_id, job_title)
-     VALUES ($1, $2)
-     RETURNING group_id, owner_id, job_title, created_at`,
+    VALUES ($1, $2)
+    RETURNING group_id, owner_id, job_title, created_at`,
     [ownerId, jobTitle]
   );
   return result.rows[0];
@@ -15,9 +15,9 @@ async function createResumeGroup(ownerId, jobTitle) {
 async function getResumeGroupsByOwner(ownerId) {
   const result = await pool.query(
     `SELECT group_id, owner_id, job_title, created_at
-     FROM resume_groups
-     WHERE owner_id = $1
-     ORDER BY created_at DESC`,
+    FROM resume_groups
+    WHERE owner_id = $1
+    ORDER BY created_at DESC`,
     [ownerId]
   );
   return result.rows;
@@ -27,8 +27,8 @@ async function getResumeGroupsByOwner(ownerId) {
 async function getOwnedResumeGroup(groupId, ownerId) {
   const result = await pool.query(
     `SELECT group_id, owner_id, job_title, created_at
-     FROM resume_groups
-     WHERE group_id = $1 AND owner_id = $2`,
+    FROM resume_groups
+    WHERE group_id = $1 AND owner_id = $2`,
     [groupId, ownerId]
   );
   return result.rows[0] || null;
@@ -42,9 +42,9 @@ async function getOwnedResumeGroupWithResumes(groupId, ownerId) {
   }
   const resumesResult = await pool.query(
     `SELECT resume_id, group_id, version, file_url, aggregated_feedback, upload_date
-     FROM resumes
-     WHERE group_id = $1
-     ORDER BY version ASC`,
+    FROM resumes
+    WHERE group_id = $1
+    ORDER BY version ASC`,
     [groupId]
   );
   return {
@@ -57,9 +57,9 @@ async function getOwnedResumeGroupWithResumes(groupId, ownerId) {
 async function updateResumeGroup(groupId, ownerId, jobTitle) {
   const result = await pool.query(
     `UPDATE resume_groups
-     SET job_title = $3
-     WHERE group_id = $1 AND owner_id = $2
-     RETURNING group_id, owner_id, job_title, created_at`,
+    SET job_title = $3
+    WHERE group_id = $1 AND owner_id = $2
+    RETURNING group_id, owner_id, job_title, created_at`,
     [groupId, ownerId, jobTitle]
   );
   return result.rows[0] || null;
@@ -69,8 +69,8 @@ async function updateResumeGroup(groupId, ownerId, jobTitle) {
 async function deleteResumeGroup(groupId, ownerId) {
   const result = await pool.query(
     `DELETE FROM resume_groups
-     WHERE group_id = $1 AND owner_id = $2
-     RETURNING group_id`,
+    WHERE group_id = $1 AND owner_id = $2
+    RETURNING group_id`,
     [groupId, ownerId]
   );
   return Boolean(result.rows[0]);
