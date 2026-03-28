@@ -6,15 +6,24 @@ const express = require('express');
 const cors = require('cors');
 // path to db image
 const pool = require('../db/db');
+const authService = require('./services/auth');
 const errorHandler = require('./middleware/errorHandler');
 
 // app instance
 const app = express();
 
 // allows front end to make backend requests
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:4200',
+    credentials: true
+  })
+);
 // incoming requests formatted as json 
 app.use(express.json());
+app.use(authService.sessionMiddleware);
+app.use(authService.passport.initialize());
+app.use(authService.passport.session());
 
 // health check - just to make sure backend is running
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
@@ -32,6 +41,7 @@ app.get('/api/health/db', async (_req, res) => {
 // ****************************** API 
 
 app.use('/api', require('./routes/utility'));
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/resume-groups', require('./routes/resumeGroups'));
 app.use('/api', require('./routes/resumes'));
