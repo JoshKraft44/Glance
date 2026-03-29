@@ -224,4 +224,64 @@ router.get('/next', async (req, res) => {
   }
 });
 
+// PATCH /api/reviews/:reviewId/rating
+// Resume owner rates the feedback left on their resume.
+// Body: { rating: 'up' | 'neutral' | 'down' }
+// Only the owner of the resume being reviewed can submit this.
+router.patch('/:reviewId/rating', async (req, res) => {
+  const { reviewId } = req.params;
+  const { rating } = req.body;
+  const requesterId = req.user.id; // set by auth middleware
+
+  if (!['up', 'neutral', 'down'].includes(rating)) {
+    return res.status(400).json({ error: "rating must be 'up', 'neutral', or 'down'" });
+  }
+
+  try {
+    // Confirm the requester owns the resume this review belongs to
+    const ownerCheck = await pool.query(`
+      SELECT rg.owner_id
+      FROM reviews rev
+      JOIN resumes res ON res.resume_id = rev.resume_id
+      JOIN resume_groups rg ON rg.group_id = res.group_id
+      WHERE rev.review_id = $1
+    `, [reviewId]);
+
+    if (ownerCheck.rows.length === 0) {
+      return res.status(404).json({ error: 'Review not found' });
+    }
+
+    if (ownerCheck.rows[0].owner_id !== requesterId) {
+      return res.status(403).json({ error: 'Only the resume owner can rate this feedback' });
+    }
+
+    await pool.query(
+      'UPDATE reviews SET feedback_rating = $1 WHERE review_id = $2',
+      [rating, reviewId]
+    );
+
+    // Fetch the reviewer so we can trigger a reputation recalc if at a multiple of 10
+    const reviewerResult = await pool.query(
+      'SELECT reviewer_id FROM reviews WHERE review_id = $1',
+      [reviewId]
+    );
+    const reviewerId = reviewerResult.rows[0].reviewer_id;
+
+    const countResult = await pool.query(
+      'SELECT COUNT(*) AS total FROM reviews WHERE reviewer_id = $1',
+      [reviewerId]
+    );
+    const total = parseInt(countResult.rows[0].total);
+
+    if (total % 10 === 0) {
+      await recalculateReputation(reviewerId);
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('PATCH /api/reviews/:reviewId/rating error:', err);
+    res.status(500).json({ error: 'Failed to submit rating' });
+  }
+});
+
 module.exports = router;
