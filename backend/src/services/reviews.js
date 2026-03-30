@@ -1,5 +1,7 @@
 const pool = require('../../db/db');
 
+const aggregationService = require('./aggregation')
+
 async function getNextResumeForReview(userId) {
   const result = await pool.query(
     `SELECT
@@ -65,6 +67,11 @@ async function createReview(userId, resumeId, verdict, feedback, reviewDuration)
     RETURNING review_id, resume_id, reviewer_id, verdict, feedback, review_duration, created_at`,
     [resumeId, userId, verdict, feedback, reviewDuration]
   );
+
+  // AGGREGATOR AUTO CALL
+  aggregationService.aggregateResumeFeedback(resumeId).catch((err) => {
+    console.error('Aggregation failed:', err);
+  })
 
   return { review: insertResult.rows[0] };
 }
