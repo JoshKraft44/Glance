@@ -8,12 +8,14 @@ CREATE TYPE feedback_rating_type AS ENUM ('up', 'neutral', 'down');
 -- deleted/banned accounts have all related information also deleted
 
 CREATE TABLE users (
-    user_id     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email       VARCHAR(255) NOT NULL UNIQUE,
-    google_id   VARCHAR(255) NOT NULL UNIQUE,
-    user_type   user_type NOT NULL DEFAULT 'standard',
-    created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
-    reputation  INTEGER NOT NULL DEFAULT 0
+    user_id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email            VARCHAR(255) NOT NULL UNIQUE,
+    google_id        VARCHAR(255) UNIQUE,
+    password_hash    VARCHAR(255),
+    user_type        user_type NOT NULL DEFAULT 'standard',
+    created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+    reputation       INTEGER NOT NULL DEFAULT 0,
+    CHECK (google_id IS NOT NULL OR password_hash IS NOT NULL) -- users can sign in with either
 );
 
 CREATE TABLE resume_groups (
