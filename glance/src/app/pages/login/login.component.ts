@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -14,13 +15,9 @@ export class LoginComponent {
   password = '';
   showPassword = false;
 
-  constructor(private router: Router) {}
+  constructor(private authService: AuthService) {}
 
   onLogin() {
-    // TODO: Replace this with backend auth call (e.g. POST /api/auth/login)
-    // and store the returned JWT/session token instead of mock localStorage data.
-    // Simulate auth success and persist session token
-    localStorage.setItem('glance-user', JSON.stringify({ email: this.email }));
-    this.router.navigate(['/dashboard']);
+    this.authService.beginGoogleLogin();
   }
 }

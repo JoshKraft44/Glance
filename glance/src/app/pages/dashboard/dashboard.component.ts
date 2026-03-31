@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,7 +11,10 @@ import { Router, RouterLink } from '@angular/router';
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   ngOnInit() {
     // TODO: replace with GET /api/resumes once backend is wired
@@ -18,9 +22,16 @@ export class DashboardComponent implements OnInit {
   }
 
   onLogout() {
-    // TODO: call backend logout endpoint to invalidate token/session before clearing local state.
-    localStorage.removeItem('glance-user');
-    this.router.navigate(['/login']);
+    this.authService.logout().subscribe({
+      next: () => {
+        localStorage.removeItem('glance-user');
+        this.router.navigate(['/login']);
+      },
+      error: () => {
+        localStorage.removeItem('glance-user');
+        this.router.navigate(['/login']);
+      }
+    });
   }
 
   resumes: any[] = [];

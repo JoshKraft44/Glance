@@ -1,17 +1,15 @@
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { AuthService } from './services/auth.service';
 
-export const authGuard = () => {
+export const authGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  // TODO: Replace localStorage check with backend-backed auth validation
-  // (token validation endpoint or refresh-token based session check).
-  const isAuthenticated = !!localStorage.getItem('glance-user');
-
-  if (!isAuthenticated) {
-    router.navigate(['/login']);
-    return false;
-  }
-
-  return true;
+  return authService.getCurrentUser().pipe(
+    map((user) => user ? true : router.createUrlTree(['/login'])),
+    catchError(() => of(router.createUrlTree(['/login'])))
+  );
 };
