@@ -41,7 +41,7 @@ async function getOwnedResumeGroupWithResumes(groupId, ownerId) {
     return null;
   }
   const resumesResult = await pool.query(
-    `SELECT resume_id, group_id, version, file_url, aggregated_feedback, upload_date
+    `SELECT resume_id, group_id, version, file_url, aggregated_score, aggregated_feedback, upload_date
     FROM resumes
     WHERE group_id = $1
     ORDER BY version ASC`,

@@ -25,7 +25,7 @@ async function createResume(groupId, ownerId, fileUrl) {
   const insertResult = await pool.query(
     `INSERT INTO resumes (group_id, version, file_url)
     VALUES ($1, $2, $3)
-    RETURNING resume_id, group_id, version, file_url, aggregated_feedback, upload_date`,
+    RETURNING resume_id, group_id, version, file_url, aggregated_score, aggregated_feedback, upload_date`,
     [groupId, nextVersion, fileUrl]
   );
 
@@ -34,7 +34,7 @@ async function createResume(groupId, ownerId, fileUrl) {
 
 async function getResumesByOwnedGroup(groupId, ownerId) {
   const result = await pool.query(
-    `SELECT r.resume_id, r.group_id, r.version, r.file_url, r.aggregated_feedback, r.upload_date
+    `SELECT r.resume_id, r.group_id, r.version, r.file_url, r.aggregated_score, r.aggregated_feedback, r.upload_date
     FROM resumes r
     JOIN resume_groups g ON g.group_id = r.group_id
     WHERE r.group_id = $1 AND g.owner_id = $2
@@ -47,7 +47,7 @@ async function getResumesByOwnedGroup(groupId, ownerId) {
 
 async function getResumeById(resumeId) {
   const result = await pool.query(
-    `SELECT resume_id, group_id, version, file_url, aggregated_feedback, upload_date
+    `SELECT resume_id, group_id, version, file_url, aggregated_score, aggregated_feedback, upload_date
     FROM resumes
     WHERE resume_id = $1`,
     [resumeId]
@@ -58,7 +58,7 @@ async function getResumeById(resumeId) {
 
 async function getOwnedResumeById(resumeId, ownerId) {
   const result = await pool.query(
-    `SELECT r.resume_id, r.group_id, r.version, r.file_url, r.aggregated_feedback, r.upload_date
+    `SELECT r.resume_id, r.group_id, r.version, r.file_url, r.aggregated_score, r.aggregated_feedback, r.upload_date
     FROM resumes r
     JOIN resume_groups g ON g.group_id = r.group_id
     WHERE r.resume_id = $1 AND g.owner_id = $2`,

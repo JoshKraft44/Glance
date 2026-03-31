@@ -1,0 +1,53 @@
+﻿<div class="auth-page">
+  <header class="auth-navbar">
+    <div class="brand">
+      <img src="/assets/glance-logo.png" alt="Glance logo" class="brand-icon" />
+      <span class="brand-name">Glance</span>
+    </div>
+
+    <a routerLink="/" class="back-home">Back to Home</a>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Login to your account</h1>
+
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        [(ngModel)]="email"
+        placeholder="balamia@gmail.com"
+      />
+
+      <div class="password-row">
+        <label for="password">Password</label>
+        <a href="#" class="forgot-link">Forgot ?</a>
+      </div>
+
+      <div class="password-wrapper">
+        <input
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+        />
+        <button
+          type="button"
+          class="eye-btn"
+          (click)="showPassword = !showPassword"
+        >
+          ðŸ‘
+        </button>
+      </div>
+
+      <button class="primary-btn" (click)="onLogin()">Login now</button>
+
+      <p class="switch-text">
+        Don't Have An Account?
+        <a routerLink="/signup">Sign Up</a>
+      </p>
+    </div>
+  </main>
+</div>
+

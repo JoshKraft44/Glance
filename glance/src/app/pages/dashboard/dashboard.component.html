@@ -1,0 +1,193 @@
+<div class="min-h-screen bg-slate-50 text-slate-900 font-sans">
+  <header class="h-20 bg-white border-b border-slate-200 px-6 flex items-center justify-between">
+    <div class="flex items-center gap-2 font-bold text-lg">
+      <img src="/assets/glance-logo.png" alt="Glance logo" class="h-7 w-7 object-contain" />
+      <span>Glance</span>
+    </div>
+    <nav class="flex items-center gap-4">
+      <a routerLink="/dashboard" class="text-sm font-medium text-cyan-600">Dashboard</a>
+      <a routerLink="/review" class="text-sm text-slate-700 hover:text-cyan-600">Review</a>
+      <button class="text-sm text-slate-900 hover:text-slate-700" (click)="onLogout()">Logout</button>
+      <a routerLink="/profile" class="w-9 h-9 rounded-full border-2 border-cyan-600 flex items-center justify-center text-sm text-cyan-600">
+        <i class="fas fa-user"></i>
+      </a>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+
+    <!-- Header row -->
+    <section class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-4xl font-extrabold text-slate-900">My Resumes</h1>
+        <p class="text-sm text-slate-500">Track your resume performance and iterate based on feedback</p>
+      </div>
+      <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700" (click)="startUpload()">Upload New Version</button>
+    </section>
+
+    <!-- Resume cards / empty state -->
+    <section class="flex flex-wrap gap-4">
+      <div *ngIf="!hasResumes" class="w-full bg-white border border-slate-300 rounded-xl p-12 text-center shadow-sm">
+        <div class="mb-6">
+          <i class="fas fa-file-upload text-6xl text-slate-300 mb-4"></i>
+          <h2 class="text-2xl font-bold text-slate-900 mb-2">No resumes yet</h2>
+          <p class="text-slate-600 mb-6">Upload your first resume to start getting feedback and improving your job applications.</p>
+          <button class="px-6 py-3 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700 text-lg" (click)="startUpload()">
+            Upload Your Resume
+          </button>
+        </div>
+      </div>
+
+      <!-- Resume Cards -->
+      <div
+        *ngFor="let resume of resumes"
+        class="w-full sm:w-56 bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
+        [ngClass]="resume.selected ? 'border-cyan-400 ring-2 ring-cyan-100' : 'border-slate-200'"
+      >
+        <div class="flex items-start justify-between mb-1">
+          <span class="text-sm font-bold text-slate-900 leading-tight">{{ resume.title }}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="mb-1">
+          <span class="inline-block text-xs font-semibold bg-cyan-100 text-cyan-700 rounded px-1.5 py-0.5">v{{ resume.versions }}</span>
+        </div>
+        <div class="text-xs text-slate-400 mb-3">targeting {{ resume.company }}</div>
+
+        <div class="grid grid-cols-3 gap-1 text-xs mb-3">
+          <div>
+            <div class="text-slate-400">Pass rate</div>
+            <div class="font-bold"
+              [ngClass]="{
+                'text-emerald-600': resume.passRate >= 70,
+                'text-amber-500': resume.passRate >= 50 && resume.passRate < 70,
+                'text-red-500': resume.passRate < 50
+              }">{{ resume.passRate }}%</div>
+          </div>
+          <div>
+            <div class="text-slate-400">Reviews</div>
+            <div class="font-bold text-slate-900">{{ resume.reviews }}</div>
+          </div>
+          <div>
+            <div class="text-slate-400">Versions</div>
+            <div class="font-bold text-slate-900">{{ resume.versions }}</div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full"
+            [ngClass]="{
+              'bg-emerald-500': resume.passRate >= 70,
+              'bg-amber-400': resume.passRate >= 50 && resume.passRate < 70,
+              'bg-red-400': resume.passRate < 50
+            }"
+            [style.width.%]="resume.passRate">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <button class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm" *ngIf="resumes.length > 0">View Uploaded Resume</button>
+
+    <!-- Resume stats -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="resumes.length > 0">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
+        <h2 class="text-2xl font-extrabold mb-1 sm:mb-0">Senior Product Manager Resume</h2>
+        <div class="text-xs text-slate-500">Uploaded 2026-02-08 &middot; 24 reviews</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="rounded-lg p-4 bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-500">Pass Ratio</div>
+          <div class="text-2xl font-bold text-slate-900">75%</div>
+          <div class="mt-2 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full rounded-full bg-emerald-500" style="width: 75%"></div>
+          </div>
+        </div>
+        <div class="rounded-lg p-4 bg-emerald-50 border border-emerald-100">
+          <div class="text-xs text-emerald-700">Keep Decisions</div>
+          <div class="text-2xl font-bold text-emerald-700">18</div>
+        </div>
+        <div class="rounded-lg p-4 bg-rose-50 border border-rose-100">
+          <div class="text-xs text-rose-600">Trash Decisions</div>
+          <div class="text-2xl font-bold text-rose-600">6</div>
+        </div>
+        <div class="rounded-lg p-4 bg-orange-50 border border-orange-100">
+          <div class="text-xs text-orange-600">Total Reviews</div>
+          <div class="text-2xl font-bold text-orange-500">24</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback themes + version history -->
+    <section class="grid gap-4 lg:grid-cols-5" *ngIf="resumes.length > 0">
+      <div class="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5">
+        <h3 class="text-xl font-bold text-cyan-700 mb-4">Feedback Themes</h3>
+        <div class="space-y-4" *ngFor="let theme of feedbackThemes">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm text-slate-600 w-36 shrink-0">{{ theme.label }}</span>
+            <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full"
+                [ngClass]="theme.positive ? 'bg-emerald-500' : 'bg-red-400'"
+                [style.width.%]="theme.value">
+              </div>
+            </div>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded"
+              [ngClass]="theme.positive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'">
+              {{ theme.positive ? 'Positive' : 'Negative' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5">
+        <h3 class="text-xl font-bold text-slate-900 mb-4">Version History</h3>
+        <div class="space-y-3" *ngFor="let version of versionHistory">
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+            <div>
+              <div class="font-semibold text-slate-900">{{ version.version }}</div>
+              <div class="text-xs text-slate-400">{{ version.reviews }} reviews &middot; {{ version.date }}</div>
+            </div>
+            <div class="text-xl font-bold"
+              [ngClass]="version.score >= 70 ? 'text-emerald-600' : version.score >= 50 ? 'text-amber-500' : 'text-red-500'">
+              {{ version.score }}%
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent feedback -->
+    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="resumes.length > 0">
+      <h3 class="text-xl font-bold text-slate-900 mb-4">Recent Feedback</h3>
+      <div *ngFor="let item of recentFeedback; let first = first"
+        class="py-4 border-t border-slate-100"
+        [ngClass]="first ? 'border-t-0 pt-0' : ''">
+        <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+          <div>
+            <span class="font-semibold text-slate-900">{{ item.name }}</span>
+            <span class="text-xs text-slate-400 ml-2">{{ item.role }}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">{{ item.time }}</span>
+            <span class="text-xs font-semibold border rounded px-2 py-0.5"
+              [ngClass]="item.verdict === 'Keep' ? 'border-cyan-400 text-cyan-600' : 'border-red-400 text-red-500'">
+              {{ item.verdict }}
+            </span>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-start gap-2 text-sm text-emerald-700" *ngFor="let p of item.positives">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            {{ p }}
+          </div>
+          <div class="flex items-start gap-2 text-sm text-red-600" *ngFor="let n of item.negatives">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+            {{ n }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>

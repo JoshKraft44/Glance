@@ -1,6 +1,7 @@
 -- Enums to avoid 0/1 true/false values for binary db entries
 CREATE TYPE user_type AS ENUM ('standard', 'recruiter', 'admin');
 CREATE TYPE verdict_type AS ENUM ('pass', 'fail');
+CREATE TYPE feedback_rating_type AS ENUM ('up', 'neutral', 'down');
 
 -- ON DELETE CASCADE enforces existence of information
 -- aids the administrator user role 
@@ -27,6 +28,7 @@ CREATE TABLE resumes (
     group_id            UUID NOT NULL REFERENCES resume_groups(group_id) ON DELETE CASCADE,
     version             INTEGER NOT NULL DEFAULT 1, -- likely to be user defined
     file_url            VARCHAR(255) NOT NULL,
+    aggregated_score    INTEGER NOT NULL DEFAULT 0,
     aggregated_feedback TEXT,
     upload_date         TIMESTAMP NOT NULL DEFAULT NOW(),
     UNIQUE (group_id, version) -- can't have more than one per title/version
@@ -38,6 +40,7 @@ CREATE TABLE reviews (
     reviewer_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     verdict         verdict_type NOT NULL,
     feedback        TEXT,
+    feedback_rating feedback_rating_type,           -- set by resume owner after reviewing feedback
     review_duration INTEGER NOT NULL,
     created_at      TIMESTAMP NOT NULL DEFAULT NOW(),
     UNIQUE          (resume_id, reviewer_id) -- enforce single user reviews
