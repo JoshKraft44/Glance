@@ -9,6 +9,7 @@ const pool = require('../db/db');
 
 // app instance
 const app = express();
+const authMiddleware = require('./middleware/auth');
 
 // allows front end to make backend requests
 app.use(cors());
@@ -29,9 +30,9 @@ app.get('/api/health/db', async (_req, res) => {
 });
 
 // ROUTES GO HERE
-// app.use('/api/users', require('./routes/users'));
-// app.use('/api/resumes', require('./routes/resumes'));
-app.use('/api/reviews', require('./routes/reviews'));
+// app.use('/api/users',   authMiddleware, require('./routes/users'));
+// app.use('/api/resumes', authMiddleware, require('./routes/resumes'));
+app.use('/api/reviews', authMiddleware, require('./routes/reviews'));
 
 // read port from env 
 const PORT = process.env.PORT;
