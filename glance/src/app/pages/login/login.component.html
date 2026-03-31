@@ -41,7 +41,16 @@
         </button>
       </div>
 
-      <button class="primary-btn" (click)="onLogin()">Login now</button>
+      <p *ngIf="errorMessage" class="switch-text">{{ errorMessage }}</p>
+
+      <button class="primary-btn" type="button" (click)="onLogin()" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Logging in...' : 'Login now' }}
+      </button>
+
+      <button class="google-btn" type="button" (click)="onGoogleLogin()" [disabled]="isSubmitting">
+        <span class="google-icon">G</span>
+        Continue with Google
+      </button>
 
       <p class="switch-text">
         Don't Have An Account?

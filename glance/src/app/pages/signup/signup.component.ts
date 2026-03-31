@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-signup',
@@ -14,45 +15,46 @@ export class SignupComponent {
   email = '';
   password = '';
   showPassword = false;
+  confirmPassword = '';
+  isSubmitting = false;
+  errorMessage = '';
 
-  // Step-based signup flow
-  step = 1; // 1: email/password, 2: name/bio/profile
-
-  // Additional profile fields
-  fullName = '';
-  bio = '';
-  role = '';
-  location = '';
-
-  constructor(private router: Router) {}
-
-  goToProfileStep() {
-    if (!this.email || !this.password) {
-      return;
-    }
-    // TODO: validate password strength and email format (backend can also validate)
-    this.step = 2;
-  }
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   submitSignup() {
-    if (!this.fullName || !this.bio || !this.role || !this.location) {
+    this.errorMessage = '';
+
+    if (!this.email.trim() || !this.password || !this.confirmPassword) {
+      this.errorMessage = 'Email, password, and confirmation are required.';
       return;
     }
 
-    // TODO: implement call to backend API: POST /api/auth/signup
-    // payload: { email, password, fullName, bio, role, location }
-    // on success:
-    // - save auth token (localStorage/sessionStorage)
-    // - redirect to /dashboard
-    // on failure:
-    // - show user-friendly error
+    if (this.password !== this.confirmPassword) {
+      this.errorMessage = 'Passwords do not match.';
+      return;
+    }
 
-    // Example placeholder behavior until backend is ready:
-    localStorage.setItem('glance-user', JSON.stringify({ email: this.email, fullName: this.fullName }));
-    this.router.navigate(['/dashboard']);
+    this.isSubmitting = true;
+
+    this.authService.signup({
+      email: this.email.trim().toLowerCase(),
+      password: this.password
+    }).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+        this.errorMessage = err?.error?.error || 'Sign up failed. Please try again.';
+      }
+    });
   }
 
-  backToPasswordStep() {
-    this.step = 1;
+  onGoogleSignup() {
+    this.authService.beginGoogleLogin();
   }
 }

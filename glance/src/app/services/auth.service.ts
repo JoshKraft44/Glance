@@ -15,6 +15,11 @@ interface AuthMeResponse {
   user: SessionUser;
 }
 
+export interface AuthCredentials {
+  email: string;
+  password: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -30,6 +35,22 @@ export class AuthService {
         map((response) => response.user),
         catchError(() => of(null))
       );
+  }
+
+  login(credentials: AuthCredentials): Observable<SessionUser> {
+    return this.http
+      .post<AuthMeResponse>(`${this.apiUrl}/login`, credentials, {
+        withCredentials: true
+      })
+      .pipe(map((response) => response.user));
+  }
+
+  signup(credentials: AuthCredentials): Observable<SessionUser> {
+    return this.http
+      .post<AuthMeResponse>(`${this.apiUrl}/signup`, credentials, {
+        withCredentials: true
+      })
+      .pipe(map((response) => response.user));
   }
 
   beginGoogleLogin(): void {

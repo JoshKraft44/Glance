@@ -10,48 +10,37 @@
 
   <main class="auth-main">
     <div class="auth-card">
-      <h1 *ngIf="step === 1">Create an account</h1>
-      <h1 *ngIf="step === 2">Tell us about yourself</h1>
+      <h1>Create an account</h1>
 
-      <ng-container *ngIf="step === 1">
-        <label for="email">Email</label>
-        <input id="email" type="email" [(ngModel)]="email" placeholder="balamia@gmail.com" />
+      <label for="email">Email</label>
+      <input id="email" type="email" [(ngModel)]="email" placeholder="balamia@gmail.com" />
 
-        <label for="password">Password</label>
+      <label for="password">Password</label>
+      <div class="password-wrapper">
+        <input
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+        />
+        <button type="button" class="eye-btn" (click)="showPassword = !showPassword">ðŸ‘</button>
+      </div>
 
-        <div class="password-wrapper">
-          <input
-            id="password"
-            [type]="showPassword ? 'text' : 'password'"
-            [(ngModel)]="password"
-            placeholder="Enter your password"
-          />
-          <button type="button" class="eye-btn" (click)="showPassword = !showPassword">ðŸ‘</button>
-        </div>
+      <label for="confirmPassword">Confirm password</label>
+      <input
+        id="confirmPassword"
+        [type]="showPassword ? 'text' : 'password'"
+        [(ngModel)]="confirmPassword"
+        placeholder="Re-enter your password"
+      />
 
-        <button class="primary-btn" type="button" (click)="goToProfileStep()" [disabled]="!email || !password">Continue</button>
-      </ng-container>
+      <p *ngIf="errorMessage" class="switch-text">{{ errorMessage }}</p>
 
-      <ng-container *ngIf="step === 2">
-        <label for="fullName">Full name</label>
-        <input id="fullName" type="text" [(ngModel)]="fullName" placeholder="Jane Doe" />
+      <button class="primary-btn" type="button" (click)="submitSignup()" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Creating account...' : 'Create account' }}
+      </button>
 
-        <label for="bio">Bio</label>
-        <textarea id="bio" rows="3" [(ngModel)]="bio" placeholder="Short professional bio"></textarea>
-
-        <label for="role">Role</label>
-        <input id="role" type="text" [(ngModel)]="role" placeholder="e.g., Product Manager" />
-
-        <label for="location">Location</label>
-        <input id="location" type="text" [(ngModel)]="location" placeholder="e.g., Toronto, Canada" />
-
-        <div class="signup-actions">
-          <button class="secondary-btn" type="button" (click)="backToPasswordStep()">Back</button>
-          <button class="primary-btn" type="button" (click)="submitSignup()" [disabled]="!fullName || !bio || !role || !location">Create account</button>
-        </div>
-      </ng-container>
-
-      <button class="google-btn" type="button">
+      <button class="google-btn" type="button" (click)="onGoogleSignup()" [disabled]="isSubmitting">
         <span class="google-icon">G</span>
         Continue with Google
       </button>
