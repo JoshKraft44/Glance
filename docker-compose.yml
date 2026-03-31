@@ -12,6 +12,28 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql
 
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ollama-init:
+    image: ollama/ollama
+    restart: "no"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: qwen3.5:2b
+    depends_on:
+      ollama:
+        condition: service_healthy
+    command: ["ollama", "pull", "qwen3.5:2b"]
+
   backend:
     build: ./backend
     restart: unless-stopped
@@ -21,11 +43,16 @@ services:
       - ./backend/.env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen3.5:2b
     volumes:
       - ./backend:/app
       - /app/node_modules
     depends_on:
-      - db 
+      db:
+        condition: service_started
+      ollama-init:
+        condition: service_completed_successfully
 
   frontend:
     build: ./glance 
@@ -40,3 +67,4 @@ services:
 
 volumes:
   pgdata:
+  ollama:
