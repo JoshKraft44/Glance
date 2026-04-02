@@ -36,8 +36,25 @@ async function unbanUser(userId) {
   return result.rows[0] || null;
 }
 
+async function listUsers({ banned } = {}) {
+  let query = `SELECT user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, created_at
+    FROM users`;
+
+  if (banned === true) {
+    query += ` WHERE is_banned = TRUE`;
+  } else if (banned === false) {
+    query += ` WHERE is_banned = FALSE`;
+  }
+
+  query += ` ORDER BY created_at DESC`;
+
+  const result = await pool.query(query);
+  return result.rows;
+}
+
 module.exports = {
   updateUserRole,
   banUser,
-  unbanUser
+  unbanUser,
+  listUsers
 };

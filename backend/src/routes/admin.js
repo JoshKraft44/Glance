@@ -4,6 +4,17 @@ const adminService = require('../services/admin');
 
 const router = express.Router();
 
+router.get('/admin/users', requireAdmin, async (req, res, next) => {
+  try {
+    const { banned } = req.query;
+    const filter = banned === 'true' ? true : banned === 'false' ? false : undefined;
+    const users = await adminService.listUsers({ banned: filter });
+    return res.json(users);
+  } catch (err) {
+    return next(err);
+  }
+});
+
 function parseUserType(body) {
   const userType = body?.userType;
 
