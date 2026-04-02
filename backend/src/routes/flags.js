@@ -2,6 +2,7 @@ const express = require('express');
 const requireAuth = require('../middleware/auth');
 const requireAdmin = require('../middleware/admin');
 const flagService = require('../services/flags');
+const { logAction } = require('../services/adminLogs');
 
 const router = express.Router();
 
@@ -51,6 +52,8 @@ router.put('/admin/flags/:flagId', requireAdmin, async (req, res, next) => {
       return res.status(404).json({ error: 'Flag not found' });
     }
 
+    const action = status === 'reviewed' ? 'flag_reviewed' : 'flag_dismissed';
+    await logAction(req.user.id, action, flag.flag_id, null);
     return res.json(flag);
   } catch (err) {
     return next(err);

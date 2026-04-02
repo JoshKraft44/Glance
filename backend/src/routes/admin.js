@@ -1,6 +1,7 @@
 const express = require('express');
 const requireAdmin = require('../middleware/admin');
 const adminService = require('../services/admin');
+const { logAction, listLogs } = require('../services/adminLogs');
 
 const router = express.Router();
 
@@ -41,6 +42,7 @@ router.put('/admin/users/:userId/role', requireAdmin, async (req, res, next) => 
       return res.status(404).json({ error: 'User not found' });
     }
 
+    await logAction(req.user.id, 'role_change', user.user_id, `role set to ${userType}`);
     return res.json(user);
   } catch (err) {
     return next(err);
@@ -55,6 +57,7 @@ router.put('/admin/users/:userId/ban', requireAdmin, async (req, res, next) => {
       return res.status(404).json({ error: 'User not found or cannot ban an admin' });
     }
 
+    await logAction(req.user.id, 'ban', user.user_id, req.body?.reason || null);
     return res.json(user);
   } catch (err) {
     return next(err);
@@ -69,7 +72,17 @@ router.put('/admin/users/:userId/unban', requireAdmin, async (req, res, next) =>
       return res.status(404).json({ error: 'User not found' });
     }
 
+    await logAction(req.user.id, 'unban', user.user_id, null);
     return res.json(user);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/admin/logs', requireAdmin, async (req, res, next) => {
+  try {
+    const logs = await listLogs();
+    return res.json(logs);
   } catch (err) {
     return next(err);
   }
