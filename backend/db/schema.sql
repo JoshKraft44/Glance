@@ -59,6 +59,7 @@ CREATE TABLE awards (
     awarded_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
+CREATE TYPE admin_action_type AS ENUM ('ban', 'unban', 'role_change', 'flag_reviewed', 'flag_dismissed');
 CREATE TYPE flag_target_type AS ENUM ('user', 'resume', 'review');
 CREATE TYPE flag_status_type AS ENUM ('pending', 'reviewed', 'dismissed');
 
@@ -72,4 +73,13 @@ CREATE TABLE flags (
     created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
     reviewed_at   TIMESTAMP,
     UNIQUE (reporter_id, target_type, target_id) -- one flag per user per target
+);
+
+CREATE TABLE admin_logs (
+    log_id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    admin_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    action      admin_action_type NOT NULL,
+    target_id   UUID NOT NULL,
+    details     TEXT,
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
