@@ -48,6 +48,20 @@ CREATE TABLE reviews (
     UNIQUE          (resume_id, reviewer_id) -- enforce single user reviews
 );
 
+CREATE TYPE verification_status_type AS ENUM ('pending', 'approved', 'denied');
+
+CREATE TABLE recruiter_verifications (
+    verification_id  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id          UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    linkedin_url     VARCHAR(255),
+    company          VARCHAR(255) NOT NULL,
+    job_title        VARCHAR(255) NOT NULL,
+    status           verification_status_type NOT NULL DEFAULT 'pending',
+    created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+    reviewed_at      TIMESTAMP,
+    UNIQUE (user_id) -- one verification request per user
+);
+
 CREATE TABLE awards (
     award_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
