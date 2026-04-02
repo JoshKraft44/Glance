@@ -27,9 +27,35 @@ router.put('/admin/users/:userId/role', requireAdmin, async (req, res, next) => 
     const user = await adminService.updateUserRole(req.params.userId, userType);
 
     if (!user) {
-      return res.status(404).json({
-        error: 'User not found'
-      });
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    return res.json(user);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/admin/users/:userId/ban', requireAdmin, async (req, res, next) => {
+  try {
+    const user = await adminService.banUser(req.params.userId, req.body?.reason);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found or cannot ban an admin' });
+    }
+
+    return res.json(user);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/admin/users/:userId/unban', requireAdmin, async (req, res, next) => {
+  try {
+    const user = await adminService.unbanUser(req.params.userId);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
     }
 
     return res.json(user);
