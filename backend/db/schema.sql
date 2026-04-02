@@ -15,6 +15,9 @@ CREATE TABLE users (
     user_type        user_type NOT NULL DEFAULT 'standard',
     created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
     reputation       INTEGER NOT NULL DEFAULT 0,
+    is_banned        BOOLEAN NOT NULL DEFAULT FALSE,
+    banned_at        TIMESTAMP,
+    ban_reason       TEXT,
     CHECK (google_id IS NOT NULL OR password_hash IS NOT NULL) -- users can sign in with either
 );
 
