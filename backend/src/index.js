@@ -49,6 +49,7 @@ app.use('/api/resume-groups', require('./routes/resumeGroups'));
 app.use('/api', require('./routes/resumes'));
 app.use('/api', require('./routes/reviews'));
 app.use('/api', require('./routes/admin'));
+app.use('/api', require('./routes/flags'));
 
 // keep this separate
 app.use(errorHandler);
