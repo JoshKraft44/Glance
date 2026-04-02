@@ -58,3 +58,18 @@ CREATE TABLE awards (
     award_type  VARCHAR(255),
     awarded_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+CREATE TYPE flag_target_type AS ENUM ('user', 'resume', 'review');
+CREATE TYPE flag_status_type AS ENUM ('pending', 'reviewed', 'dismissed');
+
+CREATE TABLE flags (
+    flag_id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reporter_id   UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    target_type   flag_target_type NOT NULL,
+    target_id     UUID NOT NULL,
+    reason        TEXT,
+    status        flag_status_type NOT NULL DEFAULT 'pending',
+    created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+    reviewed_at   TIMESTAMP,
+    UNIQUE (reporter_id, target_type, target_id) -- one flag per user per target
+);
