@@ -7,6 +7,7 @@ const cors = require('cors');
 // path to db image
 const pool = require('../db/db');
 const authService = require('./services/auth');
+const checkNotBanned = require('./middleware/banned');
 const errorHandler = require('./middleware/errorHandler');
 
 // app instance
@@ -24,6 +25,7 @@ app.use(express.json());
 app.use(authService.sessionMiddleware);
 app.use(authService.passport.initialize());
 app.use(authService.passport.session());
+app.use(checkNotBanned);
 
 // health check - just to make sure backend is running
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
@@ -47,6 +49,7 @@ app.use('/api/resume-groups', require('./routes/resumeGroups'));
 app.use('/api', require('./routes/resumes'));
 app.use('/api', require('./routes/reviews'));
 app.use('/api', require('./routes/admin'));
+app.use('/api', require('./routes/flags'));
 
 // keep this separate
 app.use(errorHandler);
