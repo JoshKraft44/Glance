@@ -40,8 +40,47 @@ async function getUserAwards(userId) {
     return result.rows;
 }
 
+async function getUserStats(userId) {
+    const result = await pool.query(
+        `SELECT
+            (SELECT COUNT(*)
+             FROM reviews
+             WHERE reviewer_id = $1) AS reviews_given,
+
+            (SELECT COUNT(*)
+             FROM resumes r
+             JOIN resume_groups g ON g.group_id = r.group_id
+             WHERE g.owner_id = $1) AS resumes_uploaded,
+
+            (SELECT COUNT(*)
+             FROM awards
+             WHERE user_id = $1) AS awards_earned,
+
+            (SELECT reputation
+             FROM users
+             WHERE user_id = $1) AS reputation,
+
+            (SELECT ROUND(AVG(r.aggregated_score), 1)
+             FROM resumes r
+             JOIN resume_groups g ON g.group_id = r.group_id
+             WHERE g.owner_id = $1) AS avg_pass_rate`,
+        [userId]
+    );
+
+    const row = result.rows[0];
+
+    return {
+        reviewsGiven:    parseInt(row.reviews_given),
+        resumesUploaded: parseInt(row.resumes_uploaded),
+        awardsEarned:    parseInt(row.awards_earned),
+        reputation:      parseInt(row.reputation) || 0,
+        avgPassRate:     row.avg_pass_rate !== null ? parseFloat(row.avg_pass_rate) : null
+    };
+}
+
 module.exports = {
     getUserById,
     getPublicUserById,
-    getUserAwards
+    getUserAwards,
+    getUserStats
 };
