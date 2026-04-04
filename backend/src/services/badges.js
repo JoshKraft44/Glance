@@ -152,6 +152,106 @@ async function checkFirstBlood(userId, resumeId, db = pool) {
   return null;
 }
 
+// Check and grant applicant upload badges based on version and total resume count
+// Covers: First Draft, Reviser, In the Running, Serial Reviser, Portfolio Builder
+// NOTE: Always Improving is NOT here — it requires an aggregated score comparison
+//       and must fire after a review updates the score (see checkAlwaysImproving below)
+async function checkApplicantBadges(ownerId, groupId, version, db = pool) {
+  const earned = [];
+
+  // Count total resumes this user has uploaded across all their groups
+  const totalResult = await db.query(
+    `SELECT COUNT(*) AS total
+     FROM resumes r
+     JOIN resume_groups g ON g.group_id = r.group_id
+     WHERE g.owner_id = $1`,
+    [ownerId]
+  );
+  const totalResumes = parseInt(totalResult.rows[0].total);
+
+  // First Draft: very first resume ever uploaded
+  if (totalResumes === 1) {
+    const a = await grantBadge(ownerId, 'FIRST_DRAFT', db);
+    if (a) earned.push(a);
+  }
+
+  // Reviser: 3 versions of a single resume
+  if (version >= 3) {
+    const a = await grantBadge(ownerId, 'REVISER', db);
+    if (a) earned.push(a);
+  }
+
+  // In the Running: 5 total resumes uploaded
+  if (totalResumes >= 5) {
+    const a = await grantBadge(ownerId, 'IN_THE_RUNNING', db);
+    if (a) earned.push(a);
+  }
+
+  // Serial Reviser: 10 versions of a single resume
+  if (version >= 10) {
+    const a = await grantBadge(ownerId, 'SERIAL_REVISER', db);
+    if (a) earned.push(a);
+  }
+
+  // Portfolio Builder: 10 total resumes uploaded
+  if (totalResumes >= 10) {
+    const a = await grantBadge(ownerId, 'PORTFOLIO_BUILDER', db);
+    if (a) earned.push(a);
+  }
+
+  return earned;
+}
+
+// Check and grant Always Improving — fires after aggregated score updates on review submission
+// Awarded when a revised version achieves a higher aggregated score than its predecessor,
+// with a minimum of 10 reviews on the revised version for statistical validity
+async function checkAlwaysImproving(ownerId, resumeId, db = pool) {
+  const currentResult = await db.query(
+    `SELECT r.group_id, r.version, r.aggregated_score,
+            COUNT(rv.review_id) AS review_count
+     FROM resumes r
+     LEFT JOIN reviews rv ON rv.resume_id = r.resume_id
+     WHERE r.resume_id = $1
+     GROUP BY r.resume_id, r.group_id, r.version, r.aggregated_score`,
+    [resumeId]
+  );
+
+  const current = currentResult.rows[0];
+  if (!current || current.version < 2 || parseInt(current.review_count) < 10) return null;
+
+  const prevResult = await db.query(
+    `SELECT aggregated_score FROM resumes
+     WHERE group_id = $1 AND version = $2`,
+    [current.group_id, current.version - 1]
+  );
+
+  const prev = prevResult.rows[0];
+  if (!prev) return null;
+
+  if (parseInt(current.aggregated_score) > parseInt(prev.aggregated_score)) {
+    return await grantBadge(ownerId, 'ALWAYS_IMPROVING', db);
+  }
+
+  return null;
+}
+
+// Check and grant Industry Standard badge for verified recruiters at 200+ reviews
+async function checkRecruiterBadges(userId, reviewCount, db = pool) {
+  if (reviewCount < 200) return [];
+
+  const userResult = await db.query(
+    `SELECT user_type FROM users WHERE user_id = $1`,
+    [userId]
+  );
+
+  if (userResult.rows[0]?.user_type !== 'recruiter') return [];
+
+  const earned = [];
+  const a = await grantBadge(userId, 'INDUSTRY_STANDARD', db);
+  if (a) earned.push(a);
+  return earned;
+}
+
 module.exports = {
   BADGES,
   BADGE_TYPES,
@@ -159,5 +259,8 @@ module.exports = {
   checkScreenerBadges,
   checkPassRateBadges,
   checkStreakBadges,
-  checkFirstBlood
+  checkFirstBlood,
+  checkApplicantBadges,
+  checkAlwaysImproving,
+  checkRecruiterBadges
 };
