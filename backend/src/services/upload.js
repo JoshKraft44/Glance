@@ -14,7 +14,7 @@ function buildS3Key(filename) {
   return `resumes/${randomUUID()}.${ext}`;
 }
 
-// TODO (Sam): replace this stub with the real AWS presigned URL generator.
+// TODO: replace this stub with the real AWS presigned URL generator.
 // Install: @aws-sdk/client-s3 and @aws-sdk/s3-request-presigner
 // Then replace the function body with:
 //
@@ -43,6 +43,25 @@ async function getPresignedUploadUrl(filename, contentType) {
   return { uploadUrl, fileUrl };
 }
 
+// TODO: replace this stub with the real AWS S3 delete call.
+// Install: @aws-sdk/client-s3
+// Then replace the function body with:
+//
+//   const { S3Client, DeleteObjectCommand } = require('@aws-sdk/client-s3');
+//
+//   const s3 = new S3Client({ region: S3_REGION });
+//   const key = new URL(fileUrl).pathname.slice(1); // strip leading slash
+//   await s3.send(new DeleteObjectCommand({ Bucket: S3_BUCKET, Key: key }));
+async function deleteS3Object(fileUrl) {
+  if (!S3_BUCKET || !S3_REGION) {
+    throw new Error('S3_BUCKET and S3_REGION must be set in environment');
+  }
+
+  // STUB — replace with real AWS call (see comment above)
+  console.log(`[S3 stub] Would delete object at: ${fileUrl}`);
+}
+
 module.exports = {
-  getPresignedUploadUrl
+  getPresignedUploadUrl,
+  deleteS3Object
 };
