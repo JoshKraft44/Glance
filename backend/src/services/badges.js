@@ -5,6 +5,8 @@ const BADGE_TYPES = {
   SCREENER: 'screener',
   APPLICANT: 'applicant',
   PASS_RATE: 'pass_rate',
+  STREAK: 'streak',
+  QUALITY: 'quality',
   RECRUITER: 'recruiter',
   HIDDEN: 'hidden'
 };
@@ -37,10 +39,23 @@ const BADGES = {
   VERIFIED_PRO:       { name: 'Verified Pro',        type: BADGE_TYPES.RECRUITER  },
   INDUSTRY_STANDARD:  { name: 'Industry Standard',   type: BADGE_TYPES.RECRUITER  },
 
+  // Streak/consistency badges
+  ON_A_ROLL:          { name: 'On a Roll',           type: BADGE_TYPES.STREAK     },
+  RELIABLE:           { name: 'Reliable',            type: BADGE_TYPES.STREAK     },
+  VETERAN:            { name: 'Veteran',             type: BADGE_TYPES.STREAK     },
+  LIFER:              { name: 'Lifer',               type: BADGE_TYPES.STREAK     },
+
+  // Feedback quality badges
+  CONSTRUCTIVE:       { name: 'Constructive',        type: BADGE_TYPES.QUALITY    },
+  MENTOR:             { name: 'Mentor',              type: BADGE_TYPES.QUALITY    },
+  THE_ORACLE:         { name: 'The Oracle',          type: BADGE_TYPES.QUALITY    },
+
   // Hidden badges
   RUTHLESS:           { name: 'Ruthless',            type: BADGE_TYPES.HIDDEN     },
   SOFT_TOUCH:         { name: 'Soft Touch',          type: BADGE_TYPES.HIDDEN     },
   FIRST_BLOOD:        { name: 'First Blood',         type: BADGE_TYPES.HIDDEN     },
+  DECISIVE:           { name: 'Decisive',            type: BADGE_TYPES.HIDDEN     },
+  NIGHT_OWL:          { name: 'Night Owl',           type: BADGE_TYPES.HIDDEN     },
 };
 
 // Grants a badge if the user doesn't already have it
@@ -252,6 +267,151 @@ async function checkRecruiterBadges(userId, reviewCount, db = pool) {
   return earned;
 }
 
+// Check and grant streak/consistency badges based on review date history
+// On a Roll: 7 consecutive days with at least one review
+// Reliable: 30 distinct days in a single calendar month
+// Veteran: reviews span 6+ months
+// Lifer: reviews span 12+ months
+async function checkConsistencyBadges(userId, db = pool) {
+  const earned = [];
+
+  // On a Roll: 7 consecutive review days using gap method
+  const rollResult = await db.query(
+    `WITH review_days AS (
+       SELECT DISTINCT DATE(created_at) AS review_date
+       FROM reviews WHERE reviewer_id = $1
+     ),
+     grouped AS (
+       SELECT review_date - ROW_NUMBER() OVER (ORDER BY review_date)::int AS grp
+       FROM review_days
+     )
+     SELECT COUNT(*) AS streak FROM grouped
+     GROUP BY grp
+     HAVING COUNT(*) >= 7
+     LIMIT 1`,
+    [userId]
+  );
+  if (rollResult.rows.length > 0) {
+    const a = await grantBadge(userId, 'ON_A_ROLL', db);
+    if (a) earned.push(a);
+  }
+
+  // Reliable: 30 distinct days in any single calendar month
+  const reliableResult = await db.query(
+    `SELECT COUNT(DISTINCT DATE(created_at)) AS active_days
+     FROM reviews WHERE reviewer_id = $1
+     GROUP BY DATE_TRUNC('month', created_at)
+     HAVING COUNT(DISTINCT DATE(created_at)) >= 30
+     LIMIT 1`,
+    [userId]
+  );
+  if (reliableResult.rows.length > 0) {
+    const a = await grantBadge(userId, 'RELIABLE', db);
+    if (a) earned.push(a);
+  }
+
+  // Veteran and Lifer: based on span between first and last review
+  const spanResult = await db.query(
+    `SELECT
+       MAX(created_at) - MIN(created_at) >= INTERVAL '6 months'  AS is_veteran,
+       MAX(created_at) - MIN(created_at) >= INTERVAL '12 months' AS is_lifer
+     FROM reviews WHERE reviewer_id = $1`,
+    [userId]
+  );
+  const span = spanResult.rows[0];
+  if (span?.is_veteran) { const a = await grantBadge(userId, 'VETERAN', db); if (a) earned.push(a); }
+  if (span?.is_lifer)   { const a = await grantBadge(userId, 'LIFER',   db); if (a) earned.push(a); }
+
+  return earned;
+}
+
+// Check and grant feedback quality badges
+// Constructive: 10+ reviews marked helpful (feedback_rating = 'up') by resume owners
+// Mentor: 50+ helpful reviews
+// The Oracle: verdicts align with verified recruiter majority on 80%+ of shared resumes (min 20)
+async function checkFeedbackQualityBadges(userId, db = pool) {
+  const earned = [];
+
+  // Constructive and Mentor: count upvoted feedback
+  const upvoteResult = await db.query(
+    `SELECT COUNT(*) AS upvote_count
+     FROM reviews
+     WHERE reviewer_id = $1 AND feedback_rating = 'up'`,
+    [userId]
+  );
+  const upvotes = parseInt(upvoteResult.rows[0].upvote_count);
+
+  if (upvotes >= 10) { const a = await grantBadge(userId, 'CONSTRUCTIVE', db); if (a) earned.push(a); }
+  if (upvotes >= 50) { const a = await grantBadge(userId, 'MENTOR',       db); if (a) earned.push(a); }
+
+  // The Oracle: alignment with recruiter consensus
+  const oracleResult = await db.query(
+    `WITH recruiter_consensus AS (
+       SELECT r.resume_id,
+         CASE
+           WHEN SUM(CASE WHEN r.verdict = 'pass' THEN 1 ELSE 0 END) >
+                SUM(CASE WHEN r.verdict = 'fail' THEN 1 ELSE 0 END)
+           THEN 'pass' ELSE 'fail'
+         END AS majority_verdict
+       FROM reviews r
+       JOIN users u ON u.user_id = r.reviewer_id
+       WHERE u.user_type = 'recruiter'
+       GROUP BY r.resume_id
+       HAVING COUNT(*) >= 3
+     )
+     SELECT
+       COUNT(*) AS total,
+       COUNT(*) FILTER (WHERE uv.verdict = rc.majority_verdict) AS aligned
+     FROM reviews uv
+     JOIN recruiter_consensus rc ON rc.resume_id = uv.resume_id
+     WHERE uv.reviewer_id = $1`,
+    [userId]
+  );
+  const oracle = oracleResult.rows[0];
+  const total = parseInt(oracle?.total ?? 0);
+  const aligned = parseInt(oracle?.aligned ?? 0);
+  if (total >= 20 && aligned / total >= 0.8) {
+    const a = await grantBadge(userId, 'THE_ORACLE', db);
+    if (a) earned.push(a);
+  }
+
+  return earned;
+}
+
+// Check and grant miscellaneous hidden badges
+// Decisive: avg review_duration under 3 seconds with at least 20 reviews
+// Night Owl: any review submitted between midnight and 5am UTC
+async function checkHiddenMiscBadges(userId, db = pool) {
+  const earned = [];
+
+  // Decisive: consistently fast decisions
+  const decisiveResult = await db.query(
+    `SELECT AVG(review_duration) AS avg_duration, COUNT(*) AS review_count
+     FROM reviews WHERE reviewer_id = $1`,
+    [userId]
+  );
+  const { avg_duration, review_count } = decisiveResult.rows[0];
+  if (parseInt(review_count) >= 20 && parseFloat(avg_duration) < 3) {
+    const a = await grantBadge(userId, 'DECISIVE', db);
+    if (a) earned.push(a);
+  }
+
+  // Night Owl: reviewed between midnight and 5am UTC
+  const nightResult = await db.query(
+    `SELECT 1 FROM reviews
+     WHERE reviewer_id = $1
+       AND EXTRACT(HOUR FROM created_at AT TIME ZONE 'UTC') < 5
+     LIMIT 1`,
+    [userId]
+  );
+  if (nightResult.rows.length > 0) {
+    const a = await grantBadge(userId, 'NIGHT_OWL', db);
+    if (a) earned.push(a);
+  }
+
+  return earned;
+}
+
 module.exports = {
   BADGES,
   BADGE_TYPES,
@@ -262,5 +422,8 @@ module.exports = {
   checkFirstBlood,
   checkApplicantBadges,
   checkAlwaysImproving,
-  checkRecruiterBadges
+  checkRecruiterBadges,
+  checkConsistencyBadges,
+  checkFeedbackQualityBadges,
+  checkHiddenMiscBadges
 };
