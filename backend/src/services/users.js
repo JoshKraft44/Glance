@@ -40,6 +40,15 @@ async function getUserAwards(userId) {
     return result.rows;
 }
 
+function getReputationTitle(reputation) {
+    if (reputation >= 2000) return 'Master Screener';
+    if (reputation >= 1000) return 'Senior Screener';
+    if (reputation >= 600)  return 'Industry Insight';
+    if (reputation >= 300)  return 'Well Respected';
+    if (reputation >= 100)  return 'Trusted Voice';
+    return 'Newcomer';
+}
+
 async function getUserStats(userId) {
     const result = await pool.query(
         `SELECT
@@ -69,12 +78,15 @@ async function getUserStats(userId) {
 
     const row = result.rows[0];
 
+    const reputation = parseInt(row.reputation) || 0;
+
     return {
-        reviewsGiven:    parseInt(row.reviews_given),
-        resumesUploaded: parseInt(row.resumes_uploaded),
-        awardsEarned:    parseInt(row.awards_earned),
-        reputation:      parseInt(row.reputation) || 0,
-        avgPassRate:     row.avg_pass_rate !== null ? parseFloat(row.avg_pass_rate) : null
+        reviewsGiven:      parseInt(row.reviews_given),
+        resumesUploaded:   parseInt(row.resumes_uploaded),
+        awardsEarned:      parseInt(row.awards_earned),
+        reputation,
+        reputationTitle:   getReputationTitle(reputation),
+        avgPassRate:       row.avg_pass_rate !== null ? parseFloat(row.avg_pass_rate) : null
     };
 }
 
@@ -82,5 +94,6 @@ module.exports = {
     getUserById,
     getPublicUserById,
     getUserAwards,
-    getUserStats
+    getUserStats,
+    getReputationTitle
 };
