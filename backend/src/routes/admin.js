@@ -1,6 +1,7 @@
 const express = require('express');
 const requireAdmin = require('../middleware/admin');
 const adminService = require('../services/admin');
+const { grantBadge } = require('../services/badges');
 
 const router = express.Router();
 
@@ -29,6 +30,12 @@ router.put('/admin/users/:userId/role', requireAdmin, async (req, res, next) => 
     if (!user) {
       return res.status(404).json({
         error: 'User not found'
+      });
+    }
+
+    if (userType === 'recruiter') {
+      grantBadge(req.params.userId, 'VERIFIED_PRO').catch((err) => {
+        console.error('Verified Pro badge grant failed:', err);
       });
     }
 
