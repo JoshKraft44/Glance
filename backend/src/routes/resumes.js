@@ -2,6 +2,7 @@ const express = require('express');
 const requireAuth = require('../middleware/auth');
 const resumesService = require('../services/resumes');
 const resumeGroupsService = require('../services/resumeGroups');
+const { checkApplicantBadges } = require('../services/badges');
 
 const router = express.Router();
 
@@ -37,7 +38,13 @@ router.post('/resume-groups/:groupId/resumes', requireAuth, async (req, res, nex
       });
     }
 
-    return res.status(201).json(resume);
+    const newBadges = await checkApplicantBadges(
+      req.user.user_id,
+      resume.group_id,
+      resume.version
+    ).catch(() => []);
+
+    return res.status(201).json({ ...resume, newBadges });
   } catch (err) {
     return next(err);
   }
