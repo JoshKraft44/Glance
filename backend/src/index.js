@@ -1,6 +1,8 @@
 // load the .env file
 require('dotenv').config();
 
+const path = require('path');
+
 // web framework stuff - default
 const express = require('express');
 const cors = require('cors');
@@ -40,7 +42,10 @@ app.get('/api/health/db', async (_req, res) => {
   }
 });
 
-// ****************************** API 
+// serve uploaded files (local dev — swap upload.js service for S3 in production)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+// ****************************** API
 
 app.use('/api', require('./routes/utility'));
 app.use('/api/auth', require('./routes/auth'));
