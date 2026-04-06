@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { ReviewService } from '../../services/review.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ResumeViewerComponent } from '../resume-viewer/resume-viewer.component';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @Component({
   selector: 'app-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ResumeViewerComponent],
+  imports: [CommonModule, FormsModule, RouterLink, ResumeViewerComponent, PdfViewerModule],
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.css']
 })
