@@ -50,6 +50,7 @@ app.use('/api', require('./routes/resumes'));
 app.use('/api', require('./routes/reviews'));
 app.use('/api', require('./routes/admin'));
 app.use('/api', require('./routes/flags'));
+app.use('/api', require('./routes/upload'));
 
 // keep this separate
 app.use(errorHandler);
