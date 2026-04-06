@@ -1,6 +1,6 @@
 const path = require('path');
 const pool = require('../../db/db');
-const { deleteS3Object } = require('./upload');
+const { deleteFile } = require('./upload');
 
 async function createResume(groupId, ownerId, fileUrl) {
   const groupResult = await pool.query(
@@ -83,8 +83,8 @@ async function deleteOwnedResume(resumeId, ownerId) {
   const deleted = result.rows[0];
   if (!deleted) return false;
 
-  deleteS3Object(deleted.file_url).catch((err) => {
-    console.error('S3 delete failed:', err);
+  deleteFile(deleted.file_url).catch((err) => {
+    console.error('File delete failed:', err);
   });
 
   return true;

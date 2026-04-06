@@ -1,67 +1,42 @@
+// Local disk storage implementation.
+// To swap to AWS S3 later:
+//   1. Remove multer and fs/path imports
+//   2. Replace `storage` and `upload` with @aws-sdk/client-s3 + @aws-sdk/s3-request-presigner
+//   3. Replace `deleteFile` body with DeleteObjectCommand call
+//   4. In the route, switch from upload.single() to a presign endpoint
+
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 const { randomUUID } = require('crypto');
 
-const S3_BUCKET = process.env.S3_BUCKET;
-const S3_REGION = process.env.S3_REGION;
+const UPLOADS_DIR = path.join(__dirname, '../../uploads');
 
-// Builds the permanent public URL for a given S3 key
-function buildFileUrl(key) {
-  return `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com/${key}`;
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
 
-// Generates a unique S3 object key for a resume upload
-function buildS3Key(filename) {
-  const ext = filename.split('.').pop();
-  return `resumes/${randomUUID()}.${ext}`;
-}
+const storage = multer.diskStorage({
+  destination: UPLOADS_DIR,
+  filename: (_req, _file, cb) => cb(null, `${randomUUID()}.pdf`)
+});
 
-// TODO: replace this stub with the real AWS presigned URL generator.
-// Install: @aws-sdk/client-s3 and @aws-sdk/s3-request-presigner
-// Then replace the function body with:
-//
-//   const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
-//   const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
-//
-//   const s3 = new S3Client({ region: S3_REGION });
-//   const command = new PutObjectCommand({
-//     Bucket: S3_BUCKET,
-//     Key: key,
-//     ContentType: contentType,
-//   });
-//   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
-//   return { uploadUrl, fileUrl: buildFileUrl(key) };
-async function getPresignedUploadUrl(filename, contentType) {
-  if (!S3_BUCKET || !S3_REGION) {
-    throw new Error('S3_BUCKET and S3_REGION must be set in environment');
+const upload = multer({
+  storage,
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === 'application/pdf') cb(null, true);
+    else cb(new Error('Only PDF files are allowed'));
   }
+});
 
-  const key = buildS3Key(filename);
-
-  // STUB — replace with real AWS call (see comment above)
-  const uploadUrl = `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com/${key}?stub=true`;
-  const fileUrl = buildFileUrl(key);
-
-  return { uploadUrl, fileUrl };
-}
-
-// TODO: replace this stub with the real AWS S3 delete call.
-// Install: @aws-sdk/client-s3
-// Then replace the function body with:
-//
-//   const { S3Client, DeleteObjectCommand } = require('@aws-sdk/client-s3');
-//
-//   const s3 = new S3Client({ region: S3_REGION });
-//   const key = new URL(fileUrl).pathname.slice(1); // strip leading slash
-//   await s3.send(new DeleteObjectCommand({ Bucket: S3_BUCKET, Key: key }));
-async function deleteS3Object(fileUrl) {
-  if (!S3_BUCKET || !S3_REGION) {
-    throw new Error('S3_BUCKET and S3_REGION must be set in environment');
+async function deleteFile(fileUrl) {
+  const filename = path.basename(fileUrl);
+  const filepath = path.join(UPLOADS_DIR, filename);
+  try {
+    await fs.promises.unlink(filepath);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
   }
-
-  // STUB — replace with real AWS call (see comment above)
-  console.log(`[S3 stub] Would delete object at: ${fileUrl}`);
 }
 
-module.exports = {
-  getPresignedUploadUrl,
-  deleteS3Object
-};
+module.exports = { upload, deleteFile };
