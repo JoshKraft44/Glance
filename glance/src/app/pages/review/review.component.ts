@@ -3,17 +3,23 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ReviewService } from '../../services/review.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ResumeViewerComponent } from '../resume-viewer/resume-viewer.component';
 
 @Component({
   selector: 'app-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ResumeViewerComponent],
   templateUrl: './review.component.html',
   styleUrls: ['./review.component.css']
 })
 export class ReviewComponent implements OnInit, OnDestroy {
   private timerInterval: any;
   readonly TIMER_START = 10;
+
+  displayedResume = {
+    fileUrl: 'http://localhost:3000/backend/uploads/seed/resume_001.pdf' // Full URL to your backend
+  };
 
   timeRemaining = this.TIMER_START;
   timerExpired = false;

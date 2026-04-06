@@ -28,21 +28,22 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
-    canActivate: [authGuard]
+    
+    /*canActivate: [authGuard]*/
   },
   {
     path: 'profile',
     component: ProfileComponent,
-    canActivate: [authGuard]
+    /*canActivate: [authGuard]*/
   },
   {
     path: 'review',
     component: ReviewComponent,
-    canActivate: [authGuard]
+    /*canActivate: [authGuard]*/
   },
   {
     path: 'upload',
     component: UploadComponent,
-    canActivate: [authGuard]
+    /*canActivate: [authGuard]*/
   }
 ];

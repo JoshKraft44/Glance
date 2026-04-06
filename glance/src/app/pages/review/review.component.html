@@ -67,8 +67,12 @@
           </svg>
           <p>Resume will appear here</p>
         </div>
-        <div *ngIf="currentResume">
-          <!-- TODO: Render resume here once API is wired. -->
+        <div *ngIf="currentResume" class = "resume-container">
+          <app-resume-viewer
+            *ngIf="displayedResume" 
+            [url]="displayedResume.fileUrl"
+          > </app-resume-viewer>
+          <!-- Need to do -->
         </div>
       </div>
     </div>
