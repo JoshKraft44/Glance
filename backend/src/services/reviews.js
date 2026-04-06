@@ -1,5 +1,16 @@
 const pool = require('../../db/db');
 const aggregationService = require('./aggregation');
+const {
+  checkScreenerBadges,
+  checkStreakBadges,
+  checkFirstBlood,
+  checkPassRateBadges,
+  checkAlwaysImproving,
+  checkRecruiterBadges,
+  checkConsistencyBadges,
+  checkFeedbackQualityBadges,
+  checkHiddenMiscBadges
+} = require('./badges');
 
 const RECRUITER_MULTIPLIER = 2.0;
 const ACCURACY_WEIGHT = 0.6;
@@ -290,11 +301,47 @@ async function createReview(userId, resumeId, verdict, feedback, reviewDuration)
       console.error('Aggregation failed:', err);
     });
 
+    // Badge checks run outside the transaction — failures never affect the review
+    const [
+      firstBlood,
+      streakBadges,
+      screenerBadges,
+      recruiterBadges,
+      consistencyBadges,
+      qualityBadges,
+      hiddenBadges,
+      passRateBadges,
+      alwaysImproving
+    ] = await Promise.all([
+      checkFirstBlood(userId, resumeId).catch(() => null),
+      checkStreakBadges(userId, normalizedVerdict).catch(() => []),
+      checkScreenerBadges(userId, totalReviews).catch(() => []),
+      checkRecruiterBadges(userId, totalReviews).catch(() => []),
+      checkConsistencyBadges(userId).catch(() => []),
+      checkFeedbackQualityBadges(userId).catch(() => []),
+      checkHiddenMiscBadges(userId).catch(() => []),
+      checkPassRateBadges(resumeId, resume.owner_id).catch(() => []),
+      checkAlwaysImproving(resume.owner_id, resumeId).catch(() => null),
+    ]);
+
+    const newBadges = [
+      ...(firstBlood ? [firstBlood] : []),
+      ...streakBadges,
+      ...screenerBadges,
+      ...recruiterBadges,
+      ...consistencyBadges,
+      ...qualityBadges,
+      ...hiddenBadges,
+      ...passRateBadges,
+      ...(alwaysImproving ? [alwaysImproving] : []),
+    ];
+
     return {
       review: insertResult.rows[0],
       reviewId: insertResult.rows[0].review_id,
       aggregatedScore,
-      updatedReputation
+      updatedReputation,
+      newBadges
     };
   } catch (err) {
     await client.query('ROLLBACK');
@@ -364,9 +411,14 @@ async function rateReviewFeedback(ownerId, reviewId, rating) {
 
     await client.query('COMMIT');
 
+    // Upvote count changed — recheck feedback quality badges for the reviewer
+    const reviewerId = reviewResult.rows[0].reviewer_id;
+    const newBadges = await checkFeedbackQualityBadges(reviewerId).catch(() => []);
+
     return {
       success: true,
-      updatedReputation
+      updatedReputation,
+      newBadges
     };
   } catch (err) {
     await client.query('ROLLBACK');
