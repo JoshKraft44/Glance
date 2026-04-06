@@ -1,17 +1,24 @@
-<mat-toolbar>
-  
-  <img src='/glance-logo.png' alt = 'logo'>
-  <button matButton>
-    <h2> Glance </h2>
-  </button>
-  <span class="example-spacer"></span>
-  <button matButton>Dashboard</button>
-  <button matButton>Review</button>
-  <button matIconButton disabled aria-label="login-label">
-    <mat-icon>account_circle</mat-icon>
-  </button>
-  
-</mat-toolbar>
+<header class="navbar">
+  <a routerLink="/" class="brand">
+    <img src="/assets/glance-logo.png" alt="Glance" class="brand-icon" />
+    <span class="brand-name">Glance</span>
+  </a>
 
+  <nav class="nav-links">
+    <ng-container *ngIf="isLoggedIn">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/review" routerLinkActive="active">Review</a>
+      <button class="btn-ghost" (click)="logout()">Logout</button>
+      <a routerLink="/profile" routerLinkActive="active" class="profile-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+      </a>
+    </ng-container>
 
-
+    <ng-container *ngIf="!isLoggedIn">
+      <a routerLink="/login" routerLinkActive="active" class="btn-ghost">Sign In</a>
+      <a routerLink="/signup" class="btn-primary">Get Started</a>
+    </ng-container>
+  </nav>
+</header>

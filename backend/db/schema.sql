@@ -15,6 +15,9 @@ CREATE TABLE users (
     user_type        user_type NOT NULL DEFAULT 'standard',
     created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
     reputation       INTEGER NOT NULL DEFAULT 0,
+    is_banned        BOOLEAN NOT NULL DEFAULT FALSE,
+    banned_at        TIMESTAMP,
+    ban_reason       TEXT,
     CHECK (google_id IS NOT NULL OR password_hash IS NOT NULL) -- users can sign in with either
 );
 
@@ -48,10 +51,49 @@ CREATE TABLE reviews (
     UNIQUE          (resume_id, reviewer_id) -- enforce single user reviews
 );
 
+CREATE TYPE verification_status_type AS ENUM ('pending', 'approved', 'denied');
+
+CREATE TABLE recruiter_verifications (
+    verification_id  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id          UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    linkedin_url     VARCHAR(255),
+    company          VARCHAR(255) NOT NULL,
+    job_title        VARCHAR(255) NOT NULL,
+    status           verification_status_type NOT NULL DEFAULT 'pending',
+    created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+    reviewed_at      TIMESTAMP,
+    UNIQUE (user_id) -- one verification request per user
+);
+
 CREATE TABLE awards (
     award_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     award_name  VARCHAR(255) NOT NULL,
     award_type  VARCHAR(255),
     awarded_at  TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TYPE admin_action_type AS ENUM ('ban', 'unban', 'role_change', 'flag_reviewed', 'flag_dismissed');
+CREATE TYPE flag_target_type AS ENUM ('user', 'resume', 'review');
+CREATE TYPE flag_status_type AS ENUM ('pending', 'reviewed', 'dismissed');
+
+CREATE TABLE flags (
+    flag_id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reporter_id   UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    target_type   flag_target_type NOT NULL,
+    target_id     UUID NOT NULL,
+    reason        TEXT,
+    status        flag_status_type NOT NULL DEFAULT 'pending',
+    created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+    reviewed_at   TIMESTAMP,
+    UNIQUE (reporter_id, target_type, target_id) -- one flag per user per target
+);
+
+CREATE TABLE admin_logs (
+    log_id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    admin_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    action      admin_action_type NOT NULL,
+    target_id   UUID NOT NULL,
+    details     TEXT,
+    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
