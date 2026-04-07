@@ -1,8 +1,19 @@
 // Project entirely written in JS - seed in JS to be consistent
 require('dotenv').config()
 
+const crypto = require('crypto');
+const { promisify } = require('util');
 const {job_titles: job_titles} = require('./job_titles.json');
 const pool = require('./db');
+
+const scryptAsync = promisify(crypto.scrypt);
+const DEFAULT_PASSWORD = 'password123';
+
+async function hashPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derivedKey = await scryptAsync(password, salt, 64);
+    return `scrypt$${salt}$${derivedKey.toString('hex')}`;
+}
 
 // Config - decide amount of data to create below
 const RESUME_COUNT = 50;
@@ -93,18 +104,18 @@ const NEGATIVE_FEEDBACK_OPTIONS = [
 ]
 
 const AWARD_NAMES = [
-    {name: 'Top Reviewer', type: 'community'},
-    {name: 'Fast Feedback', type: 'speed'},
-    {name: 'Resume Streak', type: 'engagement'},
-    {name: 'Insightful', type: 'quality'},
-    {name: 'Peer', type: 'community'},
-    {name: 'Rapid Fire', type: 'engagement'},
-    {name: 'Eagle Eye', type: 'quality'},
-    {name: 'Trendsetter', type: 'community'},
-    {name: 'Mentor', type: 'community'},
-    {name: 'Hooked', type: 'quality'},
-    {name: 'Open Minded', type: 'engagement'},
-    {name: 'Diamond', type: 'quality'}
+    {name: 'First Glance', type: 'screener'},
+    {name: 'Quick Study', type: 'screener'},
+    {name: 'Sharp Eye', type: 'screener'},
+    {name: 'First Draft', type: 'applicant'},
+    {name: 'Reviser', type: 'applicant'},
+    {name: 'First Pass', type: 'pass_rate'},
+    {name: 'On a Roll', type: 'streak'},
+    {name: 'Constructive', type: 'quality'},
+    {name: 'Mentor', type: 'quality'},
+    {name: 'First Blood', type: 'hidden'},
+    {name: 'Night Owl', type: 'hidden'},
+    {name: 'Decisive', type: 'hidden'}
 ]
 
 // Helper functions
@@ -198,20 +209,22 @@ function buildReviewDuration() {
 
 async function seedUsers(client) {
     const userIds = [];
+    const passwordHash = await hashPassword(DEFAULT_PASSWORD);
 
     for (let i = 0; i < USER_COUNT; i++) {
         const userType = buildUserType(i);
         const role = userType;
         const result = await client.query(
-            `INSERT INTO users (email, google_id, user_type, reputation)
-             VALUES ($1, $2, $3, $4)
+            `INSERT INTO users (email, google_id, password_hash, user_type, reputation)
+             VALUES ($1, $2, $3, $4, $5)
              RETURNING user_id`,
-            [buildEmail(i, role), buildGoogleId(i, role), userType, buildReputation(userType)]
+            [buildEmail(i, role), buildGoogleId(i, role), passwordHash, userType, buildReputation(userType)]
         );
         userIds.push(result.rows[0].user_id);
     }
 
     console.log(`Seeded ${USER_COUNT} users (${ADMIN_COUNT} admin, ${RECRUITER_COUNT} recruiters, ${USER_COUNT - ADMIN_COUNT - RECRUITER_COUNT} standard)`);
+    console.log(`All seeded users have password: ${DEFAULT_PASSWORD}`);
     return userIds;
 }
 
