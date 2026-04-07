@@ -70,7 +70,8 @@ CREATE TABLE awards (
     user_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     award_name  VARCHAR(255) NOT NULL,
     award_type  VARCHAR(255),
-    awarded_at  TIMESTAMP NOT NULL DEFAULT NOW()
+    awarded_at  TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, award_name) -- prevent duplicate badges per user
 );
 
 CREATE TYPE admin_action_type AS ENUM ('ban', 'unban', 'role_change', 'flag_reviewed', 'flag_dismissed');
@@ -88,6 +89,11 @@ CREATE TABLE flags (
     reviewed_at   TIMESTAMP,
     UNIQUE (reporter_id, target_type, target_id) -- one flag per user per target
 );
+
+-- Indexes for frequently queried foreign keys
+CREATE INDEX idx_resume_groups_owner_id ON resume_groups(owner_id);
+CREATE INDEX idx_reviews_reviewer_id ON reviews(reviewer_id);
+CREATE INDEX idx_reviews_resume_id ON reviews(resume_id);
 
 CREATE TABLE admin_logs (
     log_id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
