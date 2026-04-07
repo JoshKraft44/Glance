@@ -54,22 +54,6 @@ function sendCreateReviewError(res, result) {
   });
 }
 
-router.get('/reviews/queue', requireAuth, async (req, res, next) => {
-  try {
-    const resume = await reviewsService.getNextResumeForReview(req.user.user_id);
-
-    if (!resume) {
-      return res.status(404).json({
-        error: 'No reviewable resumes found'
-      });
-    }
-
-    return res.json(resume);
-  } catch (err) {
-    return next(err);
-  }
-});
-
 router.get('/reviews/next', requireAuth, async (req, res, next) => {
   try {
     const resume = await reviewsService.getNextResumeForReview(req.user.user_id);
