@@ -18,7 +18,7 @@ router.post('/recruiter/verify', requireAuth, async (req, res, next) => {
       return res.status(409).json({ error: 'User is already a recruiter' });
     }
 
-    const verification = await recruiterService.submitVerification(req.user.id, {
+    const verification = await recruiterService.submitVerification(req.user.user_id, {
       linkedinUrl,
       company,
       jobTitle
@@ -33,7 +33,7 @@ router.post('/recruiter/verify', requireAuth, async (req, res, next) => {
 // Get own verification status
 router.get('/recruiter/verify', requireAuth, async (req, res, next) => {
   try {
-    const verification = await recruiterService.getVerification(req.user.id);
+    const verification = await recruiterService.getVerification(req.user.user_id);
 
     if (!verification) {
       return res.status(404).json({ error: 'No verification request found' });

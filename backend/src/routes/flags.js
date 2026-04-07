@@ -18,7 +18,7 @@ router.post('/flags', requireAuth, async (req, res, next) => {
       return res.status(400).json({ error: 'targetId is required' });
     }
 
-    const flag = await flagService.createFlag(req.user.id, targetType, targetId, reason);
+    const flag = await flagService.createFlag(req.user.user_id, targetType, targetId, reason);
     return res.status(201).json(flag);
   } catch (err) {
     if (err.code === '23505') {
@@ -53,7 +53,7 @@ router.put('/admin/flags/:flagId', requireAdmin, async (req, res, next) => {
     }
 
     const action = status === 'reviewed' ? 'flag_reviewed' : 'flag_dismissed';
-    await logAction(req.user.id, action, flag.flag_id, null);
+    await logAction(req.user.user_id, action, flag.flag_id, null);
     return res.json(flag);
   } catch (err) {
     return next(err);
