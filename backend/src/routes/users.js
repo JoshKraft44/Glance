@@ -22,7 +22,7 @@ router.get('/me/awards', requireAuth, async (req, res, next) => {
     }
 });
 
-router.get('/:userId', async (req, res, next) => {
+router.get('/:userId', requireAuth, async (req, res, next) => {
     try {
         const user = await usersService.getPublicUserById(req.params.userId);
 
@@ -38,7 +38,7 @@ router.get('/:userId', async (req, res, next) => {
     }
 });
 
-router.get('/:userId/awards', async (req, res, next) => {
+router.get('/:userId/awards', requireAuth, async (req, res, next) => {
     try {
         const awards = await usersService.getUserAwards(req.params.userId);
         return res.json({awards});

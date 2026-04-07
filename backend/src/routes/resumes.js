@@ -74,7 +74,7 @@ router.get('/resume-groups/:groupId/resumes', requireAuth, async (req, res, next
   }
 });
 
-router.get('/resumes/:resumeId', async (req, res, next) => {
+router.get('/resumes/:resumeId', requireAuth, async (req, res, next) => {
   try {
     const resume = await resumesService.getResumeById(req.params.resumeId);
 
