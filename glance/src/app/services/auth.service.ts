@@ -24,12 +24,14 @@ export interface AuthCredentials {
   providedIn: 'root'
 })
 export class AuthService {
+  // Frontend auth calls are routed to backend auth endpoints mounted at /api/auth.
   private readonly apiUrl = 'http://localhost:8080/api/auth';
 
   private currentUserSubject = new BehaviorSubject<SessionUser | null>(null);
   currentUser$ = this.currentUserSubject.asObservable();
 
   constructor(private http: HttpClient) {
+    // FE -> BE: GET /api/auth/me to restore session user on app startup.
     this.http
       .get<AuthMeResponse>(`${this.apiUrl}/me`, { withCredentials: true })
       .pipe(
@@ -40,6 +42,7 @@ export class AuthService {
   }
 
   getCurrentUser(): Observable<SessionUser | null> {
+    // FE -> BE: GET /api/auth/me used by route guards and auth checks.
     return this.http
       .get<AuthMeResponse>(`${this.apiUrl}/me`, { withCredentials: true })
       .pipe(
@@ -49,6 +52,7 @@ export class AuthService {
   }
 
   login(credentials: AuthCredentials): Observable<SessionUser> {
+    // FE -> BE: POST /api/auth/login to create session cookie and return user.
     return this.http
       .post<AuthMeResponse>(`${this.apiUrl}/login`, credentials, {
         withCredentials: true
@@ -60,6 +64,7 @@ export class AuthService {
   }
 
   signup(credentials: AuthCredentials): Observable<SessionUser> {
+    // FE -> BE: POST /api/auth/signup to create account and log in immediately.
     return this.http
       .post<AuthMeResponse>(`${this.apiUrl}/signup`, credentials, {
         withCredentials: true
@@ -71,10 +76,12 @@ export class AuthService {
   }
 
   beginGoogleLogin(): void {
+    // FE -> BE: Redirect browser to /api/auth/google for OAuth handshake.
     window.location.href = `${this.apiUrl}/google`;
   }
 
   logout(): Observable<void> {
+    // FE -> BE: POST /api/auth/logout to clear server-side session.
     return this.http
       .post<void>(`${this.apiUrl}/logout`, {}, { withCredentials: true })
       .pipe(tap(() => this.currentUserSubject.next(null)));

@@ -52,7 +52,21 @@
           <p>Resume will appear here</p>
         </div>
         <div *ngIf="currentResume">
-          <!-- TODO: Render resume here once API is wired. -->
+          <iframe
+            *ngIf="resumePreviewUrl"
+            class="resume-document"
+            [src]="resumePreviewUrl"
+            title="Resume preview"
+          ></iframe>
+          <a
+            *ngIf="currentResume.fileUrl"
+            class="resume-open-link"
+            [href]="currentResume.fileUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open resume in new tab
+          </a>
         </div>
       </div>
     </div>
@@ -70,6 +84,8 @@
         <button class="decision-btn keep-btn" (click)="submitVerdict('keep')" [disabled]="verdict !== null">Keep</button>
         <button class="decision-btn trash-btn" (click)="submitVerdict('trash')" [disabled]="verdict !== null">Trash</button>
       </div>
+      <p *ngIf="submitError" class="status-message error">{{ submitError }}</p>
+      <p *ngIf="loadError" class="status-message error">{{ loadError }}</p>
     </div>
 
     <!-- Col 3 bottom: Feedback + Next Resume -->
