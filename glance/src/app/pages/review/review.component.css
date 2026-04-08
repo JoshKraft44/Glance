@@ -107,6 +107,11 @@
   flex: 1;
   min-height: 0;
 }
+.resume-viewing{
+  display: block;
+  width: 800px;
+  height: 700px;
+}
 
 .review-sidebar  { grid-area: sidebar; display: flex; flex-direction: column; gap: 12px; }
 .resume-panel    { grid-area: resume; }
