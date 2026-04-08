@@ -1,17 +1,21 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { UploadService } from '../../services/upload.service';
 
 @Component({
   selector: 'app-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   templateUrl: './upload.component.html',
   styleUrls: ['./upload.component.css']
 })
 export class UploadComponent {
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private uploadService: UploadService
+  ) {}
 
   step = 1; // 1: Upload PDF, 2: Add Details, 3: Confirm (success)
 
@@ -23,6 +27,8 @@ export class UploadComponent {
   targetJobTitle = '';
   industry = '';
   experienceLevel = '';
+  isSubmitting = false;
+  submitError = '';
 
   isDragging = false;
 
@@ -72,6 +78,7 @@ export class UploadComponent {
 
   private setFile(file: File) {
     if (file.type !== 'application/pdf') return;
+    this.submitError = '';
     this.uploadedFile = file;
     this.uploadedFileName = file.name;
     this.uploadedFileSizeMB = (file.size / 1024 / 1024).toFixed(1);
@@ -79,6 +86,7 @@ export class UploadComponent {
   }
 
   clearFile() {
+    this.submitError = '';
     this.uploadedFile = null;
     this.uploadedFileName = '';
     this.uploadedFileSizeMB = '';
@@ -90,21 +98,22 @@ export class UploadComponent {
   }
 
   submitResume() {
-    if (!this.step2Valid) return;
-    // TODO: POST multipart/form-data to /api/resumes with file + metadata
-    const existing = JSON.parse(localStorage.getItem('glance-resumes') ?? '[]');
-    existing.push({
-      title: this.resumeTitle,
-      company: this.targetJobTitle,
-      industry: this.industry,
-      experienceLevel: this.experienceLevel,
-      versions: 1,
-      passRate: 0,
-      reviews: 0,
-      selected: false,
+    if (!this.step2Valid || !this.uploadedFile || this.isSubmitting) return;
+
+    this.isSubmitting = true;
+    this.submitError = '';
+
+    // FE -> BE: submit to upload/resume-group/resume endpoints through UploadService.
+    this.uploadService.submitResume(this.uploadedFile, this.targetJobTitle.trim()).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.step = 3;
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        this.submitError = error?.error?.error || 'Upload failed. Please try again.';
+      }
     });
-    localStorage.setItem('glance-resumes', JSON.stringify(existing));
-    this.step = 3;
   }
 
   goBack() {
