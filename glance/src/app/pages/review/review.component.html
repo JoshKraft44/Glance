@@ -52,14 +52,15 @@
           <p>Resume will appear here</p>
         </div>
         <div *ngIf="currentResume" class = "resume-container">
-          <pdf-viewer
-          src = 'assets/resume_001.pdf'
-          style = 'display: block; width: 100vw; height: 100vh;'></pdf-viewer>
+
           <!-- Need to do -->
         </div>
-      </div>
+        <div><pdf-viewer
+            src = 'assets/resume_001.pdf'
+            style = 'display: block; width: 100vw; height: 100vh;'></pdf-viewer></div>
+
     </div>
-  
+
     <!-- Col 3 top: Timer + Keep/Trash -->
     <div class="verdict-top">
       <div class="timer-bar">

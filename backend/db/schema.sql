@@ -97,3 +97,4 @@ CREATE TABLE admin_logs (
     details     TEXT,
     created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
