@@ -1,0 +1,73 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface AdminUser {
+  user_id: number;
+  email: string;
+  user_type: string;
+  reputation: number;
+  is_banned: boolean;
+  banned_at: string | null;
+  ban_reason: string | null;
+  created_at: string;
+}
+
+export interface AdminFlag {
+  flag_id: number;
+  reporter_id: number;
+  target_type: string;
+  target_id: number;
+  reason: string | null;
+  status: string;
+  created_at: string;
+  reviewed_at: string | null;
+}
+
+export interface AdminLog {
+  log_id: number;
+  admin_id: number;
+  action: string;
+  target_id: number;
+  details: string | null;
+  created_at: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AdminService {
+  private readonly apiUrl = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) {}
+
+  listUsers(banned?: boolean): Observable<AdminUser[]> {
+    let params = new HttpParams();
+    if (banned !== undefined) params = params.set('banned', String(banned));
+    return this.http.get<AdminUser[]>(`${this.apiUrl}/admin/users`, { params, withCredentials: true });
+  }
+
+  updateRole(userId: number, userType: string): Observable<AdminUser> {
+    return this.http.put<AdminUser>(`${this.apiUrl}/admin/users/${userId}/role`, { userType }, { withCredentials: true });
+  }
+
+  banUser(userId: number, reason?: string): Observable<AdminUser> {
+    return this.http.put<AdminUser>(`${this.apiUrl}/admin/users/${userId}/ban`, { reason }, { withCredentials: true });
+  }
+
+  unbanUser(userId: number): Observable<AdminUser> {
+    return this.http.put<AdminUser>(`${this.apiUrl}/admin/users/${userId}/unban`, {}, { withCredentials: true });
+  }
+
+  listFlags(status?: string): Observable<AdminFlag[]> {
+    let params = new HttpParams();
+    if (status) params = params.set('status', status);
+    return this.http.get<AdminFlag[]>(`${this.apiUrl}/admin/flags`, { params, withCredentials: true });
+  }
+
+  updateFlag(flagId: number, status: 'reviewed' | 'dismissed'): Observable<AdminFlag> {
+    return this.http.put<AdminFlag>(`${this.apiUrl}/admin/flags/${flagId}`, { status }, { withCredentials: true });
+  }
+
+  listLogs(): Observable<AdminLog[]> {
+    return this.http.get<AdminLog[]>(`${this.apiUrl}/admin/logs`, { withCredentials: true });
+  }
+}
