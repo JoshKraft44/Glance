@@ -1,8 +1,19 @@
 // Project entirely written in JS - seed in JS to be consistent
 require('dotenv').config()
 
+const crypto = require('crypto');
+const { promisify } = require('util');
 const {job_titles: job_titles} = require('./job_titles.json');
 const pool = require('./db');
+
+const scryptAsync = promisify(crypto.scrypt);
+const DEFAULT_PASSWORD = 'password123';
+
+async function hashPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derivedKey = await scryptAsync(password, salt, 64);
+    return `scrypt$${salt}$${derivedKey.toString('hex')}`;
+}
 
 // Config - decide amount of data to create below
 const RESUME_COUNT = 50;
@@ -12,6 +23,7 @@ const GROUPS_PER_USER = 2;
 const RESUMES_PER_GROUP = 3;
 const REVIEWS_PER_RESUME = 20;
 const MAX_AWARDS = 2;
+const ADMIN_COUNT = 1;
 
 
 const POSITIVE_FEEDBACK_OPTIONS = [
@@ -92,18 +104,18 @@ const NEGATIVE_FEEDBACK_OPTIONS = [
 ]
 
 const AWARD_NAMES = [
-    {name: 'Top Reviewer', type: 'community'},
-    {name: 'Fast Feedback', type: 'speed'},
-    {name: 'Resume Streak', type: 'engagement'},
-    {name: 'Insightful', type: 'quality'},
-    {name: 'Peer', type: 'community'},
-    {name: 'Rapid Fire', type: 'engagement'},
-    {name: 'Eagle Eye', type: 'quality'},
-    {name: 'Trendsetter', type: 'community'},
-    {name: 'Mentor', type: 'community'},
-    {name: 'Hooked', type: 'quality'},
-    {name: 'Open Minded', type: 'engagement'},
-    {name: 'Diamond', type: 'quality'}
+    {name: 'First Glance', type: 'screener'},
+    {name: 'Quick Study', type: 'screener'},
+    {name: 'Sharp Eye', type: 'screener'},
+    {name: 'First Draft', type: 'applicant'},
+    {name: 'Reviser', type: 'applicant'},
+    {name: 'First Pass', type: 'pass_rate'},
+    {name: 'On a Roll', type: 'streak'},
+    {name: 'Constructive', type: 'quality'},
+    {name: 'Mentor', type: 'quality'},
+    {name: 'First Blood', type: 'hidden'},
+    {name: 'Night Owl', type: 'hidden'},
+    {name: 'Decisive', type: 'hidden'}
 ]
 
 // Helper functions
@@ -147,7 +159,23 @@ function buildGoogleId(index, role) {
 }
 
 function buildUserType(index) {
-    return index < RECRUITER_COUNT ? 'recruiter' : 'standard';
+    if (index < ADMIN_COUNT) {
+        return 'admin';
+    }
+    if (index < ADMIN_COUNT + RECRUITER_COUNT) {
+        return 'recruiter';
+    }
+    return 'standard';
+}
+
+function buildReputation (userType) {
+    if (userType === 'admin') {
+        return 1000;
+    }
+    if (userType === 'recruiter') {
+        return randomInt(600, 900);
+    }
+    return randomInt(0, 599);
 }
 
 function buildJobTitle() {
@@ -181,20 +209,22 @@ function buildReviewDuration() {
 
 async function seedUsers(client) {
     const userIds = [];
+    const passwordHash = await hashPassword(DEFAULT_PASSWORD);
 
     for (let i = 0; i < USER_COUNT; i++) {
         const userType = buildUserType(i);
-        const role = userType === 'recruiter' ? 'recruiter' : 'user';
+        const role = userType;
         const result = await client.query(
-            `INSERT INTO users (email, google_id, user_type)
-             VALUES ($1, $2, $3)
+            `INSERT INTO users (email, google_id, password_hash, user_type, reputation)
+             VALUES ($1, $2, $3, $4, $5)
              RETURNING user_id`,
-            [buildEmail(i, role), buildGoogleId(i, role), userType]
+            [buildEmail(i, role), buildGoogleId(i, role), passwordHash, userType, buildReputation(userType)]
         );
         userIds.push(result.rows[0].user_id);
     }
 
-    console.log(`Seeded ${USER_COUNT} users (${RECRUITER_COUNT} recruiters, ${USER_COUNT - RECRUITER_COUNT} standard)`);
+    console.log(`Seeded ${USER_COUNT} users (${ADMIN_COUNT} admin, ${RECRUITER_COUNT} recruiters, ${USER_COUNT - ADMIN_COUNT - RECRUITER_COUNT} standard)`);
+    console.log(`All seeded users have password: ${DEFAULT_PASSWORD}`);
     return userIds;
 }
 
@@ -218,9 +248,9 @@ async function seedGroups(client, userIds) {
 }
 
 async function seedResumes(client, groups) {
-    const resumeIds = [];
+    const resumes = [];
 
-    for (const { groupId } of groups) {
+    for (const { groupId, ownerId } of groups) {
         for (let i = 0; i < RESUMES_PER_GROUP; i++) {
             const result = await client.query(
                 `INSERT INTO resumes (group_id, version, file_url)
@@ -228,19 +258,24 @@ async function seedResumes(client, groups) {
                  RETURNING resume_id`,
                 [groupId, buildVersion(i), buildFileUrl()]
             );
-            resumeIds.push(result.rows[0].resume_id);
+            resumes.push({
+                resumeId: result.rows[0].resume_id,
+                ownerId // knowing the owner allows us to stay consistent with schema
+            });
         }
     }
 
-    console.log(`Seeded ${resumeIds.length} resumes`);
-    return resumeIds;
+    console.log(`Seeded ${resumes.length} resumes`);
+    return resumes;
 }
 
-async function seedReviews(client, resumeIds, userIds) {
+async function seedReviews(client, resumes, userIds) {
     let count = 0;
 
-    for (const resumeId of resumeIds) {
-        const reviewers = pickSomeUniques(userIds, REVIEWS_PER_RESUME);
+    for (const { resumeId, ownerId } of resumes) {
+        // now we can filter reviews so that we can't review our own resume
+        const eligibleReviewers = userIds.filter((userId) => userId !== ownerId);
+        const reviewers = pickSomeUniques(eligibleReviewers, REVIEWS_PER_RESUME);
         for (const reviewerId of reviewers) {
             const verdict = buildVerdict();
             await client.query(
@@ -282,8 +317,8 @@ async function seed() {
 
         const userIds = await seedUsers(client);
         const groups = await seedGroups(client, userIds);
-        const resumeIds = await seedResumes(client, groups);
-        await seedReviews(client, resumeIds, userIds);
+        const resumes = await seedResumes(client, groups);
+        await seedReviews(client, resumes, userIds);
         await seedAwards(client, userIds);
 
         await client.query('COMMIT');

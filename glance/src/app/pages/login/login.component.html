@@ -1,0 +1,53 @@
+﻿<div class="auth-page">
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Login to your account</h1>
+
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        [(ngModel)]="email"
+        placeholder="balamia@gmail.com"
+      />
+
+      <div class="password-row">
+        <label for="password">Password</label>
+        <a href="#" class="forgot-link">Forgot ?</a>
+      </div>
+
+      <div class="password-wrapper">
+        <input
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+        />
+        <button
+          type="button"
+          class="eye-btn"
+          (click)="showPassword = !showPassword"
+        >
+          ðŸ‘
+        </button>
+      </div>
+
+      <p *ngIf="errorMessage" class="switch-text">{{ errorMessage }}</p>
+
+      <button class="primary-btn" type="button" (click)="onLogin()" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Logging in...' : 'Login now' }}
+      </button>
+
+      <button class="google-btn" type="button" (click)="onGoogleLogin()" [disabled]="isSubmitting">
+        <span class="google-icon">G</span>
+        Continue with Google
+      </button>
+
+      <p class="switch-text">
+        Don't Have An Account?
+        <a routerLink="/signup">Sign Up</a>
+      </p>
+    </div>
+  </main>
+</div>
+

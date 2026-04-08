@@ -1,0 +1,88 @@
+<div class="review-page">
+
+  <main *ngIf="!hasAssignedResumes" class="empty-state">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+    </svg>
+    <h2>No resumes available for review</h2>
+    <p>Check back later or upload your own resume to get the queue started.</p>
+    <a routerLink="/dashboard" class="btn-primary">Go to Dashboard</a>
+  </main>
+
+  <div *ngIf="hasAssignedResumes" class="review-layout">
+
+    <!-- Col 1: Stats sidebar -->
+    <aside class="review-sidebar">
+      <div class="job-card">
+        <span class="job-label">Reviewing for:</span>
+        <strong class="job-title">{{ currentResume?.jobTitle ?? '—' }}</strong>
+        <span class="job-meta">Industry: {{ currentResume?.industry ?? '—' }}</span>
+      </div>
+
+      <div class="review-stats-bar">
+        <div class="stat-item">
+          <span class="stat-label">Reviews Today</span>
+          <span class="stat-value">{{ reviewStats.reviewsToday }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Reputation</span>
+          <span class="stat-value orange">{{ reviewStats.reputation }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Keep Rate</span>
+          <span class="stat-value">{{ reviewStats.keepRate }}%</span>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <h3>Screening Tips</h3>
+        <ul class="tips-list">
+          <li *ngFor="let tip of screeningTips">{{ tip }}</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Col 2: Resume -->
+    <div class="resume-panel">
+      <div class="resume-preview">
+        <div *ngIf="!currentResume" class="resume-placeholder">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <p>Resume will appear here</p>
+        </div>
+        <div *ngIf="currentResume">
+          <!-- TODO: Render resume here once API is wired. -->
+        </div>
+      </div>
+    </div>
+  
+    <!-- Col 3 top: Timer + Keep/Trash -->
+    <div class="verdict-top">
+      <div class="timer-bar">
+        <span class="timer-label">Time Remaining: </span>
+        <span class="timer-value" [ngClass]="timerColor">{{ timerExpired ? '0s' :timeRemaining + 's' }}</span>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" [style.width.%]="(timeRemaining / TIMER_START) * 100"></div>
+      </div>
+      <div class="verdict-buttons">
+        <button class="decision-btn keep-btn" (click)="submitVerdict('keep')" [disabled]="verdict !== null">Keep</button>
+        <button class="decision-btn trash-btn" (click)="submitVerdict('trash')" [disabled]="verdict !== null">Trash</button>
+      </div>
+    </div>
+
+    <!-- Col 3 bottom: Feedback + Next Resume -->
+    <div class="verdict-bottom">
+      <div class="feedback-box">
+        <textarea
+          [(ngModel)]="feedbackText"
+          placeholder="Leave optional feedback for the applicant..."
+        ></textarea>
+      </div>
+      <button class="skip-btn" (click)="skipResume()">Next Resume</button>
+    </div>
+
+  </div>
+
+</div>

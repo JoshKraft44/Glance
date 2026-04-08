@@ -1,19 +1,33 @@
 // load the .env file
 require('dotenv').config();
 
+const path = require('path');
+
 // web framework stuff - default
 const express = require('express');
 const cors = require('cors');
 // path to db image
 const pool = require('../db/db');
+const authService = require('./services/auth');
+const checkNotBanned = require('./middleware/banned');
+const errorHandler = require('./middleware/errorHandler');
 
 // app instance
 const app = express();
 
 // allows front end to make backend requests
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:4200',
+    credentials: true
+  })
+);
 // incoming requests formatted as json 
 app.use(express.json());
+app.use(authService.sessionMiddleware);
+app.use(authService.passport.initialize());
+app.use(authService.passport.session());
+app.use(checkNotBanned);
 
 // health check - just to make sure backend is running
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
@@ -28,10 +42,24 @@ app.get('/api/health/db', async (_req, res) => {
   }
 });
 
-// ROUTES GO HERE
-// app.use('/api/users', require('../routes/users'));
-// app.use('/api/resumes', require('../routes/resumes'));
-// app.use('/api/reviews', require('../routes/reviews'));
+// serve uploaded files (local dev — swap upload.js service for S3 in production)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+// ****************************** API
+
+app.use('/api', require('./routes/utility'));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/users', require('./routes/users'));
+app.use('/api/resume-groups', require('./routes/resumeGroups'));
+app.use('/api', require('./routes/resumes'));
+app.use('/api', require('./routes/reviews'));
+app.use('/api', require('./routes/admin'));
+app.use('/api', require('./routes/flags'));
+app.use('/api', require('./routes/upload'));
+app.use('/api', require('./routes/recruiter'));
+
+// keep this separate
+app.use(errorHandler);
 
 // read port from env 
 const PORT = process.env.PORT;

@@ -1,0 +1,50 @@
+﻿<div class="auth-page">
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Create an account</h1>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" [(ngModel)]="email" placeholder="balamia@gmail.com" />
+
+      <label for="password">Password</label>
+      <div class="password-wrapper">
+        <input
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+        />
+        <button type="button" class="eye-btn" (click)="showPassword = !showPassword">ðŸ‘</button>
+      </div>
+
+      <label for="confirmPassword">Confirm password</label>
+      <input
+        id="confirmPassword"
+        [type]="showPassword ? 'text' : 'password'"
+        [(ngModel)]="confirmPassword"
+        placeholder="Re-enter your password"
+      />
+
+      <p *ngIf="errorMessage" class="switch-text">{{ errorMessage }}</p>
+
+      <button class="primary-btn" type="button" (click)="submitSignup()" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Creating account...' : 'Create account' }}
+      </button>
+
+      <button class="google-btn" type="button" (click)="onGoogleSignup()" [disabled]="isSubmitting">
+        <span class="google-icon">G</span>
+        Continue with Google
+      </button>
+
+      <p class="switch-text">
+        Already Have An Account ?
+        <a routerLink="/login">Log In</a>
+      </p>
+
+      <p class="terms-text">
+        By signing up, you agree to our Terms of Service and Privacy Policy
+      </p>
+    </div>
+  </main>
+</div>
+
