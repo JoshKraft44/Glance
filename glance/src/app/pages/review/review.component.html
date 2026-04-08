@@ -43,23 +43,10 @@
     </aside>
 
     <!-- Col 2: Resume -->
-    <div class="resume-panel">
-      <div class="resume-preview">
-        <div *ngIf="!currentResume" class="resume-placeholder">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
-          </svg>
-          <p>Resume will appear here</p>
-        </div>
-        <div *ngIf="currentResume" class = "resume-container">
-
-          <!-- Need to do -->
-        </div>
-        <div><pdf-viewer
+     <div class = "resume-viewing"><pdf-viewer
             src = 'assets/resume_001.pdf'
-            style = 'display: block; width: 100vw; height: 100vh;'></pdf-viewer></div>
+            style = 'display: block; width: 800px; height: 700px;'></pdf-viewer></div>
 
-    </div>
 
     <!-- Col 3 top: Timer + Keep/Trash -->
     <div class="verdict-top">
