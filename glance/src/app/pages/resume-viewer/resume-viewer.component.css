@@ -1,0 +1,14 @@
+.resume-viewing{
+  display: block;
+  width: 800px;
+  height: 700px;
+}
+
+.nextButton{
+  padding: 12px 24px;
+  background-color:#0891b2;
+  color: #fcfcfc;
+  border-radius: 8px;
+}
+
+.nextButton:hover { background: #0e7490; }

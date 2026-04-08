@@ -3,5 +3,13 @@
 <p>resume-viewer.component works!</p>
 <div class="resume-container">
     <iframe *ngIf="url" [src]="url" width="100%" height="600px"></iframe>
-    
+
 </div> -->
+
+<div >
+  <pdf-viewer class = "resume-viewing"
+            src = 'assets/resume_001.pdf'
+          ></pdf-viewer>
+</div>
+
+<button class = "nextButton"(click)="nextResume()">Next Resume</button>
