@@ -27,8 +27,10 @@
           type="button"
           class="eye-btn"
           (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          [attr.title]="showPassword ? 'Hide password' : 'Show password'"
         >
-          ðŸ‘
+          &#128065;
         </button>
       </div>
 
@@ -39,7 +41,7 @@
       </button>
 
       <button class="google-btn" type="button" (click)="onGoogleLogin()" [disabled]="isSubmitting">
-        <span class="google-icon">G</span>
+        <i class="fab fa-google google-icon" aria-hidden="true"></i>
         Continue with Google
       </button>
 

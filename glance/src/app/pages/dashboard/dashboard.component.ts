@@ -47,6 +47,9 @@ interface DashboardResumeCard {
 
 interface VersionHistoryItem {
   version: string;
+  resumeId: string;
+  fileUrl: string;
+  aggregatedFeedback: string;
   reviews: number;
   date: string;
   score: number;
@@ -321,6 +324,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const sortedVersions = [...(group?.resumes ?? [])].sort((a, b) => b.version - a.version);
     this.versionHistory = sortedVersions.map((version) => ({
       version: `V${version.version}`,
+      resumeId: version.resume_id,
+      fileUrl: this.resolveResumeFileUrl(version.file_url),
+      aggregatedFeedback: version.aggregated_feedback?.trim() ?? '',
       reviews: (this.reviewsByResumeId[version.resume_id] ?? []).length,
       date: this.formatDate(version.upload_date),
       score: version.aggregated_score ?? 0
@@ -416,6 +422,44 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     window.open(this.selectedResumeFileUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  openVersionResume(version: VersionHistoryItem) {
+    this.selectedResumeId = version.resumeId;
+    this.selectedResumeFileUrl = version.fileUrl;
+    this.selectedResumeHasFile = Boolean(version.fileUrl);
+    this.selectedUploadDate = version.date;
+    this.selectedPassRate = version.score;
+    this.selectedAggregatedFeedback = version.aggregatedFeedback;
+
+    const reviews = this.reviewsByResumeId[version.resumeId] ?? [];
+    this.selectedReviewCount = reviews.length;
+    this.selectedKeepCount = reviews.filter((review) => review.verdict === 'pass').length;
+    this.selectedTrashCount = reviews.filter((review) => review.verdict === 'fail').length;
+
+    this.recentFeedback = [...reviews]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 5)
+      .map((review) => ({
+        name: `Reviewer ${review.reviewer_id}`,
+        role: 'Reviewer',
+        time: this.formatRelativeTime(review.created_at),
+        verdict: review.verdict === 'pass' ? 'Keep' : 'Trash',
+        positives:
+          review.verdict === 'pass'
+            ? [review.feedback?.trim() || 'Marked as keep by reviewer.']
+            : [],
+        negatives:
+          review.verdict === 'fail'
+            ? [review.feedback?.trim() || 'Marked as trash by reviewer.']
+            : []
+      }));
+
+    this.feedbackThemes = this.buildFeedbackThemes(reviews);
+
+    if (version.fileUrl) {
+      window.open(version.fileUrl, '_blank', 'noopener,noreferrer');
+    }
   }
 
   private resolveResumeFileUrl(fileUrl: string): string {
