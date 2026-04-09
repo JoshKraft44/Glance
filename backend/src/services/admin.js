@@ -36,6 +36,15 @@ async function unbanUser(userId) {
   return result.rows[0] || null;
 }
 
+async function updateReputation(userId, reputation) {
+  const result = await pool.query(
+    `UPDATE users SET reputation = $2 WHERE user_id = $1 AND user_type != 'admin'
+     RETURNING user_id, email, user_type, reputation, is_banned`,
+    [userId, reputation]
+  );
+  return result.rows[0] || null;
+}
+
 async function getUser(userId) {
   const result = await pool.query(
     `SELECT user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, admin_notes, created_at
@@ -53,7 +62,7 @@ async function updateAdminNotes(userId, notes) {
      SET admin_notes = $2
      WHERE user_id = $1
      RETURNING user_id, admin_notes`,
-    [userId, notes]
+    [userId, notes || null]
   );
 
   return result.rows[0] || null;
@@ -102,6 +111,7 @@ module.exports = {
   unbanUser,
   getUser,
   updateAdminNotes,
+  updateReputation,
   listUsers,
   getResumesByUser,
   deleteReview
