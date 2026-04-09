@@ -8,7 +8,7 @@ RUN npm install
 COPY . .
 ENV PORT=4200
 EXPOSE 4200
-CMD ["npm", "start", "--", "--host", "0.0.0.0"]
+CMD ["npm", "run", "start:docker", "--", "--host", "0.0.0.0"]
 
 FROM base AS build
 RUN npm ci

@@ -6,23 +6,58 @@ const { promisify } = require('util');
 const pool = require('../../db/db');
 
 const scryptAsync = promisify(crypto.scrypt);
+const isProduction = process.env.NODE_ENV === 'production';
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-const callbackUrl =
-  process.env.GOOGLE_CALLBACK_URL ||
-  'http://localhost:8080/api/auth/google/callback';
-const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
+const frontendUrl = getEnvValue('FRONTEND_URL', 'http://localhost:4200');
+const callbackUrl = getOptionalEnvValue(
+  'GOOGLE_CALLBACK_URL',
+  'http://localhost:8080/api/auth/google/callback'
+);
+const sessionSecret = getEnvValue('SESSION_SECRET', 'dev-session-secret');
+const sessionCookieSameSite =
+  process.env.SESSION_COOKIE_SAME_SITE || 'lax';
+const sessionCookieSecure =
+  process.env.SESSION_COOKIE_SECURE === 'true' || isProduction;
 
-const googleAuthConfigured = Boolean(clientId && clientSecret);
+const googleAuthConfigured = Boolean(clientId && clientSecret && callbackUrl);
+
+function getEnvValue(name, developmentDefault) {
+  const value = process.env[name];
+
+  if (value) {
+    return value;
+  }
+
+  if (isProduction) {
+    throw new Error(`${name} is required in production`);
+  }
+
+  return developmentDefault;
+}
+
+function getOptionalEnvValue(name, developmentDefault) {
+  const value = process.env[name];
+
+  if (value) {
+    return value;
+  }
+
+  if (isProduction) {
+    return null;
+  }
+
+  return developmentDefault;
+}
 
 const sessionMiddleware = session({
-  secret: process.env.SESSION_SECRET || 'dev-session-secret',
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: false
+    sameSite: sessionCookieSameSite,
+    secure: sessionCookieSecure
   }
 });
 

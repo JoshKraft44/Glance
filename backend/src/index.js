@@ -14,11 +14,17 @@ const errorHandler = require('./middleware/errorHandler');
 
 // app instance
 const app = express();
+const isProduction = process.env.NODE_ENV === 'production';
+const trustProxy = process.env.TRUST_PROXY === 'true' || isProduction;
+
+if (trustProxy) {
+  app.set('trust proxy', 1);
+}
 
 // allows front end to make backend requests
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:4200',
+    origin: authService.getFrontendUrl(),
     credentials: true
   })
 );

@@ -361,7 +361,7 @@ async function checkFeedbackQualityBadges(userId, db = pool) {
      )
      SELECT
        COUNT(*) AS total,
-       COUNT(*) FILTER (WHERE uv.verdict = rc.majority_verdict) AS aligned
+       COUNT(*) FILTER (WHERE uv.verdict::text = rc.majority_verdict) AS aligned
      FROM reviews uv
      JOIN recruiter_consensus rc ON rc.resume_id = uv.resume_id
      WHERE uv.reviewer_id = $1`,
