@@ -15,8 +15,8 @@
     <aside class="review-sidebar">
       <div class="job-card">
         <span class="job-label">Reviewing for:</span>
-        <strong class="job-title">{{ currentResume?.jobTitle ?? '—' }}</strong>
-        <span class="job-meta">Industry: {{ currentResume?.industry ?? '—' }}</span>
+        <strong class="job-title">{{ currentResume?.jobTitle ?? '-' }}</strong>
+        <span class="job-meta">Industry: {{ currentResume?.industry ?? '-' }}</span>
       </div>
 
       <div class="review-stats-bar">
@@ -97,8 +97,31 @@
         ></textarea>
       </div>
       <button class="skip-btn" (click)="skipResume()">Next Resume</button>
+      <button class="flag-btn" (click)="openFlagModal()" [disabled]="!currentResume">Report</button>
     </div>
 
   </div>
 
+</div>
+
+<!-- Flag Modal -->
+<div *ngIf="showFlagModal" class="flag-modal-backdrop" (click)="closeFlagModal()">
+  <div class="flag-modal-box" (click)="$event.stopPropagation()">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-slate-900">Report this resume</h3>
+      <button class="text-slate-400 hover:text-slate-600 text-xl font-bold" (click)="closeFlagModal()">&times;</button>
+    </div>
+    <div *ngIf="!flagSubmitted">
+      <p class="text-sm text-slate-500 mb-3">Describe why this resume should be reviewed by an admin.</p>
+      <textarea class="flag-reason-input" [(ngModel)]="flagReason" placeholder="Reason (optional)" rows="3"></textarea>
+      <div *ngIf="flagError" class="text-sm text-red-500 mt-2">{{ flagError }}</div>
+      <div class="flex justify-end gap-2 mt-4">
+        <button class="flag-cancel-btn" (click)="closeFlagModal()">Cancel</button>
+        <button class="flag-submit-btn" (click)="submitFlag()">Submit Report</button>
+      </div>
+    </div>
+    <div *ngIf="flagSubmitted" class="text-sm text-emerald-600 font-medium">
+      Report submitted. Thank you - an admin will review it.
+    </div>
+  </div>
 </div>

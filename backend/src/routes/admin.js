@@ -87,6 +87,15 @@ router.put('/admin/users/:userId/unban', requireAdmin, async (req, res, next) =>
   }
 });
 
+router.get('/admin/users/:userId/resumes', requireAdmin, async (req, res, next) => {
+  try {
+    const resumes = await adminService.getResumesByUser(req.params.userId);
+    return res.json(resumes);
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.get('/admin/logs', requireAdmin, async (req, res, next) => {
   try {
     const logs = await listLogs();

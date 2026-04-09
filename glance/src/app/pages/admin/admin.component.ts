@@ -1,0 +1,135 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AdminService, AdminUser, AdminFlag, AdminLog, AdminResume } from '../../services/admin.service';
+
+type Tab = 'users' | 'flags' | 'logs';
+
+@Component({
+  selector: 'app-admin',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './admin.component.html',
+  styleUrl: './admin.component.css',
+})
+export class AdminComponent implements OnInit {
+  activeTab: Tab = 'users';
+
+  users: AdminUser[] = [];
+  flags: AdminFlag[] = [];
+  logs: AdminLog[] = [];
+
+  usersLoading = false;
+  flagsLoading = false;
+  logsLoading = false;
+
+  banReasons: Record<number, string> = {};
+
+  selectedUserResumes: AdminResume[] = [];
+  selectedUserEmail = '';
+  resumesLoading = false;
+  showResumesModal = false;
+
+  constructor(private adminService: AdminService) {}
+
+  ngOnInit() {
+    this.loadUsers();
+  }
+
+  setTab(tab: Tab) {
+    this.activeTab = tab;
+    if (tab === 'users' && !this.users.length) this.loadUsers();
+    if (tab === 'flags' && !this.flags.length) this.loadFlags();
+    if (tab === 'logs' && !this.logs.length) this.loadLogs();
+  }
+
+  loadUsers() {
+    this.usersLoading = true;
+    this.adminService.listUsers().subscribe({
+      next: (users) => { this.users = users; this.usersLoading = false; },
+      error: () => { this.usersLoading = false; }
+    });
+  }
+
+  loadFlags() {
+    this.flagsLoading = true;
+    this.adminService.listFlags().subscribe({
+      next: (flags) => { this.flags = flags; this.flagsLoading = false; },
+      error: () => { this.flagsLoading = false; }
+    });
+  }
+
+  loadLogs() {
+    this.logsLoading = true;
+    this.adminService.listLogs().subscribe({
+      next: (logs) => { this.logs = logs; this.logsLoading = false; },
+      error: () => { this.logsLoading = false; }
+    });
+  }
+
+  banUser(user: AdminUser) {
+    const reason = this.banReasons[user.user_id] || undefined;
+    this.adminService.banUser(user.user_id, reason).subscribe({
+      next: (updated) => {
+        const idx = this.users.findIndex(u => u.user_id === updated.user_id);
+        if (idx !== -1) this.users[idx] = updated;
+        delete this.banReasons[user.user_id];
+      }
+    });
+  }
+
+  unbanUser(user: AdminUser) {
+    this.adminService.unbanUser(user.user_id).subscribe({
+      next: (updated) => {
+        const idx = this.users.findIndex(u => u.user_id === updated.user_id);
+        if (idx !== -1) this.users[idx] = updated;
+      }
+    });
+  }
+
+  updateRole(user: AdminUser, userType: string) {
+    this.adminService.updateRole(user.user_id, userType).subscribe({
+      next: (updated) => {
+        const idx = this.users.findIndex(u => u.user_id === updated.user_id);
+        if (idx !== -1) this.users[idx] = updated;
+      }
+    });
+  }
+
+  viewResumes(user: AdminUser) {
+    this.selectedUserEmail = user.email;
+    this.selectedUserResumes = [];
+    this.resumesLoading = true;
+    this.showResumesModal = true;
+    this.adminService.getUserResumes(String(user.user_id)).subscribe({
+      next: (resumes) => { this.selectedUserResumes = resumes; this.resumesLoading = false; },
+      error: () => { this.resumesLoading = false; }
+    });
+  }
+
+  closeResumesModal() {
+    this.showResumesModal = false;
+  }
+
+  resumeFileUrl(path: string): string {
+    return this.adminService.fileUrl(path);
+  }
+
+  resolveFlag(flag: AdminFlag) {
+    this.adminService.updateFlag(flag.flag_id, 'reviewed').subscribe({
+      next: (updated) => {
+        const idx = this.flags.findIndex(f => f.flag_id === updated.flag_id);
+        if (idx !== -1) this.flags[idx] = updated;
+      }
+    });
+  }
+
+  dismissFlag(flag: AdminFlag) {
+    this.adminService.updateFlag(flag.flag_id, 'dismissed').subscribe({
+      next: (updated) => {
+        const idx = this.flags.findIndex(f => f.flag_id === updated.flag_id);
+        if (idx !== -1) this.flags[idx] = updated;
+      }
+    });
+  }
+}
