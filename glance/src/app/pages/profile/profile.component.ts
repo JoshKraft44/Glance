@@ -2,8 +2,21 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
+
+interface SessionUser {
+  user_id: string;
+  email: string;
+  user_type: string;
+  reputation: number;
+  created_at: string;
+}
+
+interface AuthMeResponse {
+  user: SessionUser;
+}
 
 interface ResumeGroup {
   group_id: string;
@@ -42,7 +55,7 @@ export class ProfileComponent implements OnInit {
   private readonly backendBaseUrl = 'http://localhost:8080';
   private readonly apiUrl = 'http://localhost:8080/api';
 
-  constructor(private http: HttpClient) {}
+  constructor( private http: HttpClient, private router: Router) {}
 
   /*
     Profile FE->BE integration blueprint (no behavior changes in this file yet):
@@ -87,6 +100,8 @@ export class ProfileComponent implements OnInit {
   uploadedResumes: UploadedResumeItem[] = [];
   isLoadingUploads = false;
   uploadsError = '';
+  isLoadingProfile = false;
+  private allOwnedReviews: ResumeReview[] =[]
 
   // Edit mode state
   isEditing = false;
@@ -95,24 +110,21 @@ export class ProfileComponent implements OnInit {
 
   stats = {
     // Integration target: GET /api/users/me/stats -> reputation
-    reputationScore: this.hasUploadedResume ? 247 : 0, // TODO: Connect to backend - calculated from resume performance
-    // Integration target: GET /api/users/me/stats -> reviewsGiven
-    totalReviews: this.hasUploadedResume ? 67 : 0, // TODO: Connect to backend - total reviews given by user
-    // Integration target: derive from review timeline or future backend streak field
-    currentStreak: this.hasUploadedResume ? '5 days' : '0 days', // TODO: Connect to backend - consecutive review days
-    // Integration target: derive from review feedback_rating counts or future dedicated endpoint
-    helpfulVotes: this.hasUploadedResume ? 42 : 0 // TODO: Connect to backend - helpful votes received
+    reputationScore: 0,
+    totalReviews:  0,
+    currentStreak: '0 days',
+    helpfulVotes: 0
   };
 
   performance = {
     // Integration target: /users/me/stats.avgPassRate or verdict aggregation
-    keepRate: this.hasUploadedResume ? 68 : 0, // TODO: Connect to backend - percentage of "Keep" decisions
+    keepRate: 0, // TODO: Connect to backend - percentage of "Keep" decisions
     // Integration target: compute from reviews.review_duration once available in FE data source
-    avgReviewTime: this.hasUploadedResume ? 8.2 : 0, // TODO: Connect to backend - average time per review
+    avgReviewTime: 0, // TODO: Connect to backend - average time per review
     // Integration target: derive using created_at >= now - 7 days
-    reviewsThisWeek: this.hasUploadedResume ? 23 : 0, // TODO: Connect to backend - reviews completed this week
+    reviewsThisWeek: 0, // TODO: Connect to backend - reviews completed this week
     // Integration target: ratio of up/neutral/down feedback ratings
-    feedbackQuality: this.hasUploadedResume ? 4.8 : 0 // TODO: Connect to backend - quality score based on helpful votes
+    feedbackQuality: 0 // TODO: Connect to backend - quality score based on helpful votes
   };
 
   badges = this.hasUploadedResume ? [
@@ -136,8 +148,8 @@ export class ProfileComponent implements OnInit {
 
   // TODO: Replace placeholder using auth identity source (AuthService current user or /api/auth/me).
   // If name/bio are introduced server-side, map from /api/users/me/profile.
-  userName = 'Jane Doe';
-  userBio = 'User Provided Bio';
+  userName = '';
+  userBio = ''; //eliminated placeholders so that they can be filled by the backend
 
   // Edit methods
   startEditing() {
