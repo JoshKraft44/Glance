@@ -138,6 +138,7 @@
           </button>
         </div>
 
+        <p *ngIf="isSubmitting && submitStage" class="mt-3 text-sm text-slate-500">{{ submitStage }}</p>
         <p *ngIf="submitError" class="mt-3 text-sm font-medium text-red-600">{{ submitError }}</p>
       </ng-container>
 

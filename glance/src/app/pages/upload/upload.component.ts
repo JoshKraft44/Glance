@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UploadService } from '../../services/upload.service';
+import { firstValueFrom } from 'rxjs';
+import { timeout } from 'rxjs/operators';
 
 @Component({
   selector: 'app-upload',
@@ -39,6 +41,7 @@ export class UploadComponent {
   targetJobTitle = '';
   isSubmitting = false;
   submitError = '';
+  submitStage = '';
 
   isDragging = false;
 
@@ -89,32 +92,52 @@ export class UploadComponent {
     return Boolean(this.resumeTitle.trim() && this.targetJobTitle.trim());
   }
 
-  submitResume() {
+  async submitResume() {
     if (!this.step2Valid || !this.uploadedFile || this.isSubmitting) return;
 
     this.isSubmitting = true;
     this.submitError = '';
+    this.submitStage = this.isVersionMode ? 'Uploading new version...' : 'Uploading resume...';
 
-    const request =
-      this.isVersionMode && this.groupId
-        ? this.uploadService.submitNewVersion(this.uploadedFile, this.groupId)
-        : this.uploadService.submitNewTrack(
-            this.uploadedFile,
-            this.resumeTitle.trim(),
-            this.targetJobTitle.trim()
-          );
+    try {
+      const uploadResult = await firstValueFrom(
+        this.uploadService.uploadFile(this.uploadedFile).pipe(timeout(30000))
+      );
 
-    // FE -> BE: new track creates a group first; new version uploads directly into an existing group.
-    request.subscribe({
-        next: () => {
-          this.isSubmitting = false;
-          this.step = 3;
-        },
-        error: (error) => {
-          this.isSubmitting = false;
-          this.submitError = error?.error?.error || 'Upload failed. Please try again.';
-        }
-      });
+      if (this.isVersionMode && this.groupId) {
+        this.submitStage = 'Finalizing new version...';
+        await firstValueFrom(
+          this.uploadService.createResume(this.groupId, uploadResult.fileUrl).pipe(timeout(15000))
+        );
+      } else {
+        this.submitStage = 'Creating resume track...';
+        const group = await firstValueFrom(
+          this.uploadService
+            .createResumeGroup(this.resumeTitle.trim(), this.targetJobTitle.trim())
+            .pipe(timeout(15000))
+        );
+
+        this.submitStage = 'Finalizing resume...';
+        await firstValueFrom(
+          this.uploadService.createResume(group.group_id, uploadResult.fileUrl).pipe(timeout(15000))
+        );
+      }
+
+      this.isSubmitting = false;
+      this.submitStage = '';
+      const navigated = await this.router.navigate(['/dashboard'], { replaceUrl: true });
+
+      if (!navigated) {
+        window.location.assign('/dashboard');
+      }
+    } catch (error: any) {
+      this.isSubmitting = false;
+      this.submitStage = '';
+      this.submitError =
+        error?.name === 'TimeoutError'
+          ? 'Upload timed out. Please try again.'
+          : error?.error?.error || 'Upload failed. Please try again.';
+    }
   }
 
   goBack() {

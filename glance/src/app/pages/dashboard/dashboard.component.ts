@@ -1,10 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Subscription, forkJoin, of } from 'rxjs';
-import { catchError, map, retry, switchMap } from 'rxjs/operators';
-import { AuthService, SessionUser } from '../../services/auth.service';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map, retry, switchMap, timeout } from 'rxjs/operators';
+import { AuthService } from '../../services/auth.service';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
 
 interface ResumeGroup {
@@ -78,7 +78,7 @@ interface FeedbackTheme {
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
-export class DashboardComponent implements OnInit, OnDestroy {
+export class DashboardComponent implements OnInit {
   private readonly apiUrl = API_BASE_URL;
 
   constructor(
@@ -88,15 +88,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // Load dashboard only after auth/session state resolves. This avoids
-    // duplicate loads and prevents valid empty states from getting reset.
-    this.authUserSubscription = this.authService.currentUser$.subscribe((user) => {
-      this.handleAuthUserAvailability(user);
-    });
-  }
-
-  ngOnDestroy() {
-    this.authUserSubscription?.unsubscribe();
+    this.loadDashboardData();
   }
 
   onLogout() {
@@ -135,26 +127,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private reviewsByResumeId: Record<string, ResumeReview[]> = {};
   // Tracks in-flight review requests so we never request the same resume twice concurrently.
   private loadingResumeIds = new Set<string>();
-  private authUserSubscription: Subscription | null = null;
-  private lastLoadedUserId: number | null = null;
-  private pendingReloadUserId: number | null = null;
-
-  private handleAuthUserAvailability(user: SessionUser | null) {
-    if (!user) {
-      return;
-    }
-
-    if (this.isLoadingResumes) {
-      this.pendingReloadUserId = user.user_id;
-      return;
-    }
-
-    const shouldReloadForUser = user.user_id !== this.lastLoadedUserId;
-
-    if (shouldReloadForUser) {
-      this.loadDashboardData(user.user_id);
-    }
-  }
 
   get hasResumes() {
     return this.resumes.length > 0;
@@ -172,7 +144,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return !this.hasAggregatedFeedback && !this.isLoadingSelectedDetails && this.selectedReviewCount === 0;
   }
 
-  private loadDashboardData(forUserId?: number) {
+  private loadDashboardData() {
     this.isLoadingResumes = true;
     this.hasLoadedResumes = false;
     this.loadError = '';
@@ -182,6 +154,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.http
       .get<{ groups: ResumeGroup[] }>(`${this.apiUrl}/resume-groups`, { withCredentials: true })
       .pipe(
+        timeout(10000),
         // A short retry smooths over occasional first-navigation session timing races.
         retry({ count: 1, delay: 300 }),
         switchMap((response) => {
@@ -196,6 +169,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
               .get<ResumeGroupWithResumes>(`${this.apiUrl}/resume-groups/${group.group_id}`, {
                 withCredentials: true
               })
+              .pipe(timeout(10000))
               .pipe(catchError(() => of(null)))
           );
 
@@ -211,7 +185,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((details) => {
-        // Build lookup tables once so subsequent UI interactions stay cheap.
         this.groupsById = details.reduce<Record<string, ResumeGroupWithResumes>>((acc, group) => {
           acc[group.group_id] = group;
           return acc;
@@ -245,6 +218,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
           })
           .filter((card): card is DashboardResumeCard => Boolean(card));
 
+        this.isLoadingResumes = false;
+        this.hasLoadedResumes = true;
+
         if (this.resumes.length > 0) {
           this.resumes[0].selected = true;
           this.selectResume(this.resumes[0]);
@@ -264,23 +240,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.versionHistory = [];
           this.recentFeedback = [];
           this.feedbackThemes = [];
-        }
-
-        if (forUserId !== undefined) {
-          this.lastLoadedUserId = forUserId;
-        }
-
-        this.isLoadingResumes = false;
-        this.hasLoadedResumes = true;
-
-        // If auth changed while a load was in flight, execute one queued reload.
-        if (
-          this.pendingReloadUserId !== null &&
-          this.pendingReloadUserId !== this.lastLoadedUserId
-        ) {
-          const queuedUserId = this.pendingReloadUserId;
-          this.pendingReloadUserId = null;
-          this.loadDashboardData(queuedUserId);
         }
       });
   }
@@ -378,6 +337,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         .get<{ reviews: ResumeReview[] }>(`${this.apiUrl}/resumes/${resume.resume_id}/reviews`, {
           withCredentials: true
         })
+        .pipe(timeout(10000))
         .pipe(
           map((payload) => ({
             resumeId: resume.resume_id,
@@ -388,13 +348,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     );
 
     forkJoin(reviewRequests).subscribe((responses) => {
-      // Store loaded reviews in cache so future card switches are instant.
       for (const item of responses) {
         this.reviewsByResumeId[item.resumeId] = item.reviews;
         this.loadingResumeIds.delete(item.resumeId);
       }
 
-      // Backfill card-level review counts now that data is available.
       this.resumes = this.resumes.map((item) => ({
         ...item,
         reviews:
@@ -403,7 +361,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
             : null
       }));
 
-      // Recompute right-side panels for the currently selected card with fresh review data.
       const selectedCard = this.resumes.find((item) => item.latestResumeId === selectedResumeId);
       if (selectedCard) {
         this.applySelectedResumeDetails(selectedCard, this.groupsById[selectedCard.groupId]);

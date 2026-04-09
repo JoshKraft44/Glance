@@ -28,7 +28,7 @@ export class UploadService {
 
   constructor(private http: HttpClient) {}
 
-  private uploadFile(file: File): Observable<UploadFileResponse> {
+  uploadFile(file: File): Observable<UploadFileResponse> {
     // FE -> BE: POST /api/uploads accepts multipart/form-data with field name "file".
     const formData = new FormData();
     formData.append('file', file);
@@ -38,7 +38,7 @@ export class UploadService {
     });
   }
 
-  private createResume(groupId: string, fileUrl: string): Observable<CreatedResumeResponse> {
+  createResume(groupId: string, fileUrl: string): Observable<CreatedResumeResponse> {
     // FE -> BE: POST /api/resume-groups/:groupId/resumes stores uploaded file URL as a resume version.
     return this.http.post<CreatedResumeResponse>(
       `${this.apiUrl}/resume-groups/${groupId}/resumes`,
@@ -47,7 +47,7 @@ export class UploadService {
     );
   }
 
-  private createResumeGroup(
+  createResumeGroup(
     resumeTitle: string,
     jobTitle: string
   ): Observable<ResumeGroupResponse> {

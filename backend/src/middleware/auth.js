@@ -7,7 +7,9 @@ function isAuthenticated(req) {
 }
 
 function requireAuth(req, res, next) {
-  if (!isAuthenticated(req)) {
+  const authenticated = isAuthenticated(req);
+
+  if (!authenticated) {
     return res.status(401).json({
       error: 'Authentication required'
     });

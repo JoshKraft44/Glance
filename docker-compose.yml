@@ -49,6 +49,7 @@ services:
       OLLAMA_MODEL: qwen3.5:2b
     volumes:
       - ./backend:/app
+      - backend_uploads:/app/runtime-uploads
       - /app/node_modules
     depends_on:
       db:
@@ -72,3 +73,4 @@ services:
 volumes:
   pgdata:
   ollama:
+  backend_uploads:

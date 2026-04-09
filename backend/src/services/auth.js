@@ -14,7 +14,7 @@ const frontendUrl = stripTrailingSlash(
 );
 const callbackUrl = getOptionalEnvValue(
   'GOOGLE_CALLBACK_URL',
-  `${frontendUrl}/api/auth/google/callback`
+  'http://localhost:8080/api/auth/google/callback'
 );
 const sessionSecret = getEnvValue('SESSION_SECRET', 'dev-session-secret');
 const sessionCookieSameSite =

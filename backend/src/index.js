@@ -49,7 +49,8 @@ app.get('/api/health/db', async (_req, res) => {
 });
 
 // serve uploaded files (local dev — swap upload.js service for S3 in production)
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads/seed', express.static(path.join(__dirname, '../uploads/seed')));
+app.use('/uploads', express.static(path.join(__dirname, '../runtime-uploads')));
 
 // ****************************** API
 
