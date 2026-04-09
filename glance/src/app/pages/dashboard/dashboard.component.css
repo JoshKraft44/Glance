@@ -1,1 +1,40 @@
 :host { display: block; }
+
+@media (max-width: 640px) {
+	.insight-grid {
+		gap: 12px;
+	}
+
+	.feedback-summary-panel,
+	.version-history-panel {
+		padding: 14px;
+	}
+
+	.history-row {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 8px;
+		padding: 10px 12px;
+		border-radius: 10px;
+	}
+
+	.history-score {
+		align-self: flex-end;
+		font-size: 20px;
+		line-height: 1;
+	}
+
+	.feedback-row {
+		border: 1px solid #e2e8f0;
+		border-radius: 10px;
+		padding: 12px;
+		margin-bottom: 10px;
+		background: #fff;
+	}
+
+	.feedback-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
+}

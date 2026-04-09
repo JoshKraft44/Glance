@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-slate-50 flex flex-col">
 
   <!-- Step indicator -->
-  <div class="flex items-center justify-center gap-0 py-8">
+  <div class="step-indicator flex items-center justify-center gap-0 py-8">
     <!-- Step 1 -->
     <div class="flex items-center gap-2">
       <div class="step-circle" [class.active]="step === 1" [class.done]="step > 1">1</div>
@@ -125,7 +125,7 @@
         </div>
 
         <!-- Actions -->
-        <div class="flex gap-3 mt-8">
+        <div class="form-actions flex gap-3 mt-8">
           <button (click)="goBack()" class="px-5 py-2.5 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
             Back
           </button>
@@ -169,7 +169,7 @@
             </ol>
           </div>
 
-          <div class="flex gap-3 justify-center">
+          <div class="success-actions flex gap-3 justify-center">
             <button (click)="goToDashboard()" class="px-6 py-2.5 rounded-lg bg-cyan-600 text-white font-semibold text-sm hover:bg-cyan-700">
               View Dashboard
             </button>

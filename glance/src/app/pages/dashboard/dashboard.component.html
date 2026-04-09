@@ -131,8 +131,8 @@
     </section>
 
     <!-- Feedback themes + version history -->
-    <section class="grid gap-4 lg:grid-cols-5" *ngIf="resumes.length > 0">
-      <div class="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5">
+    <section class="insight-grid grid gap-4 lg:grid-cols-5" *ngIf="resumes.length > 0">
+      <div class="feedback-summary-panel lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5">
         <h3 class="text-xl font-bold text-cyan-700 mb-4">Feedback Summary</h3>
         <div *ngIf="hasAggregatedFeedback" class="space-y-3">
           <p class="text-xs font-semibold uppercase tracking-wide text-cyan-700">AI-generated aggregate</p>
@@ -166,7 +166,7 @@
         </div>
       </div>
 
-      <div class="lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5">
+      <div class="version-history-panel lg:col-span-2 bg-white border border-slate-200 rounded-xl p-5">
         <h3 class="text-xl font-bold text-slate-900 mb-4">Version History</h3>
         <div *ngIf="isLoadingSelectedDetails" class="text-sm text-slate-500">
           Loading version details...
@@ -175,16 +175,20 @@
           No versions available for this resume group yet.
         </div>
         <div class="space-y-3" *ngFor="let version of versionHistory">
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
+          <button
+            type="button"
+            class="history-row w-full text-left flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3"
+            (click)="openVersionResume(version)"
+          >
             <div>
               <div class="font-semibold text-slate-900">{{ version.version }}</div>
               <div class="text-xs text-slate-400">{{ version.reviews }} reviews &middot; {{ version.date }}</div>
             </div>
-            <div class="text-xl font-bold"
+            <div class="history-score text-xl font-bold"
               [ngClass]="version.score >= 70 ? 'text-emerald-600' : version.score >= 50 ? 'text-amber-500' : 'text-red-500'">
               {{ version.score }}%
             </div>
-          </div>
+          </button>
         </div>
       </div>
     </section>
@@ -199,9 +203,9 @@
         No feedback available for the selected resume yet.
       </div>
       <div *ngFor="let item of recentFeedback; let first = first"
-        class="py-4 border-t border-slate-100"
+        class="feedback-row py-4 border-t border-slate-100"
         [ngClass]="first ? 'border-t-0 pt-0' : ''">
-        <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+        <div class="feedback-head flex flex-wrap justify-between items-start gap-2 mb-2">
           <div>
             <span class="font-semibold text-slate-900">{{ item.name }}</span>
             <span class="text-xs text-slate-400 ml-2">{{ item.role }}</span>

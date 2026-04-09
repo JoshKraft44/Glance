@@ -13,6 +13,7 @@ import { AuthService } from '../services/auth.service';
 export class Navbar implements OnInit {
   isLoggedIn = false;
   isAdmin = false;
+  mobileMenuOpen = false;
 
   constructor(private authService: AuthService, private router: Router) {}
 
@@ -20,13 +21,28 @@ export class Navbar implements OnInit {
     this.authService.currentUser$.subscribe(user => {
       this.isLoggedIn = !!user;
       this.isAdmin = user?.user_type === 'admin';
+      this.mobileMenuOpen = false;
     });
+  }
+
+  toggleMobileMenu() {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu() {
+    this.mobileMenuOpen = false;
   }
 
   logout() {
     this.authService.logout().subscribe({
-      next: () => this.router.navigate(['/']),
-      error: () => this.router.navigate(['/'])
+      next: () => {
+        this.closeMobileMenu();
+        this.router.navigate(['/']);
+      },
+      error: () => {
+        this.closeMobileMenu();
+        this.router.navigate(['/']);
+      }
     });
   }
 }
