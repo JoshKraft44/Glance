@@ -105,3 +105,38 @@
   border-color: #0891b2;
   background: #0891b2;
 }
+
+@media (max-width: 760px) {
+  .step-indicator {
+    padding: 18px 12px;
+  }
+
+  .step-label {
+    display: none;
+  }
+
+  .step-line {
+    width: 40px;
+    margin: 0 8px;
+  }
+
+  .drop-zone {
+    padding: 30px 16px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions > button {
+    width: 100%;
+  }
+
+  .success-actions {
+    flex-direction: column;
+  }
+
+  .success-actions > button {
+    width: 100%;
+  }
+}

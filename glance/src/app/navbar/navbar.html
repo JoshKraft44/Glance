@@ -4,13 +4,26 @@
     <span class="brand-name">Glance</span>
   </a>
 
-  <nav class="nav-links">
+  <button
+    class="mobile-menu-btn"
+    type="button"
+    [attr.aria-expanded]="mobileMenuOpen"
+    aria-label="Toggle navigation menu"
+    (click)="toggleMobileMenu()"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path *ngIf="!mobileMenuOpen" d="M3 6h18M3 12h18M3 18h18" />
+      <path *ngIf="mobileMenuOpen" d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  </button>
+
+  <nav class="nav-links" [class.open]="mobileMenuOpen">
     <ng-container *ngIf="isLoggedIn">
-      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-      <a routerLink="/review" routerLinkActive="active">Review</a>
-      <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active">Admin</a>
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()">Dashboard</a>
+      <a routerLink="/review" routerLinkActive="active" (click)="closeMobileMenu()">Review</a>
+      <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active" (click)="closeMobileMenu()">Admin</a>
       <button class="btn-ghost" (click)="logout()">Logout</button>
-      <a routerLink="/profile" routerLinkActive="active" class="profile-icon">
+      <a routerLink="/profile" routerLinkActive="active" class="profile-icon" (click)="closeMobileMenu()">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
         </svg>
@@ -18,8 +31,8 @@
     </ng-container>
 
     <ng-container *ngIf="!isLoggedIn">
-      <a routerLink="/login" routerLinkActive="active" class="btn-ghost">Sign In</a>
-      <a routerLink="/signup" class="btn-primary">Get Started</a>
+      <a routerLink="/login" routerLinkActive="active" class="btn-ghost" (click)="closeMobileMenu()">Sign In</a>
+      <a routerLink="/signup" class="btn-primary" (click)="closeMobileMenu()">Get Started</a>
     </ng-container>
   </nav>
 </header>

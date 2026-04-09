@@ -2,7 +2,7 @@
   <main class="max-w-6xl mx-auto p-6 space-y-6">
 
     <!-- Header -->
-    <section class="flex items-center justify-between">
+    <section class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div>
         <h1 class="text-4xl font-extrabold text-slate-900">Admin Panel</h1>
         <p class="text-sm text-slate-500">Manage users, review flags, and view audit logs</p>
@@ -19,7 +19,7 @@
     <!-- Users Tab -->
     <section *ngIf="activeTab === 'users'">
       <div *ngIf="usersLoading" class="text-sm text-slate-400">Loading...</div>
-      <div *ngIf="!usersLoading" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div *ngIf="!usersLoading" class="table-shell bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <table class="admin-table">
           <thead>
             <tr>
@@ -33,25 +33,25 @@
           </thead>
           <tbody>
             <tr *ngFor="let user of users">
-              <td class="font-medium">{{ user.email }}</td>
-              <td>
+              <td class="font-medium" data-label="Email">{{ user.email }}</td>
+              <td data-label="Type">
                 <select class="role-select" [value]="user.user_type" (change)="updateRole(user, $any($event.target).value)" [disabled]="user.user_type === 'admin'">
                   <option value="standard">standard</option>
                   <option value="recruiter">recruiter</option>
                   <option value="admin" *ngIf="user.user_type === 'admin'">admin</option>
                 </select>
               </td>
-              <td>{{ user.reputation }}</td>
-              <td>
+              <td data-label="Reputation">{{ user.reputation }}</td>
+              <td data-label="Status">
                 <span class="status-badge" [class.banned]="user.is_banned" [class.active]="!user.is_banned">
                   {{ user.is_banned ? 'Banned' : 'Active' }}
                 </span>
               </td>
-              <td class="text-slate-400 text-sm">
+              <td class="text-slate-400 text-sm" data-label="Ban Reason">
                 <span *ngIf="user.is_banned">{{ user.ban_reason || '-' }}</span>
                 <input *ngIf="!user.is_banned && user.user_type !== 'admin'" type="text" class="reason-input" placeholder="Reason (optional)" [(ngModel)]="banReasons[user.user_id]" />
               </td>
-              <td class="flex gap-2">
+              <td class="flex gap-2 actions-cell" data-label="Actions">
                 <button class="action-btn unban" (click)="viewResumes(user)">Resumes</button>
                 <button *ngIf="!user.is_banned && user.user_type !== 'admin'" class="action-btn ban" (click)="banUser(user)">Ban</button>
                 <button *ngIf="user.is_banned" class="action-btn unban" (click)="unbanUser(user)">Unban</button>
@@ -65,7 +65,7 @@
     <!-- Flags Tab -->
     <section *ngIf="activeTab === 'flags'">
       <div *ngIf="flagsLoading" class="text-sm text-slate-400">Loading...</div>
-      <div *ngIf="!flagsLoading" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div *ngIf="!flagsLoading" class="table-shell bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <table class="admin-table">
           <thead>
             <tr>
@@ -81,18 +81,18 @@
           </thead>
           <tbody>
             <tr *ngFor="let flag of flags">
-              <td>{{ flag.flag_id }}</td>
-              <td><span class="target-badge">{{ flag.target_type }}</span></td>
-              <td>{{ flag.target_id }}</td>
-              <td>{{ flag.reporter_id }}</td>
-              <td class="text-slate-400 text-sm">{{ flag.reason || '-' }}</td>
-              <td>
+              <td data-label="ID">{{ flag.flag_id }}</td>
+              <td data-label="Target Type"><span class="target-badge">{{ flag.target_type }}</span></td>
+              <td data-label="Target ID">{{ flag.target_id }}</td>
+              <td data-label="Reporter ID">{{ flag.reporter_id }}</td>
+              <td class="text-slate-400 text-sm" data-label="Reason">{{ flag.reason || '-' }}</td>
+              <td data-label="Status">
                 <span class="status-badge" [class.pending]="flag.status === 'pending'" [class.active]="flag.status === 'reviewed'" [class.banned]="flag.status === 'dismissed'">
                   {{ flag.status }}
                 </span>
               </td>
-              <td class="text-slate-400 text-sm">{{ flag.created_at | date:'mediumDate' }}</td>
-              <td class="flex gap-2">
+              <td class="text-slate-400 text-sm" data-label="Created">{{ flag.created_at | date:'mediumDate' }}</td>
+              <td class="flex gap-2 actions-cell" data-label="Actions">
                 <button *ngIf="flag.status === 'pending'" class="action-btn unban" (click)="resolveFlag(flag)">Resolve</button>
                 <button *ngIf="flag.status === 'pending'" class="action-btn ban" (click)="dismissFlag(flag)">Dismiss</button>
               </td>
@@ -105,7 +105,7 @@
     <!-- Logs Tab -->
     <section *ngIf="activeTab === 'logs'">
       <div *ngIf="logsLoading" class="text-sm text-slate-400">Loading...</div>
-      <div *ngIf="!logsLoading" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div *ngIf="!logsLoading" class="table-shell bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
         <table class="admin-table">
           <thead>
             <tr>
@@ -118,11 +118,11 @@
           </thead>
           <tbody>
             <tr *ngFor="let log of logs">
-              <td>{{ log.admin_id }}</td>
-              <td><span class="action-label">{{ log.action }}</span></td>
-              <td>{{ log.target_id }}</td>
-              <td class="text-slate-400 text-sm">{{ log.details || '-' }}</td>
-              <td class="text-slate-400 text-sm">{{ log.created_at | date:'medium' }}</td>
+              <td data-label="Admin ID">{{ log.admin_id }}</td>
+              <td data-label="Action"><span class="action-label">{{ log.action }}</span></td>
+              <td data-label="Target ID">{{ log.target_id }}</td>
+              <td class="text-slate-400 text-sm" data-label="Details">{{ log.details || '-' }}</td>
+              <td class="text-slate-400 text-sm" data-label="Date">{{ log.created_at | date:'medium' }}</td>
             </tr>
           </tbody>
         </table>
@@ -141,23 +141,23 @@
     </div>
     <div *ngIf="resumesLoading" class="text-sm text-slate-400">Loading...</div>
     <div *ngIf="!resumesLoading && selectedUserResumes.length === 0" class="text-sm text-slate-400">No resumes uploaded.</div>
-    <table *ngIf="!resumesLoading && selectedUserResumes.length > 0" class="admin-table">
+    <table *ngIf="!resumesLoading && selectedUserResumes.length > 0" class="admin-table modal-table">
       <thead>
         <tr>
           <th>Job Title</th>
           <th>Version</th>
           <th>Score</th>
           <th>Uploaded</th>
-          <th></th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let r of selectedUserResumes">
-          <td>{{ r.job_title }}</td>
-          <td>v{{ r.version }}</td>
-          <td>{{ r.aggregated_score }}</td>
-          <td class="text-slate-400 text-sm">{{ r.upload_date | date:'mediumDate' }}</td>
-          <td><a [href]="resumeFileUrl(r.file_url)" target="_blank" class="action-btn unban" style="text-decoration:none">View</a></td>
+          <td data-label="Job Title">{{ r.job_title }}</td>
+          <td data-label="Version">v{{ r.version }}</td>
+          <td data-label="Score">{{ r.aggregated_score }}</td>
+          <td class="text-slate-400 text-sm" data-label="Uploaded">{{ r.upload_date | date:'mediumDate' }}</td>
+          <td class="actions-cell" data-label="Actions"><a [href]="resumeFileUrl(r.file_url)" target="_blank" class="action-btn unban" style="text-decoration:none">View</a></td>
         </tr>
       </tbody>
     </table>

@@ -15,7 +15,13 @@
           placeholder="Enter your password"
           minlength="8"
         />
-        <button type="button" class="eye-btn" (click)="showPassword = !showPassword">ðŸ‘</button>
+        <button
+          type="button"
+          class="eye-btn"
+          (click)="showPassword = !showPassword"
+          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          [attr.title]="showPassword ? 'Hide password' : 'Show password'"
+        >&#128065;</button>
       </div>
 
       <label for="confirmPassword">Confirm password</label>
@@ -36,7 +42,7 @@
       </button>
 
       <button class="google-btn" type="button" (click)="onGoogleSignup()" [disabled]="isSubmitting">
-        <span class="google-icon">G</span>
+        <i class="fab fa-google google-icon" aria-hidden="true"></i>
         Continue with Google
       </button>
 
