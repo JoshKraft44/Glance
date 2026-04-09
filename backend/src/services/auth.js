@@ -32,6 +32,7 @@ function toSessionUser(user) {
     email: user.email,
     user_type: user.user_type,
     reputation: user.reputation,
+    is_banned: user.is_banned,
     created_at: user.created_at
   };
 }
@@ -88,7 +89,7 @@ async function verifyPassword(password, storedHash) {
 
 async function findUserById(userId) {
   const result = await pool.query(
-    `SELECT user_id, email, google_id, password_hash, user_type, reputation, created_at
+    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at
     FROM users
     WHERE user_id = $1`,
     [userId]
@@ -101,7 +102,7 @@ async function findUserByEmail(email) {
   const normalizedEmail = normalizeEmail(email);
 
   const result = await pool.query(
-    `SELECT user_id, email, google_id, password_hash, user_type, reputation, created_at
+    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at
     FROM users
     WHERE email = $1`,
     [normalizedEmail]
@@ -118,7 +119,7 @@ async function createLocalUser(email, password) {
     const insertResult = await pool.query(
       `INSERT INTO users (email, password_hash, user_type)
       VALUES ($1, $2, 'standard')
-      RETURNING user_id, email, google_id, password_hash, user_type, reputation, created_at`,
+      RETURNING user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at`,
       [normalizedEmail, passwordHash]
     );
 
@@ -152,7 +153,7 @@ async function findOrCreateGoogleUser(profile) {
   }
 
   const existingResult = await pool.query(
-    `SELECT user_id, email, google_id, password_hash, user_type, reputation, created_at
+    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at
     FROM users
     WHERE google_id = $1`,
     [googleId]
@@ -170,7 +171,7 @@ async function findOrCreateGoogleUser(profile) {
         `UPDATE users
         SET google_id = $1
         WHERE user_id = $2
-        RETURNING user_id, email, google_id, password_hash, user_type, reputation, created_at`,
+        RETURNING user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at`,
         [googleId, existingEmailUser.user_id]
       );
 
@@ -183,7 +184,7 @@ async function findOrCreateGoogleUser(profile) {
   const insertResult = await pool.query(
     `INSERT INTO users (email, google_id, user_type)
     VALUES ($1, $2, 'standard')
-    RETURNING user_id, email, google_id, password_hash, user_type, reputation, created_at`,
+    RETURNING user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at`,
     [email, googleId]
   );
 
