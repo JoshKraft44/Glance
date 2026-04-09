@@ -94,10 +94,10 @@ router.get(
   '/google/callback',
   ensureGoogleAuthConfigured,
   passport.authenticate('google', {
-    failureRedirect: `${authService.getFrontendUrl()}?auth=failed`
+    failureRedirect: `${authService.getFrontendUrl()}/login?auth=failed`
   }),
   (req, res) => {
-    res.redirect(authService.getFrontendUrl());
+    res.redirect(`${authService.getFrontendUrl()}/dashboard`);
   }
 );
 

@@ -9,10 +9,12 @@ const scryptAsync = promisify(crypto.scrypt);
 const isProduction = process.env.NODE_ENV === 'production';
 const clientId = process.env.GOOGLE_CLIENT_ID;
 const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-const frontendUrl = getEnvValue('FRONTEND_URL', 'http://localhost:4200');
+const frontendUrl = stripTrailingSlash(
+  getEnvValue('FRONTEND_URL', 'http://localhost:4200')
+);
 const callbackUrl = getOptionalEnvValue(
   'GOOGLE_CALLBACK_URL',
-  'http://localhost:8080/api/auth/google/callback'
+  `${frontendUrl}/api/auth/google/callback`
 );
 const sessionSecret = getEnvValue('SESSION_SECRET', 'dev-session-secret');
 const sessionCookieSameSite =
@@ -48,6 +50,10 @@ function getOptionalEnvValue(name, developmentDefault) {
   }
 
   return developmentDefault;
+}
+
+function stripTrailingSlash(value) {
+  return typeof value === 'string' ? value.replace(/\/+$/, '') : value;
 }
 
 const sessionMiddleware = session({
