@@ -4,8 +4,6 @@ const { upload } = require('../services/upload');
 
 const router = express.Router();
 
-const BASE_URL = process.env.BACKEND_URL || 'http://localhost:8080';
-
 router.post('/uploads', requireAuth, (req, res, next) => {
   upload.single('file')(req, res, (err) => {
     if (err) {
@@ -16,7 +14,7 @@ router.post('/uploads', requireAuth, (req, res, next) => {
     }
 
     if (!req.file) return res.status(400).json({ error: 'file is required' });
-    const fileUrl = `${BASE_URL}/uploads/${req.file.filename}`;
+    const fileUrl = `/uploads/${req.file.filename}`;
     return res.json({ fileUrl });
   });
 });
