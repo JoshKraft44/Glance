@@ -32,6 +32,11 @@ export class ReviewComponent implements OnInit, OnDestroy {
   currentResume: AssignedResume | null = null;
   resumePreviewUrl: SafeResourceUrl | null = null;
 
+  showFlagModal = false;
+  flagReason = '';
+  flagSubmitted = false;
+  flagError = '';
+
   feedbackText = '';
   verdict: 'keep' | 'trash' | null = null;
   submitError = '';
@@ -47,8 +52,9 @@ export class ReviewComponent implements OnInit, OnDestroy {
   constructor(
     private cdr: ChangeDetectorRef,
     private reviewService: ReviewService,
-    private sanitizer: DomSanitizer
-  , private flagService: FlagService) {}
+    private sanitizer: DomSanitizer,
+    private flagService: FlagService
+  ) {}
 
   ngOnInit() {
     this.loadNextResume();
@@ -118,8 +124,42 @@ export class ReviewComponent implements OnInit, OnDestroy {
     this.clearTimer();
     this.verdict = null;
     this.feedbackText = '';
-    // TODO: GET /api/reviews/next
-    this.startTimer();
+    this.resumePreviewUrl = null;
+    this.loadNextResume();
+  }
+
+  private buildResumePreviewUrl(fileUrl: string): SafeResourceUrl | null {
+    if (!fileUrl) return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`${fileUrl}#toolbar=0&navpanes=0`);
+  }
+
+  private loadNextResume() {
+    this.loadError = '';
+    this.submitError = '';
+    this.reviewService.getNextResume().subscribe({
+      next: (resume) => {
+        this.hasAssignedResumes = true;
+        this.currentResume = resume;
+        this.resumePreviewUrl = this.buildResumePreviewUrl(resume.fileUrl);
+        this.verdict = null;
+        this.feedbackText = '';
+        this.startTimer();
+      },
+      error: (error) => {
+        if (error?.status === 404) {
+          this.hasAssignedResumes = false;
+          this.currentResume = null;
+          this.resumePreviewUrl = null;
+          this.clearTimer();
+          return;
+        }
+        this.loadError = error?.error?.error || 'Failed to load a resume. Please refresh and try again.';
+        this.hasAssignedResumes = true;
+        this.currentResume = null;
+        this.resumePreviewUrl = null;
+        this.clearTimer();
+      }
+    });
   }
 
   openFlagModal() {
