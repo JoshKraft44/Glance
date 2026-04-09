@@ -13,7 +13,6 @@ export interface ReviewPayload {
 export interface AssignedResume {
   resumeId: string;
   jobTitle: string;
-  industry: string;
   fileUrl: string;
 }
 
@@ -26,7 +25,6 @@ export interface ReviewResponse {
 interface NextResumeApiResponse {
   resume_id: string;
   job_title: string;
-  industry?: string | null;
   file_url: string;
 }
 
@@ -66,7 +64,6 @@ export class ReviewService {
         map((response) => ({
           resumeId: response.resume_id,
           jobTitle: response.job_title,
-          industry: response.industry ?? 'General',
           fileUrl: this.resolveResumeFileUrl(response.file_url)
         }))
       );

@@ -24,6 +24,7 @@ CREATE TABLE users (
 CREATE TABLE resume_groups (
     group_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     owner_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    resume_title VARCHAR(255) NOT NULL,
     job_title   VARCHAR(255) NOT NULL,
     created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );

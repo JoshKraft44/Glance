@@ -39,13 +39,13 @@
         [ngClass]="resume.selected ? 'border-cyan-400 ring-2 ring-cyan-100' : 'border-slate-200'"
       >
         <div class="flex items-start justify-between mb-1">
-          <span class="text-sm font-bold text-slate-900 leading-tight">{{ resume.title }}</span>
+          <span class="text-sm font-bold text-slate-900 leading-tight">{{ resume.resumeTitle }}</span>
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
         <div class="mb-1">
           <span class="inline-block text-xs font-semibold bg-cyan-100 text-cyan-700 rounded px-1.5 py-0.5">v{{ resume.versions }}</span>
         </div>
-        <div class="text-xs text-slate-400 mb-3">targeting {{ resume.company }}</div>
+        <div class="text-xs text-slate-400 mb-3">targeting {{ resume.jobTitle }}</div>
 
         <div class="grid grid-cols-3 gap-1 text-xs mb-3">
           <div>
@@ -98,7 +98,10 @@
     <!-- Resume stats -->
     <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="resumes.length > 0">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
-        <h2 class="text-2xl font-extrabold mb-1 sm:mb-0">{{ selectedJobTitle }} Resume</h2>
+        <div>
+          <h2 class="text-2xl font-extrabold mb-1">{{ selectedResumeTitle }}</h2>
+          <div class="text-sm text-slate-500">Target role: {{ selectedJobTitle }}</div>
+        </div>
         <div class="text-xs text-slate-500">Uploaded {{ selectedUploadDate }} &middot; {{ selectedReviewCount }} reviews</div>
       </div>
 

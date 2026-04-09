@@ -182,6 +182,10 @@ function buildJobTitle() {
     return pickRandom(job_titles);
 }
 
+function buildResumeTitle(jobTitle, groupIndex) {
+    return `${jobTitle} Resume ${groupIndex + 1}`;
+}
+
 function buildFileUrl() {
     const index = randomInt(1, RESUME_COUNT);
     return `uploads/seed/resume_${String(index).padStart(3, '0')}.pdf`;
@@ -233,11 +237,12 @@ async function seedGroups(client, userIds) {
 
     for (const userId of userIds) {
         for (let i = 0; i < GROUPS_PER_USER; i++) {
+            const jobTitle = buildJobTitle();
             const result = await client.query(
-                `INSERT INTO resume_groups (owner_id, job_title)
-                 VALUES ($1, $2)
+                `INSERT INTO resume_groups (owner_id, resume_title, job_title)
+                 VALUES ($1, $2, $3)
                  RETURNING group_id`,
-                [userId, buildJobTitle()]
+                [userId, buildResumeTitle(jobTitle, i), jobTitle]
             );
             groups.push({ groupId: result.rows[0].group_id, ownerId: userId });
         }

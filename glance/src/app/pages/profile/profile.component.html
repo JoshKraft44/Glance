@@ -208,9 +208,9 @@
         <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumes.length > 0">
           <div class="activity-item" *ngFor="let resume of uploadedResumes">
             <div>
-              <div class="activity-title">{{ resume.jobTitle }} (V{{ resume.version }})</div>
+              <div class="activity-title">{{ resume.resumeTitle }}</div>
               <div class="activity-date">
-                {{ resume.uploadDate | date: 'mediumDate' }} • Score: {{ resume.aggregatedScore }}%
+                Target role: {{ resume.jobTitle }} • V{{ resume.version }} • {{ resume.uploadDate | date: 'mediumDate' }} • Score: {{ resume.aggregatedScore }}%
               </div>
             </div>
 

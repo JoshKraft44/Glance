@@ -37,15 +37,6 @@ export class UploadService {
     });
   }
 
-  private createResumeGroup(jobTitle: string): Observable<ResumeGroupResponse> {
-    // FE -> BE: POST /api/resume-groups creates a group tied to the authenticated user.
-    return this.http.post<ResumeGroupResponse>(
-      `${this.apiUrl}/resume-groups`,
-      { jobTitle },
-      { withCredentials: true }
-    );
-  }
-
   private createResume(groupId: string, fileUrl: string): Observable<CreatedResumeResponse> {
     // FE -> BE: POST /api/resume-groups/:groupId/resumes stores uploaded file URL as a resume version.
     return this.http.post<CreatedResumeResponse>(
@@ -55,14 +46,26 @@ export class UploadService {
     );
   }
 
-  submitResume(file: File, jobTitle: string): Observable<CreatedResumeResponse> {
+  private createResumeGroup(
+    resumeTitle: string,
+    jobTitle: string
+  ): Observable<ResumeGroupResponse> {
+    // FE -> BE: POST /api/resume-groups creates a group tied to the authenticated user.
+    return this.http.post<ResumeGroupResponse>(
+      `${this.apiUrl}/resume-groups`,
+      { resumeTitle, jobTitle },
+      { withCredentials: true }
+    );
+  }
+
+  submitResume(file: File, resumeTitle: string, jobTitle: string): Observable<CreatedResumeResponse> {
     // FE -> BE chain:
     // 1) /api/uploads -> returns fileUrl
     // 2) /api/resume-groups -> returns group_id
     // 3) /api/resume-groups/:groupId/resumes -> creates resume version
     return this.uploadFile(file).pipe(
       switchMap((uploadResult) =>
-        this.createResumeGroup(jobTitle).pipe(
+        this.createResumeGroup(resumeTitle, jobTitle).pipe(
           switchMap((group) => this.createResume(group.group_id, uploadResult.fileUrl))
         )
       )

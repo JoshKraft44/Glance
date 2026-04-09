@@ -7,6 +7,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 
 interface ResumeGroup {
   group_id: string;
+  resume_title: string;
   job_title: string;
 }
 
@@ -24,6 +25,7 @@ interface ResumeGroupWithResumes extends ResumeGroup {
 
 interface UploadedResumeItem {
   resumeId: string;
+  resumeTitle: string;
   jobTitle: string;
   version: number;
   aggregatedScore: number;
@@ -173,6 +175,7 @@ export class ProfileComponent implements OnInit {
                 .flatMap((group) =>
                   (group.resumes ?? []).map((resume) => ({
                     resumeId: resume.resume_id,
+                    resumeTitle: group.resume_title,
                     jobTitle: group.job_title,
                     version: resume.version,
                     aggregatedScore: resume.aggregated_score,

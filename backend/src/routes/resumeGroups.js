@@ -4,29 +4,34 @@ const resumeGroupsService = require('../services/resumeGroups');
 
 const router = express.Router();
 
-function parseJobTitle(body) {
+function parseResumeGroupBody(body) {
+  const resumeTitle = body?.resumeTitle?.trim();
   const jobTitle = body?.jobTitle?.trim();
 
-  if (!jobTitle) {
+  if (!resumeTitle || !jobTitle) {
     return null;
   }
 
-  return jobTitle;
+  return { resumeTitle, jobTitle };
 }
 
 router.use(requireAuth);
 
 router.post('/', async (req, res, next) => {
   try {
-    const jobTitle = parseJobTitle(req.body);
+    const groupInput = parseResumeGroupBody(req.body);
 
-    if (!jobTitle) {
+    if (!groupInput) {
       return res.status(400).json({
-        error: 'jobTitle is required'
+        error: 'resumeTitle and jobTitle are required'
       });
     }
 
-    const group = await resumeGroupsService.createResumeGroup(req.user.user_id, jobTitle);
+    const group = await resumeGroupsService.createResumeGroup(
+      req.user.user_id,
+      groupInput.resumeTitle,
+      groupInput.jobTitle
+    );
     return res.status(201).json(group);
   } catch (err) {
     return next(err);
@@ -63,18 +68,19 @@ router.get('/:groupId', async (req, res, next) => {
 
 router.put('/:groupId', async (req, res, next) => {
   try {
-    const jobTitle = parseJobTitle(req.body);
+    const groupInput = parseResumeGroupBody(req.body);
 
-    if (!jobTitle) {
+    if (!groupInput) {
       return res.status(400).json({
-        error: 'jobTitle is required'
+        error: 'resumeTitle and jobTitle are required'
       });
     }
 
     const group = await resumeGroupsService.updateResumeGroup(
       req.params.groupId,
       req.user.user_id,
-      jobTitle
+      groupInput.resumeTitle,
+      groupInput.jobTitle
     );
 
     if (!group) {

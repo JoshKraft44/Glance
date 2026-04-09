@@ -25,34 +25,10 @@ export class UploadComponent {
 
   resumeTitle = '';
   targetJobTitle = '';
-  industry = '';
-  experienceLevel = '';
   isSubmitting = false;
   submitError = '';
 
   isDragging = false;
-
-  readonly industries = [
-    'Technology / SaaS',
-    'Finance / Banking',
-    'Healthcare',
-    'Marketing / Advertising',
-    'Engineering',
-    'Sales',
-    'Design / UX',
-    'Education',
-    'Consulting',
-    'Other',
-  ];
-
-  readonly experienceLevels = [
-    'Entry Level',
-    'Mid Level',
-    'Senior',
-    'Lead / Manager',
-    'Executive',
-    'C-Suite',
-  ];
 
   onDragOver(event: DragEvent) {
     event.preventDefault();
@@ -94,7 +70,7 @@ export class UploadComponent {
   }
 
   get step2Valid() {
-    return this.resumeTitle.trim() && this.targetJobTitle.trim() && this.industry && this.experienceLevel;
+    return this.resumeTitle.trim() && this.targetJobTitle.trim();
   }
 
   submitResume() {
@@ -104,16 +80,18 @@ export class UploadComponent {
     this.submitError = '';
 
     // FE -> BE: submit to upload/resume-group/resume endpoints through UploadService.
-    this.uploadService.submitResume(this.uploadedFile, this.targetJobTitle.trim()).subscribe({
-      next: () => {
-        this.isSubmitting = false;
-        this.step = 3;
-      },
-      error: (error) => {
-        this.isSubmitting = false;
-        this.submitError = error?.error?.error || 'Upload failed. Please try again.';
-      }
-    });
+    this.uploadService
+      .submitResume(this.uploadedFile, this.resumeTitle.trim(), this.targetJobTitle.trim())
+      .subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.step = 3;
+        },
+        error: (error) => {
+          this.isSubmitting = false;
+          this.submitError = error?.error?.error || 'Upload failed. Please try again.';
+        }
+      });
   }
 
   goBack() {

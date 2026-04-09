@@ -8,6 +8,7 @@ import { AuthService, SessionUser } from '../../services/auth.service';
 
 interface ResumeGroup {
   group_id: string;
+  resume_title: string;
   job_title: string;
 }
 
@@ -34,8 +35,8 @@ interface ResumeReview {
 interface DashboardResumeCard {
   groupId: string;
   latestResumeId: string;
-  title: string;
-  company: string;
+  resumeTitle: string;
+  jobTitle: string;
   fileUrl: string;
   passRate: number;
   reviews: number | null;
@@ -113,6 +114,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isLoadingResumes = false;
   hasLoadedResumes = false;
   loadError = '';
+  selectedResumeTitle = '';
   selectedJobTitle = '';
   selectedUploadDate = '';
   selectedReviewCount = 0;
@@ -217,8 +219,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
             return {
               groupId: group.group_id,
               latestResumeId: latestVersion.resume_id,
-              title: group.job_title,
-              company: group.job_title,
+              resumeTitle: group.resume_title,
+              jobTitle: group.job_title,
               fileUrl: this.resolveResumeFileUrl(latestVersion.file_url),
               passRate: latestVersion.aggregated_score ?? 0,
               reviews: hasLoadedReviews ? latestReviews.length : null,
@@ -232,6 +234,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.resumes[0].selected = true;
           this.selectResume(this.resumes[0]);
         } else {
+          this.selectedResumeTitle = '';
           this.selectedJobTitle = '';
           this.selectedUploadDate = '';
           this.selectedReviewCount = 0;
@@ -279,7 +282,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.selectedResumeId = card.latestResumeId;
     this.selectedResumeFileUrl = card.fileUrl;
     this.selectedResumeHasFile = Boolean(card.fileUrl);
-    this.selectedJobTitle = card.title;
+    this.selectedResumeTitle = card.resumeTitle;
+    this.selectedJobTitle = card.jobTitle;
     this.selectedUploadDate = latestResume?.upload_date ? this.formatDate(latestResume.upload_date) : '';
     this.selectedPassRate = card.passRate;
 
