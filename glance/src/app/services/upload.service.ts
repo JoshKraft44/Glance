@@ -58,7 +58,11 @@ export class UploadService {
     );
   }
 
-  submitResume(file: File, resumeTitle: string, jobTitle: string): Observable<CreatedResumeResponse> {
+  submitNewTrack(
+    file: File,
+    resumeTitle: string,
+    jobTitle: string
+  ): Observable<CreatedResumeResponse> {
     // FE -> BE chain:
     // 1) /api/uploads -> returns fileUrl
     // 2) /api/resume-groups -> returns group_id
@@ -69,6 +73,12 @@ export class UploadService {
           switchMap((group) => this.createResume(group.group_id, uploadResult.fileUrl))
         )
       )
+    );
+  }
+
+  submitNewVersion(file: File, groupId: string): Observable<CreatedResumeResponse> {
+    return this.uploadFile(file).pipe(
+      switchMap((uploadResult) => this.createResume(groupId, uploadResult.fileUrl))
     );
   }
 }

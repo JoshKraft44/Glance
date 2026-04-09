@@ -71,8 +71,10 @@
 
       <!-- Step 2: Add Details -->
       <ng-container *ngIf="step === 2">
-        <h1 class="text-2xl font-bold text-slate-900 mb-1">Resume Details</h1>
-        <p class="text-slate-500 mb-5">Name this resume and choose the job title you want reviewers to screen it against</p>
+        <h1 class="text-2xl font-bold text-slate-900 mb-1">{{ isVersionMode ? 'Upload New Version' : 'Resume Details' }}</h1>
+        <p class="text-slate-500 mb-5">
+          {{ isVersionMode ? 'Adding a new version to your existing resume track.' : 'Name this resume and choose the job title you want reviewers to screen it against' }}
+        </p>
 
         <!-- File pill -->
         <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 mb-6">
@@ -99,9 +101,12 @@
               type="text"
               [(ngModel)]="resumeTitle"
               placeholder="e.g., PM Resume - Growth Roles"
+              [readonly]="isVersionMode"
               class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
             />
-            <p class="text-xs text-slate-400 mt-1">Use a label that helps you track this resume version set.</p>
+            <p class="text-xs text-slate-400 mt-1">
+              {{ isVersionMode ? 'This version stays under the same resume title.' : 'Use a label that helps you track this resume version set.' }}
+            </p>
           </div>
 
           <div>
@@ -110,9 +115,12 @@
               type="text"
               [(ngModel)]="targetJobTitle"
               placeholder="e.g., Senior Product Manager"
+              [readonly]="isVersionMode"
               class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
             />
-            <p class="text-xs text-slate-400 mt-1">What role are you applying for?</p>
+            <p class="text-xs text-slate-400 mt-1">
+              {{ isVersionMode ? 'New versions keep the same target role.' : 'What role are you applying for?' }}
+            </p>
           </div>
         </div>
 

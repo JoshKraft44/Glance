@@ -7,7 +7,9 @@
         <h1 class="text-4xl font-extrabold text-slate-900">My Resumes</h1>
         <p class="text-sm text-slate-500">Track your resume performance and iterate based on feedback</p>
       </div>
-      <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700" (click)="startUpload()">Upload New Version</button>
+      <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700" (click)="hasResumes ? uploadNewVersion() : startUpload()">
+        {{ hasResumes ? 'Upload New Version' : 'Upload Resume' }}
+      </button>
     </section>
 
     <!-- Resume cards / empty state -->

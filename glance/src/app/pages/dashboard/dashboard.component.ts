@@ -116,6 +116,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loadError = '';
   selectedResumeTitle = '';
   selectedJobTitle = '';
+  selectedGroupId = '';
   selectedUploadDate = '';
   selectedReviewCount = 0;
   selectedPassRate = 0;
@@ -236,6 +237,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         } else {
           this.selectedResumeTitle = '';
           this.selectedJobTitle = '';
+          this.selectedGroupId = '';
           this.selectedUploadDate = '';
           this.selectedReviewCount = 0;
           this.selectedPassRate = 0;
@@ -280,6 +282,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       (resume) => resume.resume_id === card.latestResumeId
     );
     this.selectedResumeId = card.latestResumeId;
+    this.selectedGroupId = card.groupId;
     this.selectedResumeFileUrl = card.fileUrl;
     this.selectedResumeHasFile = Boolean(card.fileUrl);
     this.selectedResumeTitle = card.resumeTitle;
@@ -447,6 +450,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   startUpload() {
     this.router.navigate(['/upload']);
+  }
+
+  uploadNewVersion() {
+    if (!this.selectedGroupId) {
+      this.startUpload();
+      return;
+    }
+
+    this.router.navigate(['/upload'], {
+      queryParams: {
+        groupId: this.selectedGroupId,
+        resumeTitle: this.selectedResumeTitle,
+        jobTitle: this.selectedJobTitle
+      }
+    });
   }
 
   feedbackThemes: FeedbackTheme[] = [];

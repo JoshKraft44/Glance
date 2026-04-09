@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UploadService } from '../../services/upload.service';
 
 @Component({
@@ -13,9 +13,19 @@ import { UploadService } from '../../services/upload.service';
 })
 export class UploadComponent {
   constructor(
+    private route: ActivatedRoute,
     private router: Router,
     private uploadService: UploadService
-  ) {}
+  ) {
+    const queryParams = this.route.snapshot.queryParamMap;
+    this.groupId = queryParams.get('groupId') ?? '';
+    this.isVersionMode = Boolean(this.groupId);
+
+    if (this.isVersionMode) {
+      this.resumeTitle = queryParams.get('resumeTitle') ?? '';
+      this.targetJobTitle = queryParams.get('jobTitle') ?? '';
+    }
+  }
 
   step = 1; // 1: Upload PDF, 2: Add Details, 3: Confirm (success)
 
@@ -23,6 +33,8 @@ export class UploadComponent {
   uploadedFileName = '';
   uploadedFileSizeMB = '';
 
+  groupId = '';
+  isVersionMode = false;
   resumeTitle = '';
   targetJobTitle = '';
   isSubmitting = false;
@@ -70,7 +82,11 @@ export class UploadComponent {
   }
 
   get step2Valid() {
-    return this.resumeTitle.trim() && this.targetJobTitle.trim();
+    if (this.isVersionMode) {
+      return true;
+    }
+
+    return Boolean(this.resumeTitle.trim() && this.targetJobTitle.trim());
   }
 
   submitResume() {
@@ -79,10 +95,17 @@ export class UploadComponent {
     this.isSubmitting = true;
     this.submitError = '';
 
-    // FE -> BE: submit to upload/resume-group/resume endpoints through UploadService.
-    this.uploadService
-      .submitResume(this.uploadedFile, this.resumeTitle.trim(), this.targetJobTitle.trim())
-      .subscribe({
+    const request =
+      this.isVersionMode && this.groupId
+        ? this.uploadService.submitNewVersion(this.uploadedFile, this.groupId)
+        : this.uploadService.submitNewTrack(
+            this.uploadedFile,
+            this.resumeTitle.trim(),
+            this.targetJobTitle.trim()
+          );
+
+    // FE -> BE: new track creates a group first; new version uploads directly into an existing group.
+    request.subscribe({
         next: () => {
           this.isSubmitting = false;
           this.step = 3;
