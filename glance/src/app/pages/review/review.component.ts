@@ -2,7 +2,8 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ReviewService } from '../../services/review.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { AssignedResume, ReviewService } from '../../services/review.service';
 
 @Component({
   selector: 'app-review',
@@ -13,12 +14,12 @@ import { ReviewService } from '../../services/review.service';
 })
 export class ReviewComponent implements OnInit, OnDestroy {
   private timerInterval: any;
+  private keepCount = 0;
   readonly TIMER_START = 10;
 
   timeRemaining = this.TIMER_START;
   timerExpired = false;
 
-  // TODO: replace with GET /api/reviews/next
   hasAssignedResumes = true;
 
   reviewStats = {
@@ -27,15 +28,13 @@ export class ReviewComponent implements OnInit, OnDestroy {
     keepRate: 0,
   };
 
-  // TODO: populate from API response
-  currentResume: {
-    jobTitle: string;
-    industry: string;
-    fileUrl: string;
-  } | null = null;
+  currentResume: AssignedResume | null = null;
+  resumePreviewUrl: SafeResourceUrl | null = null;
 
   feedbackText = '';
   verdict: 'keep' | 'trash' | null = null;
+  submitError = '';
+  loadError = '';
 
   readonly screeningTips = [
     '- Look at layout, formatting, and key info placement',
@@ -44,10 +43,14 @@ export class ReviewComponent implements OnInit, OnDestroy {
     '- Ask yourself if you would hire this person. Why or why not?',
   ];
 
-  constructor(private cdr: ChangeDetectorRef, private reviewService: ReviewService) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private reviewService: ReviewService,
+    private sanitizer: DomSanitizer
+  ) {}
 
   ngOnInit() {
-    this.startTimer();
+    this.loadNextResume();
   }
 
   ngOnDestroy() {
@@ -76,15 +79,37 @@ export class ReviewComponent implements OnInit, OnDestroy {
   }
 
   submitVerdict(verdict: 'keep' | 'trash') {
+    if (!this.currentResume || this.verdict !== null) {
+      return;
+    }
+
+    this.submitError = '';
     this.verdict = verdict;
     this.clearTimer();
+
+    // Send the current assignment id; backend maps keep/trash to pass/fail.
     this.reviewService.submitReview({
-      resumeId: this.currentResume?.fileUrl ?? '',
+      resumeId: this.currentResume.resumeId,
       verdict,
       feedback: this.feedbackText,
       reviewDuration: this.TIMER_START - this.timeRemaining,
-    }).subscribe(response => {
-      console.log('Review submitted:', response);
+    }).subscribe({
+      next: (response) => {
+        this.reviewStats.reviewsToday += 1;
+        if (verdict === 'keep') {
+          this.keepCount += 1;
+        }
+        this.reviewStats.keepRate = Math.round((this.keepCount / this.reviewStats.reviewsToday) * 100);
+        if (response.updatedReputation !== null) {
+          this.reviewStats.reputation = response.updatedReputation;
+        }
+        this.loadNextResume();
+      },
+      error: (error) => {
+        this.submitError = error?.error?.error || 'Failed to submit review. Please try again.';
+        this.verdict = null;
+        this.startTimer();
+      }
     });
   }
 
@@ -92,8 +117,49 @@ export class ReviewComponent implements OnInit, OnDestroy {
     this.clearTimer();
     this.verdict = null;
     this.feedbackText = '';
-    // TODO: GET /api/reviews/next
-    this.startTimer();
+    this.resumePreviewUrl = null;
+    this.loadNextResume();
+  }
+
+  private buildResumePreviewUrl(fileUrl: string): SafeResourceUrl | null {
+    if (!fileUrl) {
+      return null;
+    }
+
+    // Keep native PDF rendering while suppressing extra toolbar chrome.
+    return this.sanitizer.bypassSecurityTrustResourceUrl(`${fileUrl}#toolbar=0&navpanes=0`);
+  }
+
+  private loadNextResume() {
+    this.loadError = '';
+    this.submitError = '';
+
+    this.reviewService.getNextResume().subscribe({
+      next: (resume) => {
+        this.hasAssignedResumes = true;
+        this.currentResume = resume;
+        this.resumePreviewUrl = this.buildResumePreviewUrl(resume.fileUrl);
+        this.verdict = null;
+        this.feedbackText = '';
+        this.startTimer();
+      },
+      error: (error) => {
+        if (error?.status === 404) {
+          // 404 means the queue is empty for this reviewer.
+          this.hasAssignedResumes = false;
+          this.currentResume = null;
+          this.resumePreviewUrl = null;
+          this.clearTimer();
+          return;
+        }
+
+        this.loadError = error?.error?.error || 'Failed to load a resume. Please refresh and try again.';
+        this.hasAssignedResumes = true;
+        this.currentResume = null;
+        this.resumePreviewUrl = null;
+        this.clearTimer();
+      }
+    });
   }
 
   get timerColor(): string {

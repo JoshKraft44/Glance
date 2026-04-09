@@ -359,6 +359,17 @@
   color: #9ca3af;
 }
 
+.resume-link {
+  color: #0f8ecf;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.resume-link:hover {
+  text-decoration: underline;
+}
+
 .verdict {
   font-size: 12px;
   padding: 5px 10px;
