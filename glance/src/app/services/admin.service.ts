@@ -11,6 +11,7 @@ export interface AdminUser {
   is_banned: boolean;
   banned_at: string | null;
   ban_reason: string | null;
+  admin_notes: string | null;
   created_at: string;
 }
 
@@ -88,5 +89,13 @@ export class AdminService {
 
   getUserResumes(userId: string): Observable<AdminResume[]> {
     return this.http.get<AdminResume[]>(`${this.apiUrl}/admin/users/${userId}/resumes`, { withCredentials: true });
+  }
+
+  getUser(userId: string): Observable<AdminUser> {
+    return this.http.get<AdminUser>(`${this.apiUrl}/admin/users/${userId}`, { withCredentials: true });
+  }
+
+  updateNotes(userId: string, notes: string): Observable<{ user_id: string; admin_notes: string | null }> {
+    return this.http.put<{ user_id: string; admin_notes: string | null }>(`${this.apiUrl}/admin/users/${userId}/notes`, { notes }, { withCredentials: true });
   }
 }

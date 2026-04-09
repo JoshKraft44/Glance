@@ -27,6 +27,21 @@ function parseUserType(body) {
   return userType;
 }
 
+function parseAdminNotes(body) {
+  const notes = body?.notes;
+
+  if (notes === undefined || notes === null || notes === '') {
+    return null;
+  }
+
+  if (typeof notes !== 'string') {
+    return undefined;
+  }
+
+  const trimmed = notes.trim();
+  return trimmed || null;
+}
+
 router.put('/admin/users/:userId/role', requireAdmin, async (req, res, next) => {
   try {
     const userType = parseUserType(req.body);
@@ -82,6 +97,40 @@ router.put('/admin/users/:userId/unban', requireAdmin, async (req, res, next) =>
 
     await logAction(req.user.user_id, 'unban', user.user_id, null);
     return res.json(user);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/admin/users/:userId', requireAdmin, async (req, res, next) => {
+  try {
+    const user = await adminService.getUser(req.params.userId);
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    return res.json(user);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/admin/users/:userId/notes', requireAdmin, async (req, res, next) => {
+  try {
+    const notes = parseAdminNotes(req.body);
+
+    if (notes === undefined) {
+      return res.status(400).json({ error: 'notes must be a string or null' });
+    }
+
+    const result = await adminService.updateAdminNotes(req.params.userId, notes);
+
+    if (!result) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    return res.json(result);
   } catch (err) {
     return next(err);
   }

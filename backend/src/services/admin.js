@@ -5,7 +5,7 @@ async function updateUserRole(userId, userType) {
     `UPDATE users
     SET user_type = $2
     WHERE user_id = $1
-    RETURNING user_id, email, user_type, reputation, is_banned, created_at`,
+    RETURNING user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, admin_notes, created_at`,
     [userId, userType]
   );
 
@@ -17,7 +17,7 @@ async function banUser(userId, reason) {
     `UPDATE users
     SET is_banned = TRUE, banned_at = NOW(), ban_reason = $2
     WHERE user_id = $1 AND user_type != 'admin'
-    RETURNING user_id, email, user_type, reputation, is_banned, banned_at, ban_reason`,
+    RETURNING user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, admin_notes, created_at`,
     [userId, reason || null]
   );
 
@@ -29,15 +29,38 @@ async function unbanUser(userId) {
     `UPDATE users
     SET is_banned = FALSE, banned_at = NULL, ban_reason = NULL
     WHERE user_id = $1
-    RETURNING user_id, email, user_type, reputation, is_banned`,
+    RETURNING user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, admin_notes, created_at`,
     [userId]
   );
 
   return result.rows[0] || null;
 }
 
+async function getUser(userId) {
+  const result = await pool.query(
+    `SELECT user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, admin_notes, created_at
+     FROM users
+     WHERE user_id = $1`,
+    [userId]
+  );
+
+  return result.rows[0] || null;
+}
+
+async function updateAdminNotes(userId, notes) {
+  const result = await pool.query(
+    `UPDATE users
+     SET admin_notes = $2
+     WHERE user_id = $1
+     RETURNING user_id, admin_notes`,
+    [userId, notes]
+  );
+
+  return result.rows[0] || null;
+}
+
 async function listUsers({ banned } = {}) {
-  let query = `SELECT user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, created_at
+  let query = `SELECT user_id, email, user_type, reputation, is_banned, banned_at, ban_reason, admin_notes, created_at
     FROM users`;
 
   if (banned === true) {
@@ -69,6 +92,8 @@ module.exports = {
   updateUserRole,
   banUser,
   unbanUser,
+  getUser,
+  updateAdminNotes,
   listUsers,
   getResumesByUser
 };

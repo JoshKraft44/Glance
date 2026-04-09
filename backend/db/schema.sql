@@ -18,6 +18,7 @@ CREATE TABLE users (
     is_banned        BOOLEAN NOT NULL DEFAULT FALSE,
     banned_at        TIMESTAMP,
     ban_reason       TEXT,
+    admin_notes      TEXT,
     CHECK (google_id IS NOT NULL OR password_hash IS NOT NULL) -- users can sign in with either
 );
 

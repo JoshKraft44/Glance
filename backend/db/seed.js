@@ -178,6 +178,14 @@ function buildReputation (userType) {
     return randomInt(0, 599);
 }
 
+function buildAdminNotes(userType) {
+    if (userType === 'admin') {
+        return 'Seeded admin account for local moderation testing.';
+    }
+
+    return null;
+}
+
 function buildJobTitle() {
     return pickRandom(job_titles);
 }
@@ -219,10 +227,10 @@ async function seedUsers(client) {
         const userType = buildUserType(i);
         const role = userType;
         const result = await client.query(
-            `INSERT INTO users (email, google_id, password_hash, user_type, reputation)
-             VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO users (email, google_id, password_hash, user_type, reputation, admin_notes)
+             VALUES ($1, $2, $3, $4, $5, $6)
              RETURNING user_id`,
-            [buildEmail(i, role), buildGoogleId(i, role), passwordHash, userType, buildReputation(userType)]
+            [buildEmail(i, role), buildGoogleId(i, role), passwordHash, userType, buildReputation(userType), buildAdminNotes(userType)]
         );
         userIds.push(result.rows[0].user_id);
     }
