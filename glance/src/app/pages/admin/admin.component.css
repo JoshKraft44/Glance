@@ -129,6 +129,18 @@
 .action-btn.unban { background: #dcfce7; color: #16a34a; }
 .action-btn.unban:hover { background: #bbf7d0; }
 
+.email-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0891b2;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: inherit;
+}
+.email-link:hover { color: #0e7490; }
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

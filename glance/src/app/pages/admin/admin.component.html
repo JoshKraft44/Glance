@@ -27,15 +27,14 @@
               <th>Type</th>
               <th>Reputation</th>
               <th>Status</th>
-              <th>Ban Reason</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let user of users">
-              <td class="font-medium">{{ user.email }}</td>
+              <td class="font-medium"><button class="email-link" (click)="openUserDetail(user.user_id + '')">{{ user.email }}</button></td>
               <td>
-                <select class="role-select" [value]="user.user_type" (change)="updateRole(user, $any($event.target).value)" [disabled]="user.user_type === 'admin'">
+                <select class="role-select" [ngModel]="user.user_type" (change)="updateRole(user, $any($event.target).value)" [disabled]="user.user_type === 'admin'">
                   <option value="standard">standard</option>
                   <option value="recruiter">recruiter</option>
                   <option value="admin" *ngIf="user.user_type === 'admin'">admin</option>
@@ -47,13 +46,9 @@
                   {{ user.is_banned ? 'Banned' : 'Active' }}
                 </span>
               </td>
-              <td class="text-slate-400 text-sm">
-                <span *ngIf="user.is_banned">{{ user.ban_reason || '-' }}</span>
-                <input *ngIf="!user.is_banned && user.user_type !== 'admin'" type="text" class="reason-input" placeholder="Reason (optional)" [(ngModel)]="banReasons[user.user_id]" />
-              </td>
               <td class="flex gap-2">
                 <button class="action-btn unban" (click)="viewResumes(user)">Resumes</button>
-                <button *ngIf="!user.is_banned && user.user_type !== 'admin'" class="action-btn ban" (click)="banUser(user)">Ban</button>
+                <button *ngIf="!user.is_banned && user.user_type !== 'admin'" class="action-btn ban" (click)="openBanModal(user)">Ban</button>
                 <button *ngIf="user.is_banned" class="action-btn unban" (click)="unbanUser(user)">Unban</button>
               </td>
             </tr>
@@ -69,10 +64,8 @@
         <table class="admin-table">
           <thead>
             <tr>
-              <th>ID</th>
               <th>Target Type</th>
-              <th>Target ID</th>
-              <th>Reporter ID</th>
+              <th>Responsible User</th>
               <th>Reason</th>
               <th>Status</th>
               <th>Created</th>
@@ -81,10 +74,14 @@
           </thead>
           <tbody>
             <tr *ngFor="let flag of flags">
-              <td>{{ flag.flag_id }}</td>
               <td><span class="target-badge">{{ flag.target_type }}</span></td>
-              <td>{{ flag.target_id }}</td>
-              <td>{{ flag.reporter_id }}</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <button *ngIf="flag.target_email && flag.target_user_id" class="email-link" (click)="openUserDetail(flag.target_user_id)">{{ flag.target_email }}</button>
+                  <span *ngIf="!flag.target_email" class="text-slate-400 text-sm">-</span>
+                  <span *ngIf="flag.target_is_banned" class="status-badge banned">Banned</span>
+                </div>
+              </td>
               <td class="text-slate-400 text-sm">{{ flag.reason || '-' }}</td>
               <td>
                 <span class="status-badge" [class.pending]="flag.status === 'pending'" [class.active]="flag.status === 'reviewed'" [class.banned]="flag.status === 'dismissed'">
@@ -93,6 +90,8 @@
               </td>
               <td class="text-slate-400 text-sm">{{ flag.created_at | date:'mediumDate' }}</td>
               <td class="flex gap-2">
+                <a *ngIf="flag.target_type === 'resume' && flag.file_url" [href]="resumeFileUrl(flag.file_url)" target="_blank" class="action-btn unban" style="text-decoration:none">View</a>
+                <button *ngIf="flag.target_user_id && !flag.target_is_banned && flag.target_user_type !== 'admin'" class="action-btn ban" (click)="banFlaggedUser(flag)">Ban</button>
                 <button *ngIf="flag.status === 'pending'" class="action-btn unban" (click)="resolveFlag(flag)">Resolve</button>
                 <button *ngIf="flag.status === 'pending'" class="action-btn ban" (click)="dismissFlag(flag)">Dismiss</button>
               </td>
@@ -130,6 +129,65 @@
     </section>
 
   </main>
+</div>
+
+<!-- Ban Modal -->
+<div *ngIf="showBanModal" class="modal-backdrop" (click)="closeBanModal()">
+  <div class="modal-box" style="max-width:400px" (click)="$event.stopPropagation()">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold text-slate-900">Ban User</h2>
+      <button class="text-slate-400 hover:text-slate-600 text-xl font-bold" (click)="closeBanModal()">&times;</button>
+    </div>
+    <p class="text-sm text-slate-500 mb-3">{{ banTargetUser?.email }}</p>
+    <label class="block text-sm font-semibold text-slate-700 mb-1">Reason <span class="text-xs text-slate-400 font-normal">(optional)</span></label>
+    <input type="text" class="reason-input w-full" [(ngModel)]="banReasonDraft" placeholder="e.g. spam, abuse..." />
+    <div class="flex justify-end gap-2 mt-4">
+      <button class="action-btn unban" (click)="closeBanModal()">Cancel</button>
+      <button class="action-btn ban" (click)="confirmBan()">Confirm Ban</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Detail Modal -->
+<div *ngIf="showUserDetailModal" class="modal-backdrop" (click)="closeUserDetailModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold text-slate-900">User Details</h2>
+      <button class="text-slate-400 hover:text-slate-600 text-xl font-bold" (click)="closeUserDetailModal()">&times;</button>
+    </div>
+    <div *ngIf="userDetailLoading" class="text-sm text-slate-400">Loading...</div>
+    <div *ngIf="!userDetailLoading && selectedUserDetail">
+      <div class="space-y-2 mb-5">
+        <div class="flex gap-2 text-sm"><span class="text-slate-400 w-28">Email</span><span class="font-medium">{{ selectedUserDetail.email }}</span></div>
+        <div class="flex gap-2 text-sm"><span class="text-slate-400 w-28">Role</span><span>{{ selectedUserDetail.user_type }}</span></div>
+        <div class="flex gap-2 text-sm items-center"><span class="text-slate-400 w-28">Reputation</span>
+          <input *ngIf="selectedUserDetail.user_type !== 'admin'" type="number" class="reason-input w-24" [(ngModel)]="reputationDraft" min="0" />
+          <span *ngIf="selectedUserDetail.user_type === 'admin'">{{ selectedUserDetail.reputation }}</span>
+          <button *ngIf="selectedUserDetail.user_type !== 'admin'" class="action-btn unban ml-2" (click)="saveReputation()" [disabled]="reputationSaving">{{ reputationSaving ? 'Saving...' : 'Save' }}</button>
+        </div>
+        <div class="flex gap-2 text-sm"><span class="text-slate-400 w-28">Status</span>
+          <span class="status-badge" [class.banned]="selectedUserDetail.is_banned" [class.active]="!selectedUserDetail.is_banned">
+            {{ selectedUserDetail.is_banned ? 'Banned' : 'Active' }}
+          </span>
+        </div>
+        <div *ngIf="selectedUserDetail.ban_reason" class="flex gap-2 text-sm"><span class="text-slate-400 w-28">Ban Reason</span><span>{{ selectedUserDetail.ban_reason }}</span></div>
+        <div class="flex gap-2 text-sm"><span class="text-slate-400 w-28">Joined</span><span>{{ selectedUserDetail.created_at | date:'mediumDate' }}</span></div>
+      </div>
+
+      <div class="flex gap-2 mb-5" *ngIf="selectedUserDetail.user_type !== 'admin'">
+        <button *ngIf="!selectedUserDetail.is_banned" class="action-btn ban" (click)="banUserDetail()">Ban User</button>
+        <button *ngIf="selectedUserDetail.is_banned" class="action-btn unban" (click)="unbanUserDetail()">Unban User</button>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4">
+        <label class="block text-sm font-semibold text-slate-700 mb-1">Admin Notes <span class="text-xs text-slate-400 font-normal">(not visible to user)</span></label>
+        <textarea class="reason-input w-full h-24 resize-y" [(ngModel)]="userNotesDraft" placeholder="Add internal notes about this user..."></textarea>
+        <div class="flex justify-end mt-2">
+          <button class="action-btn unban" (click)="saveNotes()" [disabled]="notesSaving">{{ notesSaving ? 'Saving...' : 'Save Notes' }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Resumes Modal -->
