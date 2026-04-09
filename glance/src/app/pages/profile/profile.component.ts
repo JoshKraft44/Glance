@@ -1,19 +1,55 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+
+interface ResumeGroup {
+  group_id: string;
+  job_title: string;
+}
+
+interface ResumeVersion {
+  resume_id: string;
+  version: number;
+  file_url: string;
+  aggregated_score: number;
+  upload_date: string;
+}
+
+interface ResumeGroupWithResumes extends ResumeGroup {
+  resumes: ResumeVersion[];
+}
+
+interface UploadedResumeItem {
+  resumeId: string;
+  jobTitle: string;
+  version: number;
+  aggregatedScore: number;
+  uploadDate: string;
+  fileUrl: string;
+}
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
+  private readonly backendBaseUrl = 'http://localhost:8080';
+  private readonly apiUrl = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) {}
+
   // TODO: Replace with actual resume data from backend
   // This will determine if user has uploaded any resumes
   hasUploadedResume = false;
+  uploadedResumes: UploadedResumeItem[] = [];
+  isLoadingUploads = false;
+  uploadsError = '';
 
   // Edit mode state
   isEditing = false;
@@ -89,4 +125,76 @@ export class ProfileComponent {
     levelTitle: this.hasUploadedResume ? 'Regular Contributor' : 'New Reviewer', // TODO: Connect to backend - level title
     reviewsToNext: this.hasUploadedResume ? 68 : 5 // TODO: Connect to backend - reviews needed for next level
   };
+
+  ngOnInit() {
+    this.loadUploadedResumes();
+  }
+
+  private resolveResumeFileUrl(fileUrl: string): string {
+    if (!fileUrl) {
+      return '';
+    }
+
+    if (/^https?:\/\//i.test(fileUrl)) {
+      return fileUrl;
+    }
+
+    const normalizedPath = fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`;
+    return `${this.backendBaseUrl}${normalizedPath}`;
+  }
+
+  private loadUploadedResumes() {
+    this.isLoadingUploads = true;
+    this.uploadsError = '';
+
+    // FE -> BE: GET /api/resume-groups then GET /api/resume-groups/:groupId per group.
+    this.http
+      .get<{ groups: ResumeGroup[] }>(`${this.apiUrl}/resume-groups`, { withCredentials: true })
+      .pipe(
+        switchMap((response) => {
+          const groups = response.groups ?? [];
+
+          if (groups.length === 0) {
+            return of([] as UploadedResumeItem[]);
+          }
+
+          const requests = groups.map((group) =>
+            this.http
+              .get<ResumeGroupWithResumes>(`${this.apiUrl}/resume-groups/${group.group_id}`, {
+                withCredentials: true
+              })
+              .pipe(catchError(() => of(null)))
+          );
+
+          return forkJoin(requests).pipe(
+            map((details) =>
+              details
+                .filter((group): group is ResumeGroupWithResumes => Boolean(group))
+                .flatMap((group) =>
+                  (group.resumes ?? []).map((resume) => ({
+                    resumeId: resume.resume_id,
+                    jobTitle: group.job_title,
+                    version: resume.version,
+                    aggregatedScore: resume.aggregated_score,
+                    uploadDate: resume.upload_date,
+                    fileUrl: this.resolveResumeFileUrl(resume.file_url)
+                  }))
+                )
+                .sort(
+                  (a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
+                )
+            )
+          );
+        }),
+        catchError((error) => {
+          this.uploadsError = error?.error?.error || 'Failed to load uploaded resumes.';
+          return of([] as UploadedResumeItem[]);
+        })
+      )
+      .subscribe((items) => {
+        this.uploadedResumes = items;
+        this.hasUploadedResume = items.length > 0;
+        this.isLoadingUploads = false;
+      });
+  }
 }

@@ -193,6 +193,44 @@
           </div>
         </div>
       </div>
+
+      <div class="panel">
+        <h2>Uploaded Resumes</h2>
+
+        <div *ngIf="isLoadingUploads" class="empty-state">
+          <p class="text-slate-500">Loading uploaded resumes...</p>
+        </div>
+
+        <div *ngIf="!isLoadingUploads && uploadsError" class="empty-state">
+          <p class="text-red-500">{{ uploadsError }}</p>
+        </div>
+
+        <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumes.length > 0">
+          <div class="activity-item" *ngFor="let resume of uploadedResumes">
+            <div>
+              <div class="activity-title">{{ resume.jobTitle }} (V{{ resume.version }})</div>
+              <div class="activity-date">
+                {{ resume.uploadDate | date: 'mediumDate' }} • Score: {{ resume.aggregatedScore }}%
+              </div>
+            </div>
+
+            <a
+              *ngIf="resume.fileUrl"
+              [href]="resume.fileUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="resume-link"
+            >
+              Open
+            </a>
+          </div>
+        </div>
+
+        <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumes.length === 0" class="empty-state">
+          <p class="text-slate-500">No uploaded resumes yet</p>
+          <p class="text-sm text-slate-400">Upload your first resume and it will appear here</p>
+        </div>
+      </div>
     </section>
   </main>
 </div>
