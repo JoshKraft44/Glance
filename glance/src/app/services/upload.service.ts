@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import { API_BASE_URL } from '../shared/api';
 
 interface UploadFileResponse {
   fileUrl: string;
@@ -23,7 +24,7 @@ export interface CreatedResumeResponse {
 })
 export class UploadService {
   // Frontend upload calls are routed to backend endpoints mounted at /api.
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 

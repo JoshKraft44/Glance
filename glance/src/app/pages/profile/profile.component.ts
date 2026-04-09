@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
+import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
 
 interface ResumeGroup {
   group_id: string;
@@ -41,8 +42,7 @@ interface UploadedResumeItem {
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  private readonly backendBaseUrl = 'http://localhost:8080';
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 
@@ -133,16 +133,7 @@ export class ProfileComponent implements OnInit {
   }
 
   private resolveResumeFileUrl(fileUrl: string): string {
-    if (!fileUrl) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(fileUrl)) {
-      return fileUrl;
-    }
-
-    const normalizedPath = fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`;
-    return `${this.backendBaseUrl}${normalizedPath}`;
+    return resolvePublicPath(fileUrl);
   }
 
   private loadUploadedResumes() {
