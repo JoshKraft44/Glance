@@ -1,8 +1,11 @@
 function errorHandler(err, _req, res, _next) {
     console.error(err);
 
-    return res.status(500).json({
-        error: 'Server error'
+    const status = err.status || err.statusCode || 500;
+    const message = status >= 500 ? 'Server error' : err.message;
+
+    return res.status(status).json({
+        error: message
     });
 }
 

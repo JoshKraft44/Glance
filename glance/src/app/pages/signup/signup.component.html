@@ -13,6 +13,7 @@
           [type]="showPassword ? 'text' : 'password'"
           [(ngModel)]="password"
           placeholder="Enter your password"
+          minlength="8"
         />
         <button type="button" class="eye-btn" (click)="showPassword = !showPassword">ðŸ‘</button>
       </div>
@@ -23,7 +24,10 @@
         [type]="showPassword ? 'text' : 'password'"
         [(ngModel)]="confirmPassword"
         placeholder="Re-enter your password"
+        minlength="8"
       />
+
+      <p class="terms-text">Use at least 8 characters.</p>
 
       <p *ngIf="errorMessage" class="switch-text">{{ errorMessage }}</p>
 
