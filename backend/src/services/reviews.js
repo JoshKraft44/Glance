@@ -94,7 +94,7 @@ async function recalculateReputation(reviewerId, db = pool) {
   const accuracyResult = await db.query(
     `SELECT AVG(
         CASE
-          WHEN r.verdict = consensus.majority_verdict THEN 1.0
+          WHEN r.verdict::text = consensus.majority_verdict THEN 1.0
           ELSE 0.0
         END
       ) AS accuracy_score

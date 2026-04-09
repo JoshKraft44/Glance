@@ -35,7 +35,9 @@ services:
     command: ["pull", "qwen3.5:2b"]
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: dev
     restart: unless-stopped
     ports: 
       - "8080:8080"
@@ -55,7 +57,9 @@ services:
         condition: service_completed_successfully
 
   frontend:
-    build: ./glance 
+    build:
+      context: ./glance
+      target: dev
     restart: unless-stopped 
     ports: 
       - "4200:4200"

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { API_BASE_URL, resolvePublicPath } from '../shared/api';
 
 export interface ReviewPayload {
   resumeId: string;
@@ -32,25 +33,14 @@ interface NextResumeApiResponse {
   providedIn: 'root'
 })
 export class ReviewService {
-  // Used for absolute file URLs when backend returns relative upload paths.
-  private readonly backendBaseUrl = 'http://localhost:8080';
   // Frontend review calls are routed to backend endpoints mounted at /api.
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 
   private resolveResumeFileUrl(fileUrl: string): string {
-    if (!fileUrl) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(fileUrl)) {
-      return fileUrl;
-    }
-
-    // Backend returns relative upload paths (e.g. uploads/seed/foo.pdf); make them browser-loadable.
-    const normalizedPath = fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`;
-    return `${this.backendBaseUrl}${normalizedPath}`;
+    // Backend may return absolute URLs today; prefer same-origin relative paths when available.
+    return resolvePublicPath(fileUrl);
   }
 
   getNextResume(): Observable<AssignedResume> {

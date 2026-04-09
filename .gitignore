@@ -1,4 +1,6 @@
 .env
+.env.prod
 node_modules
 .vscode/
 backend/uploads/
+backend/.env.prod

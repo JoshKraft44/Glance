@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
+import { AUTH_API_BASE_URL } from '../shared/api';
 
 export interface SessionUser {
   user_id: number;
@@ -25,7 +26,7 @@ export interface AuthCredentials {
 })
 export class AuthService {
   // Frontend auth calls are routed to backend auth endpoints mounted at /api/auth.
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = AUTH_API_BASE_URL;
 
   private currentUserSubject = new BehaviorSubject<SessionUser | null>(null);
   currentUser$ = this.currentUserSubject.asObservable();

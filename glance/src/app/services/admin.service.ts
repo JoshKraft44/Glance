@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL, resolvePublicPath } from '../shared/api';
 
 export interface AdminUser {
   user_id: number;
@@ -45,11 +46,10 @@ export interface AdminLog {
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  private readonly apiUrl = 'http://localhost:8080/api';
-  private readonly baseUrl = 'http://localhost:8080';
+  private readonly apiUrl = API_BASE_URL;
 
   fileUrl(path: string): string {
-    return `${this.baseUrl}/${path}`;
+    return resolvePublicPath(path);
   }
 
   constructor(private http: HttpClient) {}

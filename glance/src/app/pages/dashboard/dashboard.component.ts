@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError, map, retry, switchMap } from 'rxjs/operators';
 import { AuthService, SessionUser } from '../../services/auth.service';
+import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
 
 interface ResumeGroup {
   group_id: string;
@@ -78,8 +79,7 @@ interface FeedbackTheme {
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  private readonly apiUrl = 'http://localhost:8080/api';
-  private readonly backendBaseUrl = 'http://localhost:8080';
+  private readonly apiUrl = API_BASE_URL;
 
   constructor(
     private router: Router,
@@ -463,16 +463,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private resolveResumeFileUrl(fileUrl: string): string {
-    if (!fileUrl) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(fileUrl)) {
-      return fileUrl;
-    }
-
-    const normalizedPath = fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`;
-    return `${this.backendBaseUrl}${normalizedPath}`;
+    return resolvePublicPath(fileUrl);
   }
 
   private formatDate(value: string): string {

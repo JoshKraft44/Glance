@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../shared/api';
 
 export type FlagTargetType = 'user' | 'resume' | 'review';
 
 @Injectable({ providedIn: 'root' })
 export class FlagService {
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = API_BASE_URL;
 
   constructor(private http: HttpClient) {}
 

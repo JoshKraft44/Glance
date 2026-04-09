@@ -80,9 +80,26 @@
         <div class="timer-fill" [style.width.%]="(timeRemaining / TIMER_START) * 100"></div>
       </div>
       <div class="verdict-buttons">
-        <button class="decision-btn keep-btn" (click)="submitVerdict('keep')" [disabled]="verdict !== null">Keep</button>
-        <button class="decision-btn trash-btn" (click)="submitVerdict('trash')" [disabled]="verdict !== null">Trash</button>
+        <button
+          class="decision-btn keep-btn"
+          [class.selected]="verdict === 'keep'"
+          (click)="selectVerdict('keep')"
+          [disabled]="isSubmitting"
+        >
+          Keep
+        </button>
+        <button
+          class="decision-btn trash-btn"
+          [class.selected]="verdict === 'trash'"
+          (click)="selectVerdict('trash')"
+          [disabled]="isSubmitting"
+        >
+          Trash
+        </button>
       </div>
+      <p *ngIf="verdict" class="status-message info">
+        Decision selected: <strong>{{ verdict === 'keep' ? 'Keep' : 'Trash' }}</strong>. Add optional feedback, then submit.
+      </p>
       <p *ngIf="submitError" class="status-message error">{{ submitError }}</p>
       <p *ngIf="loadError" class="status-message error">{{ loadError }}</p>
     </div>
@@ -92,11 +109,15 @@
       <div class="feedback-box">
         <textarea
           [(ngModel)]="feedbackText"
+          [disabled]="isSubmitting"
           placeholder="Leave optional feedback for the applicant..."
         ></textarea>
       </div>
-      <button class="skip-btn" (click)="skipResume()">Next Resume</button>
-      <button class="flag-btn" (click)="openFlagModal()" [disabled]="!currentResume">Report</button>
+      <button class="submit-btn" (click)="submitReview()" [disabled]="!canSubmitReview">
+        {{ isSubmitting ? 'Submitting...' : 'Submit Review' }}
+      </button>
+      <button class="skip-btn" (click)="skipResume()" [disabled]="isSubmitting">Next Resume</button>
+      <button class="flag-btn" (click)="openFlagModal()" [disabled]="!currentResume || isSubmitting">Report</button>
     </div>
 
   </div>

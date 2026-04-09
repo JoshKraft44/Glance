@@ -39,6 +39,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
 
   feedbackText = '';
   verdict: 'keep' | 'trash' | null = null;
+  isSubmitting = false;
   submitError = '';
   loadError = '';
 
@@ -85,42 +86,54 @@ export class ReviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  submitVerdict(verdict: 'keep' | 'trash') {
-    if (!this.currentResume || this.verdict !== null) {
+  selectVerdict(verdict: 'keep' | 'trash') {
+    if (!this.currentResume || this.isSubmitting) {
       return;
     }
 
     this.submitError = '';
     this.verdict = verdict;
     this.clearTimer();
+  }
+
+  submitReview() {
+    if (!this.currentResume || !this.verdict || this.isSubmitting) {
+      return;
+    }
+
+    this.isSubmitting = true;
 
     // Send the current assignment id; backend maps keep/trash to pass/fail.
     this.reviewService.submitReview({
       resumeId: this.currentResume.resumeId,
-      verdict,
+      verdict: this.verdict,
       feedback: this.feedbackText,
       reviewDuration: this.TIMER_START - this.timeRemaining,
     }).subscribe({
       next: (response) => {
         this.reviewStats.reviewsToday += 1;
-        if (verdict === 'keep') {
+        if (this.verdict === 'keep') {
           this.keepCount += 1;
         }
         this.reviewStats.keepRate = Math.round((this.keepCount / this.reviewStats.reviewsToday) * 100);
         if (response.updatedReputation !== null) {
           this.reviewStats.reputation = response.updatedReputation;
         }
+        this.isSubmitting = false;
         this.loadNextResume();
       },
       error: (error) => {
         this.submitError = error?.error?.error || 'Failed to submit review. Please try again.';
-        this.verdict = null;
-        this.startTimer();
+        this.isSubmitting = false;
       }
     });
   }
 
   skipResume() {
+    if (this.isSubmitting) {
+      return;
+    }
+
     this.clearTimer();
     this.verdict = null;
     this.feedbackText = '';
@@ -141,6 +154,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
         this.hasAssignedResumes = true;
         this.currentResume = resume;
         this.resumePreviewUrl = this.buildResumePreviewUrl(resume.fileUrl);
+        this.isSubmitting = false;
         this.verdict = null;
         this.feedbackText = '';
         this.startTimer();
@@ -157,6 +171,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
         this.hasAssignedResumes = true;
         this.currentResume = null;
         this.resumePreviewUrl = null;
+        this.isSubmitting = false;
         this.clearTimer();
       }
     });
@@ -185,5 +200,9 @@ export class ReviewComponent implements OnInit, OnDestroy {
     if (this.timeRemaining <= 3) return 'text-red-500';
     if (this.timeRemaining <= 6) return 'text-amber-500';
     return 'text-cyan-600';
+  }
+
+  get canSubmitReview(): boolean {
+    return Boolean(this.currentResume && this.verdict && !this.isSubmitting);
   }
 }
