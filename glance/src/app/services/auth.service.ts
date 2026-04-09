@@ -47,7 +47,8 @@ export class AuthService {
       .get<AuthMeResponse>(`${this.apiUrl}/me`, { withCredentials: true })
       .pipe(
         map((response) => response.user),
-        catchError(() => of(null))
+        catchError(() => of(null)),
+        tap((user) => this.currentUserSubject.next(user))
       );
   }
 
