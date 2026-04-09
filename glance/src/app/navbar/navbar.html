@@ -8,6 +8,7 @@
     <ng-container *ngIf="isLoggedIn">
       <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
       <a routerLink="/review" routerLinkActive="active">Review</a>
+      <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active">Admin</a>
       <button class="btn-ghost" (click)="logout()">Logout</button>
       <a routerLink="/profile" routerLinkActive="active" class="profile-icon">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
