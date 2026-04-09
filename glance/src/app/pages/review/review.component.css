@@ -353,3 +353,71 @@
     text-align: center;
   }
 }
+
+.flag-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background: #fff1f1;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.flag-btn:hover:not(:disabled) { background: #fee2e2; }
+.flag-btn:disabled { opacity: 0.4; cursor: default; }
+
+.flag-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.flag-modal-box {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.flag-reason-input {
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #374151;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.flag-cancel-btn {
+  padding: 7px 16px;
+  border-radius: 7px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #6b7280;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.flag-submit-btn {
+  padding: 7px 16px;
+  border-radius: 7px;
+  border: none;
+  background: #dc2626;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flag-submit-btn:hover { background: #b91c1c; }

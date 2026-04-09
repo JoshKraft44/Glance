@@ -7,6 +7,8 @@ import { ProfileComponent } from './pages/profile/profile.component';
 import { ReviewComponent } from './pages/review/review.component';
 import { UploadComponent } from './pages/upload/upload.component';
 import { authGuard } from './auth.guard';
+import { adminGuard } from './admin.guard';
+import { AdminComponent } from './pages/admin/admin.component';
 
 export const routes: Routes = [
   {
@@ -44,5 +46,10 @@ export const routes: Routes = [
     path: 'upload',
     component: UploadComponent,
     canActivate: [authGuard]
+  },
+  {
+    path: 'admin',
+    component: AdminComponent,
+    canActivate: [adminGuard]
   }
 ];

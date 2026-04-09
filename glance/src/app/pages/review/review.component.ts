@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AssignedResume, ReviewService } from '../../services/review.service';
+import { FlagService } from '../../services/flag.service';
 
 @Component({
   selector: 'app-review',
@@ -31,6 +32,11 @@ export class ReviewComponent implements OnInit, OnDestroy {
   currentResume: AssignedResume | null = null;
   resumePreviewUrl: SafeResourceUrl | null = null;
 
+  showFlagModal = false;
+  flagReason = '';
+  flagSubmitted = false;
+  flagError = '';
+
   feedbackText = '';
   verdict: 'keep' | 'trash' | null = null;
   submitError = '';
@@ -46,7 +52,8 @@ export class ReviewComponent implements OnInit, OnDestroy {
   constructor(
     private cdr: ChangeDetectorRef,
     private reviewService: ReviewService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private flagService: FlagService
   ) {}
 
   ngOnInit() {
@@ -122,18 +129,13 @@ export class ReviewComponent implements OnInit, OnDestroy {
   }
 
   private buildResumePreviewUrl(fileUrl: string): SafeResourceUrl | null {
-    if (!fileUrl) {
-      return null;
-    }
-
-    // Keep native PDF rendering while suppressing extra toolbar chrome.
+    if (!fileUrl) return null;
     return this.sanitizer.bypassSecurityTrustResourceUrl(`${fileUrl}#toolbar=0&navpanes=0`);
   }
 
   private loadNextResume() {
     this.loadError = '';
     this.submitError = '';
-
     this.reviewService.getNextResume().subscribe({
       next: (resume) => {
         this.hasAssignedResumes = true;
@@ -145,20 +147,37 @@ export class ReviewComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         if (error?.status === 404) {
-          // 404 means the queue is empty for this reviewer.
           this.hasAssignedResumes = false;
           this.currentResume = null;
           this.resumePreviewUrl = null;
           this.clearTimer();
           return;
         }
-
         this.loadError = error?.error?.error || 'Failed to load a resume. Please refresh and try again.';
         this.hasAssignedResumes = true;
         this.currentResume = null;
         this.resumePreviewUrl = null;
         this.clearTimer();
       }
+    });
+  }
+
+  openFlagModal() {
+    this.flagReason = '';
+    this.flagSubmitted = false;
+    this.flagError = '';
+    this.showFlagModal = true;
+  }
+
+  closeFlagModal() {
+    this.showFlagModal = false;
+  }
+
+  submitFlag() {
+    if (!this.currentResume?.resumeId) return;
+    this.flagService.submitFlag('resume', this.currentResume.resumeId, this.flagReason).subscribe({
+      next: () => { this.flagSubmitted = true; },
+      error: (err) => { this.flagError = err?.error?.error ?? 'Failed to submit report.'; }
     });
   }
 
