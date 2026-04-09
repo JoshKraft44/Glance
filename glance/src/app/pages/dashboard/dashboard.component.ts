@@ -88,13 +88,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // Route activation can occur before auth/session hydration completes.
-    // When user state resolves, refresh dashboard automatically.
+    // Load dashboard only after auth/session state resolves. This avoids
+    // duplicate loads and prevents valid empty states from getting reset.
     this.authUserSubscription = this.authService.currentUser$.subscribe((user) => {
       this.handleAuthUserAvailability(user);
     });
-
-    this.loadDashboardData();
   }
 
   ngOnDestroy() {
@@ -152,9 +150,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
 
     const shouldReloadForUser = user.user_id !== this.lastLoadedUserId;
-    const shouldRecoverFromEmptyInitialState = this.hasLoadedResumes && this.resumes.length === 0;
 
-    if (shouldReloadForUser || shouldRecoverFromEmptyInitialState) {
+    if (shouldReloadForUser) {
       this.loadDashboardData(user.user_id);
     }
   }
