@@ -17,6 +17,7 @@ interface ResumeVersion {
   version: number;
   file_url: string;
   aggregated_score: number;
+  aggregated_feedback: string | null;
   upload_date: string;
 }
 
@@ -118,6 +119,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   selectedJobTitle = '';
   selectedGroupId = '';
   selectedUploadDate = '';
+  selectedAggregatedFeedback = '';
   selectedReviewCount = 0;
   selectedPassRate = 0;
   selectedKeepCount = 0;
@@ -156,6 +158,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   get hasResumes() {
     return this.resumes.length > 0;
+  }
+
+  get hasAggregatedFeedback() {
+    return Boolean(this.selectedAggregatedFeedback.trim());
+  }
+
+  get shouldShowFallbackFeedbackThemes() {
+    return !this.hasAggregatedFeedback && !this.isLoadingSelectedDetails && this.selectedReviewCount > 0;
+  }
+
+  get shouldShowFeedbackEmptyState() {
+    return !this.hasAggregatedFeedback && !this.isLoadingSelectedDetails && this.selectedReviewCount === 0;
   }
 
   private loadDashboardData(forUserId?: number) {
@@ -239,6 +253,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.selectedJobTitle = '';
           this.selectedGroupId = '';
           this.selectedUploadDate = '';
+          this.selectedAggregatedFeedback = '';
           this.selectedReviewCount = 0;
           this.selectedPassRate = 0;
           this.selectedKeepCount = 0;
@@ -288,6 +303,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.selectedResumeTitle = card.resumeTitle;
     this.selectedJobTitle = card.jobTitle;
     this.selectedUploadDate = latestResume?.upload_date ? this.formatDate(latestResume.upload_date) : '';
+    this.selectedAggregatedFeedback = latestResume?.aggregated_feedback?.trim() ?? '';
     this.selectedPassRate = card.passRate;
 
     // Show whatever we already have immediately, then hydrate missing review data in background.

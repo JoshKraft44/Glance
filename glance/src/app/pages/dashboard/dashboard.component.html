@@ -133,26 +133,35 @@
     <!-- Feedback themes + version history -->
     <section class="grid gap-4 lg:grid-cols-5" *ngIf="resumes.length > 0">
       <div class="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5">
-        <h3 class="text-xl font-bold text-cyan-700 mb-4">Feedback Themes</h3>
-        <div *ngIf="isLoadingSelectedDetails" class="text-sm text-slate-500">
-          Loading feedback themes...
+        <h3 class="text-xl font-bold text-cyan-700 mb-4">Feedback Summary</h3>
+        <div *ngIf="hasAggregatedFeedback" class="space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-wide text-cyan-700">AI-generated aggregate</p>
+          <div class="whitespace-pre-line text-sm leading-6 text-slate-700">{{ selectedAggregatedFeedback }}</div>
         </div>
-        <div *ngIf="!isLoadingSelectedDetails && feedbackThemes.length === 0" class="text-sm text-slate-500">
-          No feedback themes available yet.
+        <div *ngIf="!hasAggregatedFeedback && isLoadingSelectedDetails" class="text-sm text-slate-500">
+          Loading feedback summary...
         </div>
-        <div class="space-y-4" *ngFor="let theme of feedbackThemes">
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-sm text-slate-600 w-36 shrink-0">{{ theme.label }}</span>
-            <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full rounded-full"
-                [ngClass]="theme.positive ? 'bg-emerald-500' : 'bg-red-400'"
-                [style.width.%]="theme.value">
+        <div *ngIf="shouldShowFeedbackEmptyState" class="text-sm text-slate-500">
+          No feedback summary is available yet.
+        </div>
+        <div *ngIf="shouldShowFallbackFeedbackThemes" class="space-y-4">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Review trend fallback while AI summary is unavailable
+          </p>
+          <div class="space-y-4" *ngFor="let theme of feedbackThemes">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm text-slate-600 w-36 shrink-0">{{ theme.label }}</span>
+              <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full"
+                  [ngClass]="theme.positive ? 'bg-emerald-500' : 'bg-red-400'"
+                  [style.width.%]="theme.value">
+                </div>
               </div>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded"
+                [ngClass]="theme.positive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'">
+                {{ theme.positive ? 'Positive' : 'Negative' }}
+              </span>
             </div>
-            <span class="text-xs font-semibold px-2 py-0.5 rounded"
-              [ngClass]="theme.positive ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'">
-              {{ theme.positive ? 'Positive' : 'Negative' }}
-            </span>
           </div>
         </div>
       </div>
