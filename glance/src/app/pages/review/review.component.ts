@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ReviewService } from '../../services/review.service';
+import { FlagService } from '../../services/flag.service';
 
 @Component({
   selector: 'app-review',
@@ -29,10 +30,16 @@ export class ReviewComponent implements OnInit, OnDestroy {
 
   // TODO: populate from API response
   currentResume: {
+    resumeId: string;
     jobTitle: string;
     industry: string;
     fileUrl: string;
   } | null = null;
+
+  showFlagModal = false;
+  flagReason = '';
+  flagSubmitted = false;
+  flagError = '';
 
   feedbackText = '';
   verdict: 'keep' | 'trash' | null = null;
@@ -44,7 +51,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
     '- Ask yourself if you would hire this person. Why or why not?',
   ];
 
-  constructor(private cdr: ChangeDetectorRef, private reviewService: ReviewService) {}
+  constructor(private cdr: ChangeDetectorRef, private reviewService: ReviewService, private flagService: FlagService) {}
 
   ngOnInit() {
     this.startTimer();
@@ -94,6 +101,25 @@ export class ReviewComponent implements OnInit, OnDestroy {
     this.feedbackText = '';
     // TODO: GET /api/reviews/next
     this.startTimer();
+  }
+
+  openFlagModal() {
+    this.flagReason = '';
+    this.flagSubmitted = false;
+    this.flagError = '';
+    this.showFlagModal = true;
+  }
+
+  closeFlagModal() {
+    this.showFlagModal = false;
+  }
+
+  submitFlag() {
+    if (!this.currentResume?.resumeId) return;
+    this.flagService.submitFlag('resume', this.currentResume.resumeId, this.flagReason).subscribe({
+      next: () => { this.flagSubmitted = true; },
+      error: (err) => { this.flagError = err?.error?.error ?? 'Failed to submit report.'; }
+    });
   }
 
   get timerColor(): string {

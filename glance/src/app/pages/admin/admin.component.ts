@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService, AdminUser, AdminFlag, AdminLog } from '../../services/admin.service';
+import { AdminService, AdminUser, AdminFlag, AdminLog, AdminResume } from '../../services/admin.service';
 
 type Tab = 'users' | 'flags' | 'logs';
 
@@ -24,6 +24,11 @@ export class AdminComponent implements OnInit {
   logsLoading = false;
 
   banReasons: Record<number, string> = {};
+
+  selectedUserResumes: AdminResume[] = [];
+  selectedUserEmail = '';
+  resumesLoading = false;
+  showResumesModal = false;
 
   constructor(private adminService: AdminService) {}
 
@@ -89,6 +94,25 @@ export class AdminComponent implements OnInit {
         if (idx !== -1) this.users[idx] = updated;
       }
     });
+  }
+
+  viewResumes(user: AdminUser) {
+    this.selectedUserEmail = user.email;
+    this.selectedUserResumes = [];
+    this.resumesLoading = true;
+    this.showResumesModal = true;
+    this.adminService.getUserResumes(String(user.user_id)).subscribe({
+      next: (resumes) => { this.selectedUserResumes = resumes; this.resumesLoading = false; },
+      error: () => { this.resumesLoading = false; }
+    });
+  }
+
+  closeResumesModal() {
+    this.showResumesModal = false;
+  }
+
+  resumeFileUrl(path: string): string {
+    return this.adminService.fileUrl(path);
   }
 
   resolveFlag(flag: AdminFlag) {

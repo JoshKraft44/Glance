@@ -52,9 +52,23 @@ async function listUsers({ banned } = {}) {
   return result.rows;
 }
 
+async function getResumesByUser(userId) {
+  const result = await pool.query(
+    `SELECT r.resume_id, r.version, r.file_url, r.aggregated_score, r.upload_date,
+            g.job_title, g.group_id
+     FROM resumes r
+     JOIN resume_groups g ON g.group_id = r.group_id
+     WHERE g.owner_id = $1
+     ORDER BY g.job_title, r.version ASC`,
+    [userId]
+  );
+  return result.rows;
+}
+
 module.exports = {
   updateUserRole,
   banUser,
   unbanUser,
-  listUsers
+  listUsers,
+  getResumesByUser
 };

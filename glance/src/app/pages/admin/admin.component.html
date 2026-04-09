@@ -48,10 +48,11 @@
                 </span>
               </td>
               <td class="text-slate-400 text-sm">
-                <span *ngIf="user.is_banned">{{ user.ban_reason || '—' }}</span>
+                <span *ngIf="user.is_banned">{{ user.ban_reason || '-' }}</span>
                 <input *ngIf="!user.is_banned && user.user_type !== 'admin'" type="text" class="reason-input" placeholder="Reason (optional)" [(ngModel)]="banReasons[user.user_id]" />
               </td>
-              <td>
+              <td class="flex gap-2">
+                <button class="action-btn unban" (click)="viewResumes(user)">Resumes</button>
                 <button *ngIf="!user.is_banned && user.user_type !== 'admin'" class="action-btn ban" (click)="banUser(user)">Ban</button>
                 <button *ngIf="user.is_banned" class="action-btn unban" (click)="unbanUser(user)">Unban</button>
               </td>
@@ -84,7 +85,7 @@
               <td><span class="target-badge">{{ flag.target_type }}</span></td>
               <td>{{ flag.target_id }}</td>
               <td>{{ flag.reporter_id }}</td>
-              <td class="text-slate-400 text-sm">{{ flag.reason || '—' }}</td>
+              <td class="text-slate-400 text-sm">{{ flag.reason || '-' }}</td>
               <td>
                 <span class="status-badge" [class.pending]="flag.status === 'pending'" [class.active]="flag.status === 'reviewed'" [class.banned]="flag.status === 'dismissed'">
                   {{ flag.status }}
@@ -120,7 +121,7 @@
               <td>{{ log.admin_id }}</td>
               <td><span class="action-label">{{ log.action }}</span></td>
               <td>{{ log.target_id }}</td>
-              <td class="text-slate-400 text-sm">{{ log.details || '—' }}</td>
+              <td class="text-slate-400 text-sm">{{ log.details || '-' }}</td>
               <td class="text-slate-400 text-sm">{{ log.created_at | date:'medium' }}</td>
             </tr>
           </tbody>
@@ -129,4 +130,36 @@
     </section>
 
   </main>
+</div>
+
+<!-- Resumes Modal -->
+<div *ngIf="showResumesModal" class="modal-backdrop" (click)="closeResumesModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold text-slate-900">Resumes - {{ selectedUserEmail }}</h2>
+      <button class="text-slate-400 hover:text-slate-600 text-xl font-bold" (click)="closeResumesModal()">&times;</button>
+    </div>
+    <div *ngIf="resumesLoading" class="text-sm text-slate-400">Loading...</div>
+    <div *ngIf="!resumesLoading && selectedUserResumes.length === 0" class="text-sm text-slate-400">No resumes uploaded.</div>
+    <table *ngIf="!resumesLoading && selectedUserResumes.length > 0" class="admin-table">
+      <thead>
+        <tr>
+          <th>Job Title</th>
+          <th>Version</th>
+          <th>Score</th>
+          <th>Uploaded</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of selectedUserResumes">
+          <td>{{ r.job_title }}</td>
+          <td>v{{ r.version }}</td>
+          <td>{{ r.aggregated_score }}</td>
+          <td class="text-slate-400 text-sm">{{ r.upload_date | date:'mediumDate' }}</td>
+          <td><a [href]="resumeFileUrl(r.file_url)" target="_blank" class="action-btn unban" style="text-decoration:none">View</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>

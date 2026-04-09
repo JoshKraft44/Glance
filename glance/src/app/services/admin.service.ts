@@ -24,6 +24,16 @@ export interface AdminFlag {
   reviewed_at: string | null;
 }
 
+export interface AdminResume {
+  resume_id: string;
+  group_id: string;
+  job_title: string;
+  version: number;
+  file_url: string;
+  aggregated_score: number;
+  upload_date: string;
+}
+
 export interface AdminLog {
   log_id: number;
   admin_id: number;
@@ -36,6 +46,11 @@ export interface AdminLog {
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly baseUrl = 'http://localhost:8080';
+
+  fileUrl(path: string): string {
+    return `${this.baseUrl}/${path}`;
+  }
 
   constructor(private http: HttpClient) {}
 
@@ -69,5 +84,9 @@ export class AdminService {
 
   listLogs(): Observable<AdminLog[]> {
     return this.http.get<AdminLog[]>(`${this.apiUrl}/admin/logs`, { withCredentials: true });
+  }
+
+  getUserResumes(userId: string): Observable<AdminResume[]> {
+    return this.http.get<AdminResume[]>(`${this.apiUrl}/admin/users/${userId}/resumes`, { withCredentials: true });
   }
 }
