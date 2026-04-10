@@ -29,6 +29,7 @@ interface ResumeGroupWithResumes extends ResumeGroup {
 interface ResumeReview {
   review_id: string;
   reviewer_id: number;
+  reviewer_type: 'standard' | 'recruiter' | 'admin';
   verdict: 'pass' | 'fail';
   feedback: string | null;
   created_at: string;
@@ -386,7 +387,7 @@ export class DashboardComponent implements OnInit {
       .slice(0, 5)
       .map((review) => ({
         name: `Reviewer ${review.reviewer_id}`,
-        role: 'Reviewer',
+        role: review.reviewer_type === 'recruiter' ? 'Recruiter' : 'Reviewer',
         time: this.formatRelativeTime(review.created_at),
         verdict: review.verdict === 'pass' ? 'Keep' : 'Trash',
         positives:
@@ -488,7 +489,7 @@ export class DashboardComponent implements OnInit {
       .slice(0, 5)
       .map((review) => ({
         name: `Reviewer ${review.reviewer_id}`,
-        role: 'Reviewer',
+        role: review.reviewer_type === 'recruiter' ? 'Recruiter' : 'Reviewer',
         time: this.formatRelativeTime(review.created_at),
         verdict: review.verdict === 'pass' ? 'Keep' : 'Trash',
         positives:

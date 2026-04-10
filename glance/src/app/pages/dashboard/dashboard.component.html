@@ -244,7 +244,10 @@
         <div class="feedback-head flex flex-wrap justify-between items-start gap-2 mb-2">
           <div>
             <span class="font-semibold text-slate-900">{{ item.name }}</span>
-            <span class="text-xs text-slate-400 ml-2">{{ item.role }}</span>
+            <span class="text-xs ml-2 font-medium"
+              [ngClass]="item.role === 'Recruiter' ? 'text-cyan-600' : 'text-slate-400'">
+              {{ item.role }}
+            </span>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs text-slate-400">{{ item.time }}</span>
