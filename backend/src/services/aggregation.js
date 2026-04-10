@@ -1,7 +1,7 @@
 const pool = require('../../db/db');
 
-const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL;
-const OLLAMA_MODEL = process.env.OLLAMA_MODEL;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = 'gemini-2.0-flash';
 const MIN_REVIEWS = 3;
 
 
@@ -77,24 +77,24 @@ function normalizeAggregatedFeedback(feedback) {
 }
 
 async function generateFeedback(prompt) {
-    const response = await fetch(`${OLLAMA_BASE_URL}/api/generate`, {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+    const response = await fetch(url, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            model: OLLAMA_MODEL,
-            prompt, 
-            stream: false
+            contents: [{ parts: [{ text: prompt }] }]
         })
     });
 
     if (!response.ok) {
-        throw new Error(`Ollama request failed with status ${response.status}`);
+        throw new Error(`Gemini request failed with status ${response.status}`);
     }
 
     const data = await response.json();
-    return normalizeAggregatedFeedback(data.response?.trim() || '');
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+    return normalizeAggregatedFeedback(text);
 }
 
 async function saveAggFeedback(resumeId, feedback) {
@@ -109,8 +109,8 @@ async function saveAggFeedback(resumeId, feedback) {
 }
 
 async function aggregateResumeFeedback(resumeId) {
-    if (!OLLAMA_BASE_URL || !OLLAMA_MODEL) {
-        throw new Error ('Ollama config is missing!');
+    if (!GEMINI_API_KEY) {
+        throw new Error ('Gemini API key is missing!');
     }
 
     const reviews = await getResumeReviews(resumeId);
