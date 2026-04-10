@@ -7,9 +7,18 @@
         <h1 class="text-4xl font-extrabold text-slate-900">My Resumes</h1>
         <p class="text-sm text-slate-500">Track your resume performance and iterate based on feedback</p>
       </div>
-      <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700" (click)="hasResumes ? uploadNewVersion() : startUpload()">
-        {{ hasResumes ? 'Upload New Version' : 'Upload Resume' }}
-      </button>
+      <div class="flex flex-wrap gap-3">
+        <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700" (click)="startUpload()">
+          Upload Resume
+        </button>
+        <button
+          *ngIf="hasResumes"
+          class="px-4 py-2 rounded-lg border border-cyan-600 text-cyan-700 font-semibold hover:bg-cyan-50"
+          (click)="uploadNewVersion()"
+        >
+          Upload New Version
+        </button>
+      </div>
     </section>
 
     <!-- Resume cards / empty state -->

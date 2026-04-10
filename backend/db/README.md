@@ -37,7 +37,7 @@ This creates 50 PDFs in `backend/uploads/seed/`.
 ### 3. Run the seed script
 
 ```bash
-docker exec -it seng513-202601-pg-28-backend-1 node db/seed.js
+docker compose exec backend node db/seed.js
 ```
 
 This runs inside the Docker container where the database connection is already configured. It inserts users, resume groups, resumes, reviews, and awards within a single transaction. If anything fails, all changes are rolled back.

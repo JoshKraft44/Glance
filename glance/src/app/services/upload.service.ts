@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL } from '../shared/api';
 
 interface UploadFileResponse {
@@ -10,6 +10,10 @@ interface UploadFileResponse {
 
 interface ResumeGroupResponse {
   group_id: string;
+}
+
+interface JobTitlesResponse {
+  jobTitles: string[];
 }
 
 export interface CreatedResumeResponse {
@@ -27,6 +31,12 @@ export class UploadService {
   private readonly apiUrl = API_BASE_URL;
 
   constructor(private http: HttpClient) {}
+
+  getJobTitles(): Observable<string[]> {
+    return this.http.get<JobTitlesResponse>(`${this.apiUrl}/job-titles`).pipe(
+      map((response) => response.jobTitles ?? [])
+    );
+  }
 
   uploadFile(file: File): Observable<UploadFileResponse> {
     // FE -> BE: POST /api/uploads accepts multipart/form-data with field name "file".

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -84,7 +84,8 @@ export class DashboardComponent implements OnInit {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private http: HttpClient
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -185,61 +186,67 @@ export class DashboardComponent implements OnInit {
         })
       )
       .subscribe((details) => {
-        this.groupsById = details.reduce<Record<string, ResumeGroupWithResumes>>((acc, group) => {
-          acc[group.group_id] = group;
-          return acc;
-        }, {});
+        try {
+          this.groupsById = details.reduce<Record<string, ResumeGroupWithResumes>>((acc, group) => {
+            acc[group.group_id] = group;
+            return acc;
+          }, {});
 
-        this.reviewsByResumeId = {};
+          this.reviewsByResumeId = {};
 
-        this.resumes = details
-          .map((group) => {
-            const sortedVersions = [...(group.resumes ?? [])].sort((a, b) => b.version - a.version);
-            const latestVersion = sortedVersions[0];
+          this.resumes = details
+            .map((group) => {
+              const sortedVersions = [...(group.resumes ?? [])].sort((a, b) => b.version - a.version);
+              const latestVersion = sortedVersions[0];
 
-            if (!latestVersion) {
-              return null;
-            }
+              if (!latestVersion) {
+                return null;
+              }
 
-            const latestReviews = this.reviewsByResumeId[latestVersion.resume_id] ?? [];
-            const hasLoadedReviews = this.reviewsByResumeId[latestVersion.resume_id] !== undefined;
+              const latestReviews = this.reviewsByResumeId[latestVersion.resume_id] ?? [];
+              const hasLoadedReviews = this.reviewsByResumeId[latestVersion.resume_id] !== undefined;
 
-            return {
-              groupId: group.group_id,
-              latestResumeId: latestVersion.resume_id,
-              resumeTitle: group.resume_title,
-              jobTitle: group.job_title,
-              fileUrl: this.resolveResumeFileUrl(latestVersion.file_url),
-              passRate: latestVersion.aggregated_score ?? 0,
-              reviews: hasLoadedReviews ? latestReviews.length : null,
-              versions: sortedVersions.length,
-              selected: false
-            };
-          })
-          .filter((card): card is DashboardResumeCard => Boolean(card));
+              return {
+                groupId: group.group_id,
+                latestResumeId: latestVersion.resume_id,
+                resumeTitle: group.resume_title,
+                jobTitle: group.job_title,
+                fileUrl: this.resolveResumeFileUrl(latestVersion.file_url),
+                passRate: latestVersion.aggregated_score ?? 0,
+                reviews: hasLoadedReviews ? latestReviews.length : null,
+                versions: sortedVersions.length,
+                selected: false
+              };
+            })
+            .filter((card): card is DashboardResumeCard => Boolean(card));
 
-        this.isLoadingResumes = false;
-        this.hasLoadedResumes = true;
-
-        if (this.resumes.length > 0) {
-          this.resumes[0].selected = true;
-          this.selectResume(this.resumes[0]);
-        } else {
-          this.selectedResumeTitle = '';
-          this.selectedJobTitle = '';
-          this.selectedGroupId = '';
-          this.selectedUploadDate = '';
-          this.selectedAggregatedFeedback = '';
-          this.selectedReviewCount = 0;
-          this.selectedPassRate = 0;
-          this.selectedKeepCount = 0;
-          this.selectedTrashCount = 0;
-          this.selectedResumeId = '';
-          this.selectedResumeFileUrl = '';
-          this.selectedResumeHasFile = false;
-          this.versionHistory = [];
-          this.recentFeedback = [];
-          this.feedbackThemes = [];
+          if (this.resumes.length > 0) {
+            this.resumes[0].selected = true;
+            this.selectResume(this.resumes[0]);
+          } else {
+            this.selectedResumeTitle = '';
+            this.selectedJobTitle = '';
+            this.selectedGroupId = '';
+            this.selectedUploadDate = '';
+            this.selectedAggregatedFeedback = '';
+            this.selectedReviewCount = 0;
+            this.selectedPassRate = 0;
+            this.selectedKeepCount = 0;
+            this.selectedTrashCount = 0;
+            this.selectedResumeId = '';
+            this.selectedResumeFileUrl = '';
+            this.selectedResumeHasFile = false;
+            this.versionHistory = [];
+            this.recentFeedback = [];
+            this.feedbackThemes = [];
+          }
+        } catch (error) {
+          this.loadError = 'Failed to render dashboard resumes.';
+          console.error(error);
+        } finally {
+          this.isLoadingResumes = false;
+          this.hasLoadedResumes = true;
+          this.cdr.detectChanges();
         }
       });
   }
@@ -367,6 +374,7 @@ export class DashboardComponent implements OnInit {
       }
 
       this.isLoadingSelectedDetails = false;
+      this.cdr.detectChanges();
     });
   }
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,7 +13,7 @@ import { timeout } from 'rxjs/operators';
   templateUrl: './upload.component.html',
   styleUrls: ['./upload.component.css']
 })
-export class UploadComponent {
+export class UploadComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -39,11 +39,26 @@ export class UploadComponent {
   isVersionMode = false;
   resumeTitle = '';
   targetJobTitle = '';
+  jobTitles: string[] = [];
+  jobTitleSuggestions: string[] = [];
   isSubmitting = false;
   submitError = '';
   submitStage = '';
 
   isDragging = false;
+
+  ngOnInit() {
+    this.uploadService.getJobTitles().subscribe({
+      next: (jobTitles) => {
+        this.jobTitles = jobTitles;
+        this.updateJobTitleSuggestions(this.targetJobTitle);
+      },
+      error: () => {
+        this.jobTitles = [];
+        this.jobTitleSuggestions = [];
+      }
+    });
+  }
 
   onDragOver(event: DragEvent) {
     event.preventDefault();
@@ -92,6 +107,20 @@ export class UploadComponent {
     return Boolean(this.resumeTitle.trim() && this.targetJobTitle.trim());
   }
 
+  onTargetJobTitleChange(value: string) {
+    this.targetJobTitle = value;
+    this.updateJobTitleSuggestions(value);
+  }
+
+  private updateJobTitleSuggestions(value: string) {
+    const normalizedValue = value.trim().toLowerCase();
+    const matchingTitles = normalizedValue
+      ? this.jobTitles.filter((title) => title.toLowerCase().includes(normalizedValue))
+      : this.jobTitles;
+
+    this.jobTitleSuggestions = matchingTitles.slice(0, 20);
+  }
+
   async submitResume() {
     if (!this.step2Valid || !this.uploadedFile || this.isSubmitting) return;
 
@@ -125,11 +154,7 @@ export class UploadComponent {
 
       this.isSubmitting = false;
       this.submitStage = '';
-      const navigated = await this.router.navigate(['/dashboard'], { replaceUrl: true });
-
-      if (!navigated) {
-        window.location.assign('/dashboard');
-      }
+      window.location.assign('/dashboard');
     } catch (error: any) {
       this.isSubmitting = false;
       this.submitStage = '';
