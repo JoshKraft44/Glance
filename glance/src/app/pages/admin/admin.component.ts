@@ -139,7 +139,7 @@ export class AdminComponent implements OnInit {
 
   deleteReview(flag: AdminFlag) {
     if (!confirm(`Delete review ${flag.target_id}? This cannot be undone.`)) return;
-    this.adminService.deleteReview(flag.target_id).subscribe({
+    this.adminService.deleteReview(String(flag.target_id)).subscribe({
       next: () => {
         this.flags = this.flags.filter(f => f.flag_id !== flag.flag_id);
       }

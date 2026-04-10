@@ -97,7 +97,7 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
     this.loadDashboardData();
-    const userType = this.authService.currentUser?.user_type;
+    const userType = this.authService.getCurrentUserSnapshot()?.user_type;
     if (userType === 'recruiter' || userType === 'admin') {
       this.loadRecruiterTrends();
     }
