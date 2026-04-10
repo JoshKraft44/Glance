@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
+import { RecruiterService, RecruiterVerification } from '../../services/recruiter.service';
 
 interface ResumeGroup {
   group_id: string;
@@ -44,7 +45,15 @@ interface UploadedResumeItem {
 export class ProfileComponent implements OnInit {
   private readonly apiUrl = API_BASE_URL;
 
-  constructor(private http: HttpClient) {}
+  // Recruiter verification
+  verification: RecruiterVerification | null = null;
+  verificationLoading = false;
+  verificationSubmitting = false;
+  verificationError = '';
+  verificationSuccess = '';
+  verifyForm = { company: '', jobTitle: '', linkedinUrl: '' };
+
+  constructor(private http: HttpClient, private recruiterService: RecruiterService) {}
 
   // TODO: Replace with actual resume data from backend
   // This will determine if user has uploaded any resumes
@@ -130,6 +139,43 @@ export class ProfileComponent implements OnInit {
 
   ngOnInit() {
     this.loadUploadedResumes();
+    this.loadVerification();
+  }
+
+  loadVerification() {
+    this.verificationLoading = true;
+    this.recruiterService.getMyVerification().subscribe({
+      next: (v) => { this.verification = v; this.verificationLoading = false; },
+      error: (err) => {
+        // 404 means no request submitted yet — that's fine
+        if (err.status !== 404) {
+          this.verificationError = 'Failed to load verification status.';
+        }
+        this.verificationLoading = false;
+      }
+    });
+  }
+
+  submitVerification() {
+    if (!this.verifyForm.company || !this.verifyForm.jobTitle) return;
+    this.verificationSubmitting = true;
+    this.verificationError = '';
+    this.verificationSuccess = '';
+    this.recruiterService.submitVerification({
+      company: this.verifyForm.company,
+      jobTitle: this.verifyForm.jobTitle,
+      linkedinUrl: this.verifyForm.linkedinUrl || undefined
+    }).subscribe({
+      next: (v) => {
+        this.verification = v;
+        this.verificationSuccess = 'Request submitted! An admin will review it shortly.';
+        this.verificationSubmitting = false;
+      },
+      error: (err) => {
+        this.verificationError = err?.error?.error || 'Failed to submit request.';
+        this.verificationSubmitting = false;
+      }
+    });
   }
 
   private resolveResumeFileUrl(fileUrl: string): string {

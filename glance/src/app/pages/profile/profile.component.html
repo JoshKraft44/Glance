@@ -231,6 +231,55 @@
           <p class="text-sm text-slate-400">Upload your first resume and it will appear here</p>
         </div>
       </div>
+      <!-- Recruiter Verification -->
+      <div class="panel">
+        <h2>Recruiter Verification</h2>
+
+        <div *ngIf="verificationLoading" class="empty-state">
+          <p class="text-slate-500">Loading...</p>
+        </div>
+
+        <ng-container *ngIf="!verificationLoading">
+          <!-- Already a recruiter -->
+          <div *ngIf="verification?.status === 'approved'" class="verification-status approved">
+            <span class="verified-badge">Verified Recruiter</span>
+            <p>Your account has recruiter access. Your reviews carry increased weight.</p>
+          </div>
+
+          <!-- Pending -->
+          <div *ngIf="verification?.status === 'pending'" class="verification-status pending">
+            <p><strong>Your request is under review.</strong></p>
+            <p class="text-sm">Company: {{ verification?.company }} &mdash; {{ verification?.job_title }}</p>
+            <p class="text-sm text-slate-400">Submitted {{ verification?.created_at | date:'mediumDate' }}</p>
+          </div>
+
+          <!-- Denied — allow resubmit -->
+          <div *ngIf="verification?.status === 'denied'" class="verification-status denied">
+            <p><strong>Your previous request was denied.</strong> You can update and resubmit below.</p>
+          </div>
+
+          <!-- Form — show if no request yet or denied -->
+          <form *ngIf="!verification || verification.status === 'denied'" (ngSubmit)="submitVerification()" class="verify-form">
+            <div class="form-field">
+              <label>Company <span class="required">*</span></label>
+              <input type="text" [(ngModel)]="verifyForm.company" name="company" placeholder="e.g. Acme Corp" required />
+            </div>
+            <div class="form-field">
+              <label>Job Title <span class="required">*</span></label>
+              <input type="text" [(ngModel)]="verifyForm.jobTitle" name="jobTitle" placeholder="e.g. Technical Recruiter" required />
+            </div>
+            <div class="form-field">
+              <label>LinkedIn URL <span class="optional">(optional)</span></label>
+              <input type="url" [(ngModel)]="verifyForm.linkedinUrl" name="linkedinUrl" placeholder="https://linkedin.com/in/yourprofile" />
+            </div>
+            <p *ngIf="verificationError" class="form-error">{{ verificationError }}</p>
+            <p *ngIf="verificationSuccess" class="form-success">{{ verificationSuccess }}</p>
+            <button type="submit" class="save-btn" [disabled]="verificationSubmitting">
+              {{ verificationSubmitting ? 'Submitting...' : 'Apply for Recruiter Access' }}
+            </button>
+          </form>
+        </ng-container>
+      </div>
     </section>
   </main>
 </div>
