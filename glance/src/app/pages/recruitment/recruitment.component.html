@@ -1,0 +1,100 @@
+<div class="recruitment-page">
+  <main class="recruitment-main">
+
+    <!-- Header -->
+    <section class="recruitment-header">
+      <div>
+        <h1 class="page-title">Recruitment Intelligence</h1>
+        <p class="page-subtitle">Platform-wide pass rates and market trends for verified recruiters.</p>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <div *ngIf="trendsLoading" class="loading-state">
+      <p>Loading market data...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!trendsLoading && trendsError" class="error-state">
+      <p>{{ trendsError }}</p>
+    </div>
+
+    <ng-container *ngIf="!trendsLoading && trends">
+
+      <!-- Overall stats row -->
+      <section class="stats-row">
+        <div class="stat-card stat-primary">
+          <div class="stat-label">Overall Pass Rate</div>
+          <div class="stat-value">{{ trends.overall.overall_pass_rate }}%</div>
+          <div class="stat-note">Platform-wide across all roles</div>
+        </div>
+
+        <div class="stat-card stat-secondary">
+          <div class="stat-label">Total Reviews</div>
+          <div class="stat-value">{{ trends.overall.total_reviews }}</div>
+          <div class="stat-note">Reviews submitted to date</div>
+        </div>
+
+        <div
+          class="stat-card stat-accent"
+          *ngFor="let row of trends.byReviewerType"
+        >
+          <div class="stat-label">{{ row.user_type | titlecase }} Pass Rate</div>
+          <div class="stat-value accent">{{ row.pass_rate }}%</div>
+          <div class="stat-note">{{ row.total_reviews }} reviews</div>
+        </div>
+      </section>
+
+      <!-- Pass rate by job title -->
+      <section class="panel" *ngIf="trends.byJobTitle.length > 0">
+        <h2 class="panel-title">Pass Rate by Job Title</h2>
+        <p class="panel-subtitle">Top {{ trends.byJobTitle.length }} most-reviewed roles on the platform.</p>
+
+        <div class="job-title-list">
+          <div class="job-title-item" *ngFor="let row of trends.byJobTitle; let i = index">
+            <div class="job-rank">#{{ i + 1 }}</div>
+            <div class="job-info">
+              <div class="job-name">{{ row.job_title }}</div>
+              <div class="bar-track">
+                <div
+                  class="bar-fill"
+                  [style.width.%]="passRateNum(row.pass_rate)"
+                  [class.bar-high]="passRateNum(row.pass_rate) >= 60"
+                  [class.bar-mid]="passRateNum(row.pass_rate) >= 35 && passRateNum(row.pass_rate) < 60"
+                  [class.bar-low]="passRateNum(row.pass_rate) < 35"
+                ></div>
+              </div>
+            </div>
+            <div class="job-meta">
+              <span class="job-rate"
+                [class.rate-high]="passRateNum(row.pass_rate) >= 60"
+                [class.rate-mid]="passRateNum(row.pass_rate) >= 35 && passRateNum(row.pass_rate) < 60"
+                [class.rate-low]="passRateNum(row.pass_rate) < 35"
+              >{{ row.pass_rate }}%</span>
+              <span class="job-count">{{ row.total_reviews }} reviews</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reviewer type comparison -->
+      <section class="panel" *ngIf="trends.byReviewerType.length > 1">
+        <h2 class="panel-title">Recruiter vs. Standard Comparison</h2>
+        <p class="panel-subtitle">How pass rates differ between reviewer types.</p>
+
+        <div class="comparison-grid">
+          <div class="comparison-card" *ngFor="let row of trends.byReviewerType">
+            <div class="comparison-label">{{ row.user_type | titlecase }} Reviewers</div>
+            <div class="comparison-rate">{{ row.pass_rate }}%</div>
+            <div class="comparison-bar-track">
+              <div class="comparison-bar-fill" [style.width.%]="passRateNum(row.pass_rate)"></div>
+            </div>
+            <div class="comparison-count">{{ row.total_reviews }} total reviews</div>
+          </div>
+        </div>
+      </section>
+
+    </ng-container>
+
+  </main>
+</div>

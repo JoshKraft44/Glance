@@ -9,4 +9,14 @@ router.get('/job-titles', (_req, res) => {
     res.json(result);
 });
 
+// GET /industries
+router.get('/industries', (_req, res) => {
+    res.json({
+        industries: [
+            'Technology', 'Finance', 'Healthcare', 'Marketing', 'Engineering',
+            'Sales', 'Legal', 'Education', 'Design', 'Operations', 'Consulting', 'Other'
+        ]
+    });
+});
+
 module.exports = router;

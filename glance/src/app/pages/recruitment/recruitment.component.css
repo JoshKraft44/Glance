@@ -1,0 +1,282 @@
+:host {
+  display: block;
+}
+
+.recruitment-page {
+  min-height: 100vh;
+  background: #f5f5f6;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111827;
+}
+
+.recruitment-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header */
+.recruitment-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-title {
+  margin: 0 0 4px;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #111827;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* Loading / error */
+.loading-state,
+.error-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.error-state {
+  color: #ef4444;
+}
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+
+.stat-primary {
+  border-left: 4px solid #0f8ecf;
+}
+
+.stat-secondary {
+  border-left: 4px solid #6b7280;
+}
+
+.stat-accent {
+  border-left: 4px solid #06b6d4;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-value.accent {
+  color: #0891b2;
+}
+
+.stat-note {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* Panels */
+.panel {
+  background: white;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  padding: 24px 26px;
+}
+
+.panel-title {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.panel-subtitle {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* Job title list */
+.job-title-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.job-title-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.job-rank {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9ca3af;
+  width: 28px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.job-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  height: 8px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.bar-high { background: #16a34a; }
+.bar-mid  { background: #f59e0b; }
+.bar-low  { background: #ef4444; }
+
+.job-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  width: 72px;
+}
+
+.job-rate {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.rate-high { color: #16a34a; }
+.rate-mid  { color: #d97706; }
+.rate-low  { color: #ef4444; }
+
+.job-count {
+  font-size: 11px;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+/* Comparison grid */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.comparison-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.comparison-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  margin-bottom: 8px;
+  text-transform: capitalize;
+}
+
+.comparison-rate {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #0891b2;
+  margin-bottom: 10px;
+}
+
+.comparison-bar-track {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.comparison-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #0891b2;
+  transition: width 0.4s ease;
+}
+
+.comparison-count {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .stats-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .job-title-item {
+    gap: 10px;
+  }
+
+  .job-rank {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}

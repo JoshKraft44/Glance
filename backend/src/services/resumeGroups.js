@@ -1,12 +1,12 @@
 const pool = require('../../db/db');
 
 // Use to create a user group
-async function createResumeGroup(ownerId, resumeTitle, jobTitle) {
+async function createResumeGroup(ownerId, resumeTitle, jobTitle, industry) {
   const result = await pool.query(
-    `INSERT INTO resume_groups (owner_id, resume_title, job_title)
-    VALUES ($1, $2, $3)
-    RETURNING group_id, owner_id, resume_title, job_title, created_at`,
-    [ownerId, resumeTitle, jobTitle]
+    `INSERT INTO resume_groups (owner_id, resume_title, job_title, industry)
+    VALUES ($1, $2, $3, $4)
+    RETURNING group_id, owner_id, resume_title, job_title, industry, created_at`,
+    [ownerId, resumeTitle, jobTitle, industry ?? null]
   );
   return result.rows[0];
 }
@@ -14,7 +14,7 @@ async function createResumeGroup(ownerId, resumeTitle, jobTitle) {
 // Use to load all resume groups owned by id
 async function getResumeGroupsByOwner(ownerId) {
   const result = await pool.query(
-    `SELECT group_id, owner_id, resume_title, job_title, created_at
+    `SELECT group_id, owner_id, resume_title, job_title, industry, created_at
     FROM resume_groups
     WHERE owner_id = $1
     ORDER BY created_at DESC`,
@@ -26,7 +26,7 @@ async function getResumeGroupsByOwner(ownerId) {
 // Helper - ignore
 async function getOwnedResumeGroup(groupId, ownerId) {
   const result = await pool.query(
-    `SELECT group_id, owner_id, resume_title, job_title, created_at
+    `SELECT group_id, owner_id, resume_title, job_title, industry, created_at
     FROM resume_groups
     WHERE group_id = $1 AND owner_id = $2`,
     [groupId, ownerId]
@@ -54,14 +54,15 @@ async function getOwnedResumeGroupWithResumes(groupId, ownerId) {
 }
 
 // Rename group?
-async function updateResumeGroup(groupId, ownerId, resumeTitle, jobTitle) {
+async function updateResumeGroup(groupId, ownerId, resumeTitle, jobTitle, industry) {
   const result = await pool.query(
     `UPDATE resume_groups
     SET resume_title = $3,
-        job_title = $4
+        job_title = $4,
+        industry = $5
     WHERE group_id = $1 AND owner_id = $2
-    RETURNING group_id, owner_id, resume_title, job_title, created_at`,
-    [groupId, ownerId, resumeTitle, jobTitle]
+    RETURNING group_id, owner_id, resume_title, job_title, industry, created_at`,
+    [groupId, ownerId, resumeTitle, jobTitle, industry ?? null]
   );
   return result.rows[0] || null;
 }

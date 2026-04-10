@@ -23,11 +23,12 @@ CREATE TABLE users (
 );
 
 CREATE TABLE resume_groups (
-    group_id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    owner_id    UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    group_id     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id     UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     resume_title VARCHAR(255) NOT NULL,
-    job_title   VARCHAR(255) NOT NULL,
-    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
+    job_title    VARCHAR(255) NOT NULL,
+    industry     VARCHAR(100), 
+    created_at   TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE resumes (
@@ -94,6 +95,7 @@ CREATE TABLE flags (
 
 -- Indexes for frequently queried foreign keys
 CREATE INDEX idx_resume_groups_owner_id ON resume_groups(owner_id);
+CREATE INDEX idx_resume_groups_industry ON resume_groups(industry);
 CREATE INDEX idx_reviews_reviewer_id ON reviews(reviewer_id);
 CREATE INDEX idx_reviews_resume_id ON reviews(resume_id);
 

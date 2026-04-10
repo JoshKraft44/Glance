@@ -4,6 +4,11 @@ const resumeGroupsService = require('../services/resumeGroups');
 
 const router = express.Router();
 
+const VALID_INDUSTRIES = [
+  'Technology', 'Finance', 'Healthcare', 'Marketing', 'Engineering',
+  'Sales', 'Legal', 'Education', 'Design', 'Operations', 'Consulting', 'Other'
+];
+
 function parseResumeGroupBody(body) {
   const resumeTitle = body?.resumeTitle?.trim();
   const jobTitle = body?.jobTitle?.trim();
@@ -12,7 +17,10 @@ function parseResumeGroupBody(body) {
     return null;
   }
 
-  return { resumeTitle, jobTitle };
+  const industryRaw = body?.industry?.trim() || null;
+  const industry = industryRaw && VALID_INDUSTRIES.includes(industryRaw) ? industryRaw : null;
+
+  return { resumeTitle, jobTitle, industry };
 }
 
 router.use(requireAuth);
@@ -30,7 +38,8 @@ router.post('/', async (req, res, next) => {
     const group = await resumeGroupsService.createResumeGroup(
       req.user.user_id,
       groupInput.resumeTitle,
-      groupInput.jobTitle
+      groupInput.jobTitle,
+      groupInput.industry
     );
     return res.status(201).json(group);
   } catch (err) {
@@ -80,7 +89,8 @@ router.put('/:groupId', async (req, res, next) => {
       req.params.groupId,
       req.user.user_id,
       groupInput.resumeTitle,
-      groupInput.jobTitle
+      groupInput.jobTitle,
+      groupInput.industry
     );
 
     if (!group) {
