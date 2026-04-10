@@ -7,6 +7,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
 import { RecruiterService, RecruiterVerification } from '../../services/recruiter.service';
+import { AuthService } from '../../services/auth.service';
 
 interface ProfileSessionUser {
   user_id: string;
@@ -102,7 +103,8 @@ export class ProfileComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private recruiterService: RecruiterService
+    private recruiterService: RecruiterService,
+    private authService: AuthService
   ) {}
 
   hasUploadedResume = false;
@@ -175,6 +177,20 @@ export class ProfileComponent implements OnInit {
 
   goToReview() {
     this.router.navigate(['/review']);
+  }
+
+  logout() {
+    if (!confirm('Are you sure you want to log out?')) return;
+    this.authService.logout().subscribe({
+      next: () => {
+        localStorage.removeItem('glance-user');
+        this.router.navigate(['/login']);
+      },
+      error: () => {
+        localStorage.removeItem('glance-user');
+        this.router.navigate(['/login']);
+      }
+    });
   }
 
   loadVerification() {
