@@ -49,35 +49,97 @@ function getReputationTitle(reputation) {
     return 'Newcomer';
 }
 
-async function getUserStats(userId) {
+async function getCurrentStreak(userId) {
     const result = await pool.query(
-        `SELECT
-            (SELECT COUNT(*)
-             FROM reviews
-             WHERE reviewer_id = $1) AS reviews_given,
-
-            (SELECT COUNT(*)
-             FROM resumes r
-             JOIN resume_groups g ON g.group_id = r.group_id
-             WHERE g.owner_id = $1) AS resumes_uploaded,
-
-            (SELECT COUNT(*)
-             FROM awards
-             WHERE user_id = $1) AS awards_earned,
-
-            (SELECT reputation
-             FROM users
-             WHERE user_id = $1) AS reputation,
-
-            (SELECT ROUND(AVG(r.aggregated_score), 1)
-             FROM resumes r
-             JOIN resume_groups g ON g.group_id = r.group_id
-             WHERE g.owner_id = $1) AS avg_pass_rate`,
+        `SELECT DISTINCT DATE(created_at)::text AS review_date
+         FROM reviews
+         WHERE reviewer_id = $1
+         ORDER BY review_date DESC`,
         [userId]
     );
 
-    const row = result.rows[0];
+    const dateSet = new Set(result.rows.map(r => r.review_date));
+    let streak = 0;
+    const checkDate = new Date();
+    checkDate.setHours(0, 0, 0, 0);
 
+    // Allow streak to start from yesterday if no review today yet
+    const todayStr = checkDate.toISOString().slice(0, 10);
+    if (!dateSet.has(todayStr)) {
+        checkDate.setDate(checkDate.getDate() - 1);
+    }
+
+    while (true) {
+        const dateStr = checkDate.toISOString().slice(0, 10);
+        if (!dateSet.has(dateStr)) break;
+        streak++;
+        checkDate.setDate(checkDate.getDate() - 1);
+    }
+
+    return streak;
+}
+
+async function getUserStats(userId) {
+    const [result, streak] = await Promise.all([
+        pool.query(
+            `SELECT
+                (SELECT COUNT(*)
+                 FROM reviews
+                 WHERE reviewer_id = $1) AS reviews_given,
+
+                (SELECT COUNT(*)
+                 FROM resumes r
+                 JOIN resume_groups g ON g.group_id = r.group_id
+                 WHERE g.owner_id = $1) AS resumes_uploaded,
+
+                (SELECT COUNT(*)
+                 FROM awards
+                 WHERE user_id = $1) AS awards_earned,
+
+                (SELECT reputation
+                 FROM users
+                 WHERE user_id = $1) AS reputation,
+
+                (SELECT CASE WHEN COUNT(*) > 0
+                         THEN ROUND(COUNT(CASE WHEN verdict = 'pass' THEN 1 END) * 100.0 / COUNT(*), 1)
+                         ELSE NULL
+                        END
+                 FROM reviews
+                 WHERE reviewer_id = $1) AS avg_pass_rate,
+
+                (SELECT ROUND(AVG(review_duration), 1)
+                 FROM reviews
+                 WHERE reviewer_id = $1) AS avg_review_time,
+
+                (SELECT COUNT(*)
+                 FROM reviews
+                 WHERE reviewer_id = $1
+                   AND created_at >= NOW() - INTERVAL '7 days') AS reviews_this_week,
+
+                (SELECT COUNT(*)
+                 FROM reviews
+                 WHERE reviewer_id = $1
+                   AND feedback_rating = 'up') AS helpful_votes,
+
+                (SELECT COUNT(DISTINCT rg.owner_id)
+                 FROM reviews rv
+                 JOIN resumes res ON res.resume_id = rv.resume_id
+                 JOIN resume_groups rg ON rg.group_id = res.group_id
+                 WHERE rv.reviewer_id = $1) AS people_helped,
+
+                (SELECT CASE WHEN COUNT(*) > 0
+                         THEN ROUND(COUNT(CASE WHEN feedback_rating = 'up' THEN 1 END) * 100.0 / COUNT(*), 1)
+                         ELSE 0
+                        END
+                 FROM reviews
+                 WHERE reviewer_id = $1
+                   AND feedback_rating IS NOT NULL) AS feedback_quality`,
+            [userId]
+        ),
+        getCurrentStreak(userId)
+    ]);
+
+    const row = result.rows[0];
     const reputation = parseInt(row.reputation) || 0;
 
     return {
@@ -86,8 +148,36 @@ async function getUserStats(userId) {
         awardsEarned:      parseInt(row.awards_earned),
         reputation,
         reputationTitle:   getReputationTitle(reputation),
-        avgPassRate:       row.avg_pass_rate !== null ? parseFloat(row.avg_pass_rate) : null
+        avgPassRate:       row.avg_pass_rate !== null ? parseFloat(row.avg_pass_rate) : null,
+        avgReviewTime:     row.avg_review_time !== null ? parseFloat(row.avg_review_time) : 0,
+        reviewsThisWeek:   parseInt(row.reviews_this_week) || 0,
+        helpfulVotes:      parseInt(row.helpful_votes) || 0,
+        peopleHelped:      parseInt(row.people_helped) || 0,
+        feedbackQuality:   row.feedback_quality !== null ? parseFloat(row.feedback_quality) : 0,
+        currentStreak:     streak
     };
+}
+
+async function getRecentActivity(userId, limit = 20) {
+    const result = await pool.query(
+        `SELECT
+            g.job_title,
+            r.verdict,
+            r.created_at
+         FROM reviews r
+         JOIN resumes res ON res.resume_id = r.resume_id
+         JOIN resume_groups g ON g.group_id = res.group_id
+         WHERE r.reviewer_id = $1
+         ORDER BY r.created_at DESC
+         LIMIT $2`,
+        [userId, limit]
+    );
+
+    return result.rows.map(row => ({
+        title: row.job_title,
+        date: row.created_at,
+        verdict: row.verdict === 'pass' ? 'Keep' : 'Trash'
+    }));
 }
 
 module.exports = {
@@ -95,5 +185,6 @@ module.exports = {
     getPublicUserById,
     getUserAwards,
     getUserStats,
-    getReputationTitle
+    getReputationTitle,
+    getRecentActivity
 };
