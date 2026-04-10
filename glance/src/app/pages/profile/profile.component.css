@@ -774,3 +774,111 @@
   background: #ef4444;
   color: #fff;
 }
+
+/* Uploaded resumes - grouped view */
+.resume-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resume-group-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.resume-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.resume-group-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resume-group-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.resume-score {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.score-high { color: #16a34a; }
+.score-mid  { color: #d97706; }
+.score-low  { color: #ef4444; }
+
+.versions-toggle-btn {
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.versions-toggle-btn:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.version-list {
+  border-top: 1px solid #f1f5f9;
+  background: #fafafa;
+  padding: 8px 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.version-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.version-label {
+  font-weight: 700;
+  color: #374151;
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.version-date {
+  color: #9ca3af;
+  flex: 1;
+}
+
+.version-score {
+  font-weight: 700;
+  font-size: 13px;
+  width: 40px;
+  text-align: right;
+}
+
+.versions-chevron {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}
+
+.versions-chevron.rotated {
+  transform: rotate(180deg);
+}

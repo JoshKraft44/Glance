@@ -66,14 +66,25 @@ interface ResumeGroupWithResumes extends ResumeGroup {
   resumes: ResumeVersion[];
 }
 
-interface UploadedResumeItem {
+interface UploadedResumeVersion {
   resumeId: string;
-  resumeTitle: string;
-  jobTitle: string;
   version: number;
   aggregatedScore: number;
   uploadDate: string;
   fileUrl: string;
+}
+
+interface UploadedResumeGroup {
+  groupId: string;
+  resumeTitle: string;
+  jobTitle: string;
+  industry: string | null;
+  latestScore: number;
+  versionCount: number;
+  latestUploadDate: string;
+  latestFileUrl: string;
+  versions: UploadedResumeVersion[];
+  expanded: boolean;
 }
 
 interface ProfileBadge {
@@ -116,9 +127,13 @@ export class ProfileComponent implements OnInit {
   ) {}
 
   hasUploadedResume = false;
-  uploadedResumes: UploadedResumeItem[] = [];
+  uploadedResumeGroups: UploadedResumeGroup[] = [];
   isLoadingUploads = false;
   uploadsError = '';
+
+  toggleVersions(group: UploadedResumeGroup) {
+    group.expanded = !group.expanded;
+  }
 
   showActivityModal = false;
 
@@ -414,7 +429,7 @@ export class ProfileComponent implements OnInit {
           const groups = response.groups ?? [];
 
           if (groups.length === 0) {
-            return of([] as UploadedResumeItem[]);
+            return of([] as UploadedResumeGroup[]);
           }
 
           const requests = groups.map((group) =>
@@ -429,31 +444,40 @@ export class ProfileComponent implements OnInit {
             map((details) =>
               details
                 .filter((group): group is ResumeGroupWithResumes => Boolean(group))
-                .flatMap((group) =>
-                  (group.resumes ?? []).map((resume) => ({
-                    resumeId: resume.resume_id,
+                .map((group) => {
+                  const sorted = [...(group.resumes ?? [])].sort((a, b) => b.version - a.version);
+                  const latest = sorted[0];
+                  return {
+                    groupId: group.group_id,
                     resumeTitle: group.resume_title,
                     jobTitle: group.job_title,
-                    version: resume.version,
-                    aggregatedScore: resume.aggregated_score,
-                    uploadDate: resume.upload_date,
-                    fileUrl: this.resolveResumeFileUrl(resume.file_url)
-                  }))
-                )
-                .sort(
-                  (a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
-                )
+                    industry: (group as any).industry ?? null,
+                    latestScore: latest?.aggregated_score ?? 0,
+                    versionCount: sorted.length,
+                    latestUploadDate: latest?.upload_date ?? '',
+                    latestFileUrl: latest ? this.resolveResumeFileUrl(latest.file_url) : '',
+                    versions: sorted.map((r) => ({
+                      resumeId: r.resume_id,
+                      version: r.version,
+                      aggregatedScore: r.aggregated_score,
+                      uploadDate: r.upload_date,
+                      fileUrl: this.resolveResumeFileUrl(r.file_url)
+                    })),
+                    expanded: false
+                  } as UploadedResumeGroup;
+                })
+                .sort((a, b) => new Date(b.latestUploadDate).getTime() - new Date(a.latestUploadDate).getTime())
             )
           );
         }),
         catchError((error) => {
           this.uploadsError = error?.error?.error || 'Failed to load uploaded resumes.';
-          return of([] as UploadedResumeItem[]);
+          return of([] as UploadedResumeGroup[]);
         })
       )
-      .subscribe((items) => {
-        this.uploadedResumes = items;
-        this.hasUploadedResume = items.length > 0;
+      .subscribe((groups) => {
+        this.uploadedResumeGroups = groups;
+        this.hasUploadedResume = groups.length > 0;
         this.isLoadingUploads = false;
       });
   }
