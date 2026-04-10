@@ -9,7 +9,9 @@ import { UploadComponent } from './pages/upload/upload.component';
 import { authGuard } from './auth.guard';
 import { adminGuard } from './admin.guard';
 import { standardGuard } from './standard.guard';
+import { recruiterGuard } from './recruiter.guard';
 import { AdminComponent } from './pages/admin/admin.component';
+import { RecruitmentComponent } from './pages/recruitment/recruitment.component';
 
 export const routes: Routes = [
   {
@@ -52,5 +54,10 @@ export const routes: Routes = [
     path: 'admin',
     component: AdminComponent,
     canActivate: [adminGuard]
+  },
+  {
+    path: 'recruitment',
+    component: RecruitmentComponent,
+    canActivate: [recruiterGuard]
   }
 ];

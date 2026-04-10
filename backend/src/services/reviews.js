@@ -154,14 +154,22 @@ async function recalculateReputation(reviewerId, db = pool) {
   return reputation;
 }
 
-async function findNextResume(userId, reviewerReputation, useTierWindow) {
-  const params = useTierWindow
+async function findNextResume(userId, reviewerReputation, useTierWindow, industry) {
+  // Parameter slots: $1=userId, then conditionally $2=reputation $3=tierWindow, then optionally $N=industry
+  const baseParams = useTierWindow
     ? [userId, reviewerReputation, TIER_WINDOW]
     : [userId];
 
   const tierClause = useTierWindow
     ? 'AND ABS(owner.reputation - $2) <= $3'
     : '';
+
+  let industryClause = '';
+  let params = baseParams;
+  if (industry) {
+    params = [...baseParams, industry];
+    industryClause = `AND g.industry = $${params.length}`;
+  }
 
   const orderClause = useTierWindow
     ? `ORDER BY
@@ -184,6 +192,7 @@ async function findNextResume(userId, reviewerReputation, useTierWindow) {
         r.aggregated_feedback,
         r.upload_date,
         g.job_title,
+        g.industry,
         g.owner_id,
         COUNT(rv.review_id) AS review_count
      FROM resumes r
@@ -198,6 +207,7 @@ async function findNextResume(userId, reviewerReputation, useTierWindow) {
            AND existing.reviewer_id = $1
        )
        ${tierClause}
+       ${industryClause}
      GROUP BY
        r.resume_id,
        r.group_id,
@@ -207,6 +217,7 @@ async function findNextResume(userId, reviewerReputation, useTierWindow) {
        r.aggregated_feedback,
        r.upload_date,
        g.job_title,
+       g.industry,
        g.owner_id,
        owner.reputation
      ${orderClause}
@@ -215,6 +226,20 @@ async function findNextResume(userId, reviewerReputation, useTierWindow) {
   );
 
   return result.rows[0] || null;
+}
+
+async function getReviewerIndustry(userId) {
+  // Use the industry from the reviewer's own most recent uploaded resume as their sector
+  const result = await pool.query(
+    `SELECT industry
+     FROM resume_groups
+     WHERE owner_id = $1
+       AND industry IS NOT NULL
+     ORDER BY created_at DESC
+     LIMIT 1`,
+    [userId]
+  );
+  return result.rows[0]?.industry || null;
 }
 
 async function getNextResumeForReview(userId) {
@@ -226,11 +251,23 @@ async function getNextResumeForReview(userId) {
   );
 
   const reviewerReputation = toNumber(userResult.rows[0]?.reputation);
+  const reviewerIndustry = await getReviewerIndustry(userId);
 
-  let resume = await findNextResume(userId, reviewerReputation, true);
+  // 1. Try same industry + reputation tier
+  if (reviewerIndustry) {
+    let resume = await findNextResume(userId, reviewerReputation, true, reviewerIndustry);
+    if (resume) return resume;
 
+    // 2. Try same industry, any reputation tier
+    resume = await findNextResume(userId, reviewerReputation, false, reviewerIndustry);
+    if (resume) return resume;
+  }
+
+  // 3. Fall back to any industry + reputation tier
+  let resume = await findNextResume(userId, reviewerReputation, true, null);
   if (!resume) {
-    resume = await findNextResume(userId, reviewerReputation, false);
+    // 4. Any industry, any reputation tier
+    resume = await findNextResume(userId, reviewerReputation, false, null);
   }
 
   return resume;

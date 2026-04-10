@@ -57,14 +57,21 @@ export class UploadService {
     );
   }
 
+  getIndustries(): Observable<string[]> {
+    return this.http.get<{ industries: string[] }>(`${this.apiUrl}/industries`).pipe(
+      map((response) => response.industries ?? [])
+    );
+  }
+
   createResumeGroup(
     resumeTitle: string,
-    jobTitle: string
+    jobTitle: string,
+    industry?: string
   ): Observable<ResumeGroupResponse> {
     // FE -> BE: POST /api/resume-groups creates a group tied to the authenticated user.
     return this.http.post<ResumeGroupResponse>(
       `${this.apiUrl}/resume-groups`,
-      { resumeTitle, jobTitle },
+      { resumeTitle, jobTitle, industry: industry || null },
       { withCredentials: true }
     );
   }
