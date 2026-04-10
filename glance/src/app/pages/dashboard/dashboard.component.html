@@ -22,7 +22,7 @@
     </section>
 
     <!-- Resume cards / empty state -->
-    <section class="flex flex-wrap gap-4">
+    <section class="resume-card-section">
       <div *ngIf="isLoadingResumes && !hasLoadedResumes" class="w-full bg-white border border-slate-300 rounded-xl p-6 text-center shadow-sm text-slate-600">
         Loading your resumes...
       </div>
@@ -42,53 +42,55 @@
         </div>
       </div>
 
-      <!-- Resume Cards -->
-      <div
-        *ngFor="let resume of resumes"
-        class="w-full sm:w-56 bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
-        (click)="selectResume(resume)"
-        [ngClass]="resume.selected ? 'border-cyan-400 ring-2 ring-cyan-100' : 'border-slate-200'"
-      >
-        <div class="flex items-start justify-between mb-1">
-          <span class="text-sm font-bold text-slate-900 leading-tight">{{ resume.resumeTitle }}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
-        <div class="mb-1">
-          <span class="inline-block text-xs font-semibold bg-cyan-100 text-cyan-700 rounded px-1.5 py-0.5">v{{ resume.versions }}</span>
-        </div>
-        <div class="text-xs text-slate-400 mb-3">targeting {{ resume.jobTitle }}</div>
-
-        <div class="grid grid-cols-3 gap-1 text-xs mb-3">
-          <div>
-            <div class="text-slate-400">Pass rate</div>
-            <div class="font-bold"
-              [ngClass]="{
-                'text-emerald-600': resume.passRate >= 70,
-                'text-amber-500': resume.passRate >= 50 && resume.passRate < 70,
-                'text-red-500': resume.passRate < 50
-              }">{{ resume.passRate }}%</div>
+      <div *ngIf="hasResumes" class="resume-card-grid">
+        <!-- Resume Cards -->
+        <div
+          *ngFor="let resume of resumes"
+          class="w-full sm:w-56 bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
+          (click)="selectResume(resume)"
+          [ngClass]="resume.selected ? 'border-cyan-400 ring-2 ring-cyan-100' : 'border-slate-200'"
+        >
+          <div class="flex items-start justify-between mb-1">
+            <span class="text-sm font-bold text-slate-900 leading-tight">{{ resume.resumeTitle }}</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
-          <div>
-            <div class="text-slate-400">Reviews</div>
-            <div class="font-bold" [ngClass]="resume.reviews === null ? 'text-slate-400' : 'text-slate-900'">
-              {{ resume.reviews === null ? '...' : resume.reviews }}
+          <div class="mb-1">
+            <span class="inline-block text-xs font-semibold bg-cyan-100 text-cyan-700 rounded px-1.5 py-0.5">v{{ resume.versions }}</span>
+          </div>
+          <div class="text-xs text-slate-400 mb-3">targeting {{ resume.jobTitle }}</div>
+
+          <div class="grid grid-cols-3 gap-1 text-xs mb-3">
+            <div>
+              <div class="text-slate-400">Pass rate</div>
+              <div class="font-bold"
+                [ngClass]="{
+                  'text-emerald-600': resume.passRate >= 70,
+                  'text-amber-500': resume.passRate >= 50 && resume.passRate < 70,
+                  'text-red-500': resume.passRate < 50
+                }">{{ resume.passRate }}%</div>
+            </div>
+            <div>
+              <div class="text-slate-400">Reviews</div>
+              <div class="font-bold" [ngClass]="resume.reviews === null ? 'text-slate-400' : 'text-slate-900'">
+                {{ resume.reviews === null ? '...' : resume.reviews }}
+              </div>
+            </div>
+            <div>
+              <div class="text-slate-400">Versions</div>
+              <div class="font-bold text-slate-900">{{ resume.versions }}</div>
             </div>
           </div>
-          <div>
-            <div class="text-slate-400">Versions</div>
-            <div class="font-bold text-slate-900">{{ resume.versions }}</div>
-          </div>
-        </div>
 
-        <!-- Progress bar -->
-        <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-          <div class="h-full rounded-full"
-            [ngClass]="{
-              'bg-emerald-500': resume.passRate >= 70,
-              'bg-amber-400': resume.passRate >= 50 && resume.passRate < 70,
-              'bg-red-400': resume.passRate < 50
-            }"
-            [style.width.%]="resume.passRate">
+          <!-- Progress bar -->
+          <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full"
+              [ngClass]="{
+                'bg-emerald-500': resume.passRate >= 70,
+                'bg-amber-400': resume.passRate >= 50 && resume.passRate < 70,
+                'bg-red-400': resume.passRate < 50
+              }"
+              [style.width.%]="resume.passRate">
+            </div>
           </div>
         </div>
       </div>
@@ -183,21 +185,23 @@
         <div *ngIf="!isLoadingSelectedDetails && versionHistory.length === 0" class="text-sm text-slate-500">
           No versions available for this resume group yet.
         </div>
-        <div class="space-y-3" *ngFor="let version of versionHistory">
-          <button
-            type="button"
-            class="history-row w-full text-left flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3"
-            (click)="openVersionResume(version)"
-          >
-            <div>
-              <div class="font-semibold text-slate-900">{{ version.version }}</div>
-              <div class="text-xs text-slate-400">{{ version.reviews }} reviews &middot; {{ version.date }}</div>
-            </div>
-            <div class="history-score text-xl font-bold"
-              [ngClass]="version.score >= 70 ? 'text-emerald-600' : version.score >= 50 ? 'text-amber-500' : 'text-red-500'">
-              {{ version.score }}%
-            </div>
-          </button>
+        <div *ngIf="versionHistory.length > 0" class="version-history-list">
+          <div class="space-y-3" *ngFor="let version of versionHistory">
+            <button
+              type="button"
+              class="history-row w-full text-left flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-3"
+              (click)="openVersionResume(version)"
+            >
+              <div>
+                <div class="font-semibold text-slate-900">{{ version.version }}</div>
+                <div class="text-xs text-slate-400">{{ version.reviews }} reviews &middot; {{ version.date }}</div>
+              </div>
+              <div class="history-score text-xl font-bold"
+                [ngClass]="version.score >= 70 ? 'text-emerald-600' : version.score >= 50 ? 'text-amber-500' : 'text-red-500'">
+                {{ version.score }}%
+              </div>
+            </button>
+          </div>
         </div>
       </div>
     </section>
