@@ -163,6 +163,155 @@
   font-weight: 600;
 }
 
+.error-text {
+  color: #dc2626;
+  font-size: 14px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.step-sub {
+  color: #6b7280;
+  font-size: 14px;
+  margin-top: -18px;
+  margin-bottom: 24px;
+}
+
+.required {
+  color: #dc2626;
+}
+
+.optional {
+  color: #9ca3af;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.role-toggle {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.role-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #6b7280;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.role-btn.active {
+  border-color: #0f8ecf;
+  color: #0f8ecf;
+  background: #f0f9ff;
+}
+
+.recruiter-section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.recruiter-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.recruiter-section-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #111827;
+}
+
+.recruiter-section-badge {
+  font-size: 11px;
+  font-weight: 600;
+  background: #dcfce7;
+  color: #16a34a;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.recruiter-section-desc {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.recruiter-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #111827;
+  font-size: 13px;
+}
+
+.recruiter-section input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 14px;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.recruiter-section input:focus {
+  outline: none;
+  border-color: #0f8ecf;
+}
+
+.country-wrapper {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.country-wrapper input {
+  margin-bottom: 0;
+}
+
+.country-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 50;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.country-dropdown li {
+  padding: 10px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #111827;
+}
+
+.country-dropdown li:hover,
+.country-dropdown li.selected {
+  background: #f0f9ff;
+  color: #0f8ecf;
+}
+
 /* Mobile-friendly auth layout for phones and small tablets */
 @media (max-width: 640px) {
   .auth-navbar {
