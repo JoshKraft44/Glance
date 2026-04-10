@@ -14,48 +14,48 @@ const BADGE_TYPES = {
 // All badge definitions — name must be unique per user
 const BADGES = {
   // Screener milestones
-  FIRST_GLANCE:       { name: 'First Glance',       type: BADGE_TYPES.SCREENER,   threshold: 1    },
-  QUICK_STUDY:        { name: 'Quick Study',         type: BADGE_TYPES.SCREENER,   threshold: 10   },
-  SHARP_EYE:          { name: 'Sharp Eye',           type: BADGE_TYPES.SCREENER,   threshold: 50   },
-  SEASONED_SCREENER:  { name: 'Seasoned Screener',   type: BADGE_TYPES.SCREENER,   threshold: 100  },
-  TALENT_SCOUT:       { name: 'Talent Scout',        type: BADGE_TYPES.SCREENER,   threshold: 500  },
-  EXECUTIVE_SCREENER: { name: 'Executive Screener',  type: BADGE_TYPES.SCREENER,   threshold: 1000 },
+  FIRST_GLANCE:       { name: 'First Glance',       type: BADGE_TYPES.SCREENER,   threshold: 1,    description: 'Awarded on completion of your very first review. A sign the review loop is working.' },
+  QUICK_STUDY:        { name: 'Quick Study',         type: BADGE_TYPES.SCREENER,   threshold: 10,   description: 'Reviewed 10 resumes. You\'re forming opinions — the system is starting to learn your behaviour.' },
+  SHARP_EYE:          { name: 'Sharp Eye',           type: BADGE_TYPES.SCREENER,   threshold: 50,   description: 'A meaningful commitment. You\'ve seen enough variety that your feedback carries real signal.' },
+  SEASONED_SCREENER:  { name: 'Seasoned Screener',   type: BADGE_TYPES.SCREENER,   threshold: 100,  description: '100 resumes reviewed. You\'ve developed consistent screening patterns — a strong trust signal.' },
+  TALENT_SCOUT:       { name: 'Talent Scout',        type: BADGE_TYPES.SCREENER,   threshold: 500,  description: '500 resumes reviewed. A power user — prioritised in the matching queue.' },
+  EXECUTIVE_SCREENER: { name: 'Executive Screener',  type: BADGE_TYPES.SCREENER,   threshold: 1000, description: '1,000 resumes reviewed. A platform pillar. Your feedback carries the highest non-recruiter weight.' },
 
   // Applicant milestones
-  FIRST_DRAFT:        { name: 'First Draft',         type: BADGE_TYPES.APPLICANT  },
-  REVISER:            { name: 'Reviser',             type: BADGE_TYPES.APPLICANT  },
-  IN_THE_RUNNING:     { name: 'In the Running',      type: BADGE_TYPES.APPLICANT  },
-  SERIAL_REVISER:     { name: 'Serial Reviser',      type: BADGE_TYPES.APPLICANT  },
-  PORTFOLIO_BUILDER:  { name: 'Portfolio Builder',   type: BADGE_TYPES.APPLICANT  },
-  ALWAYS_IMPROVING:   { name: 'Always Improving',    type: BADGE_TYPES.APPLICANT  },
+  FIRST_DRAFT:        { name: 'First Draft',         type: BADGE_TYPES.APPLICANT,  description: 'Awarded on your first resume upload. The review loop is open — start collecting feedback.' },
+  REVISER:            { name: 'Reviser',             type: BADGE_TYPES.APPLICANT,  description: 'You\'ve uploaded 3 versions of the same resume. Iteration is the point of Glance.' },
+  IN_THE_RUNNING:     { name: 'In the Running',      type: BADGE_TYPES.APPLICANT,  description: '5 total resumes uploaded. You\'re testing multiple resumes across different roles.' },
+  SERIAL_REVISER:     { name: 'Serial Reviser',      type: BADGE_TYPES.APPLICANT,  description: '10 versions of a single resume. An exceptional commitment to improvement.' },
+  PORTFOLIO_BUILDER:  { name: 'Portfolio Builder',   type: BADGE_TYPES.APPLICANT,  description: '10 total resumes uploaded. You\'re targeting multiple industries with a broad portfolio.' },
+  ALWAYS_IMPROVING:   { name: 'Always Improving',    type: BADGE_TYPES.APPLICANT,  description: 'A revised resume achieved a higher pass rate than its predecessor. The feedback loop is working.' },
 
   // Pass rate achievements
-  FIRST_PASS:         { name: 'First Pass',          type: BADGE_TYPES.PASS_RATE  },
-  TURNING_HEADS:      { name: 'Turning Heads',       type: BADGE_TYPES.PASS_RATE  },
-  HIRED_ENERGY:       { name: 'Hired Energy',        type: BADGE_TYPES.PASS_RATE  },
-  FLAWLESS:           { name: 'Flawless',            type: BADGE_TYPES.PASS_RATE  },
+  FIRST_PASS:         { name: 'First Pass',          type: BADGE_TYPES.PASS_RATE,  description: 'More than half of screeners kept this resume with 10+ reviews. A solid baseline result.' },
+  TURNING_HEADS:      { name: 'Turning Heads',       type: BADGE_TYPES.PASS_RATE,  description: '75%+ keep rate with 15+ reviews. Three quarters of screeners were impressed.' },
+  HIRED_ENERGY:       { name: 'Hired Energy',        type: BADGE_TYPES.PASS_RATE,  description: '90%+ keep rate with 20+ reviews. Near-exceptional performance — only 1 in 10 would trash this.' },
+  FLAWLESS:           { name: 'Flawless',            type: BADGE_TYPES.PASS_RATE,  description: '100% keep rate with 20+ reviews. A perfect score. Extremely rare.' },
 
   // Recruiter badges
-  VERIFIED_PRO:       { name: 'Verified Pro',        type: BADGE_TYPES.RECRUITER  },
-  INDUSTRY_STANDARD:  { name: 'Industry Standard',   type: BADGE_TYPES.RECRUITER  },
+  VERIFIED_PRO:       { name: 'Verified Pro',        type: BADGE_TYPES.RECRUITER,  description: 'Recruiter role confirmed. Unlocks higher reputation weighting and access to aggregate dashboards.' },
+  INDUSTRY_STANDARD:  { name: 'Industry Standard',   type: BADGE_TYPES.RECRUITER,  description: '200+ reviews as a verified recruiter. Your feedback carries the highest available weight in aggregate scoring.' },
 
   // Streak/consistency badges
-  ON_A_ROLL:          { name: 'On a Roll',           type: BADGE_TYPES.STREAK     },
-  RELIABLE:           { name: 'Reliable',            type: BADGE_TYPES.STREAK     },
-  VETERAN:            { name: 'Veteran',             type: BADGE_TYPES.STREAK     },
-  LIFER:              { name: 'Lifer',               type: BADGE_TYPES.STREAK     },
+  ON_A_ROLL:          { name: 'On a Roll',           type: BADGE_TYPES.STREAK,     description: '7 consecutive days of reviews. The review habit is forming.' },
+  RELIABLE:           { name: 'Reliable',            type: BADGE_TYPES.STREAK,     description: '30 active review days in a single month. Consistent, regular participation.' },
+  VETERAN:            { name: 'Veteran',             type: BADGE_TYPES.STREAK,     description: 'Active on Glance for 6 months. A long-term contributor to the platform.' },
+  LIFER:              { name: 'Lifer',               type: BADGE_TYPES.STREAK,     description: 'Active on Glance for 12 months. You\'ve lived through the platform\'s evolution.' },
 
   // Feedback quality badges
-  CONSTRUCTIVE:       { name: 'Constructive',        type: BADGE_TYPES.QUALITY    },
-  MENTOR:             { name: 'Mentor',              type: BADGE_TYPES.QUALITY    },
-  THE_ORACLE:         { name: 'The Oracle',          type: BADGE_TYPES.QUALITY    },
+  CONSTRUCTIVE:       { name: 'Constructive',        type: BADGE_TYPES.QUALITY,    description: '10 feedback upvotes from applicants. You\'re writing something worth reading.' },
+  MENTOR:             { name: 'Mentor',              type: BADGE_TYPES.QUALITY,    description: '50 upvoted feedback instances. You\'re effectively acting as a coach to applicants.' },
+  THE_ORACLE:         { name: 'The Oracle',          type: BADGE_TYPES.QUALITY,    description: 'Your verdicts consistently align with verified recruiter consensus. The strongest quality signal in the system.' },
 
   // Hidden badges
-  RUTHLESS:           { name: 'Ruthless',            type: BADGE_TYPES.HIDDEN     },
-  SOFT_TOUCH:         { name: 'Soft Touch',          type: BADGE_TYPES.HIDDEN     },
-  FIRST_BLOOD:        { name: 'First Blood',         type: BADGE_TYPES.HIDDEN     },
-  DECISIVE:           { name: 'Decisive',            type: BADGE_TYPES.HIDDEN     },
-  NIGHT_OWL:          { name: 'Night Owl',           type: BADGE_TYPES.HIDDEN     },
+  RUTHLESS:           { name: 'Ruthless',            type: BADGE_TYPES.HIDDEN,     description: 'Trashed 10 resumes in a row. You have high standards.' },
+  SOFT_TOUCH:         { name: 'Soft Touch',          type: BADGE_TYPES.HIDDEN,     description: 'Kept 10 resumes in a row. You see the best in every candidate.' },
+  FIRST_BLOOD:        { name: 'First Blood',         type: BADGE_TYPES.HIDDEN,     description: 'First reviewer of a brand new resume. You picked up a fresh one before anyone else.' },
+  DECISIVE:           { name: 'Decisive',            type: BADGE_TYPES.HIDDEN,     description: 'Average decision time under 3 seconds with 20+ reviews. You don\'t hesitate.' },
+  NIGHT_OWL:          { name: 'Night Owl',           type: BADGE_TYPES.HIDDEN,     description: 'Submitted a review between midnight and 5am. The hustle never sleeps.' },
 };
 
 // Grants a badge if the user doesn't already have it
