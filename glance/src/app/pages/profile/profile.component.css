@@ -219,20 +219,6 @@
 .cancel-btn:hover {
   background: #dc2626;
 }
-.user-header h1 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 900;
-  color: #111827;
-}
-
-.user-bio {
-  margin: 6px 0 0;
-  font-size: 16px;
-  color: #6b7280;
-}
-
-
 .summary-item {
   padding: 28px 12px 22px;
   text-align: center;
@@ -555,7 +541,6 @@
   color: #374151;
 }
 
-/* Recruiter verification */
 .verification-status {
   border-radius: 10px;
   padding: 14px 16px;
@@ -643,8 +628,6 @@
   margin: 0;
 }
 
-<<<<<<< HEAD
-/* Recent Activity panel header */
 .panel-header {
   display: flex;
   align-items: center;
@@ -673,7 +656,6 @@
   border-color: #0f8ecf;
 }
 
-/* Activity modal */
 .activity-modal-backdrop {
   position: fixed;
   inset: 0;
