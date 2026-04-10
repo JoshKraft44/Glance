@@ -28,11 +28,11 @@ services:
     restart: "no"
     environment:
       OLLAMA_HOST: http://ollama:11434
-      OLLAMA_MODEL: qwen3.5:2b
+      OLLAMA_MODEL: gemma3:1b
     depends_on:
       ollama:
         condition: service_healthy
-    command: ["pull", "qwen3.5:2b"]
+    command: ["pull", "gemma3:1b"]
 
   backend:
     build:
@@ -46,7 +46,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       OLLAMA_BASE_URL: http://ollama:11434
-      OLLAMA_MODEL: qwen3.5:2b
+      OLLAMA_MODEL: gemma3:1b
     volumes:
       - ./backend:/app
       - backend_uploads:/app/runtime-uploads
