@@ -270,49 +270,5 @@
       </div>
     </section>
 
-    <!-- Recruiter trends panel (recruiter / admin only) -->
-    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="isRecruiterOrAdmin">
-      <h3 class="text-xl font-bold text-slate-900 mb-1">Recruiter Trends</h3>
-      <p class="text-sm text-slate-500 mb-4">Platform-wide pass rates visible to verified recruiters and admins.</p>
-
-      <div *ngIf="!recruiterTrends" class="text-sm text-slate-500">Loading trends...</div>
-
-      <div *ngIf="recruiterTrends">
-        <!-- Overall stat -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
-          <div class="rounded-lg p-4 bg-slate-50 border border-slate-200">
-            <div class="text-xs text-slate-500">Overall Pass Rate</div>
-            <div class="text-2xl font-bold text-slate-900">{{ recruiterTrends.overall.overall_pass_rate }}%</div>
-          </div>
-          <div class="rounded-lg p-4 bg-slate-50 border border-slate-200">
-            <div class="text-xs text-slate-500">Total Reviews</div>
-            <div class="text-2xl font-bold text-slate-900">{{ recruiterTrends.overall.total_reviews }}</div>
-          </div>
-          <!-- Recruiter vs Standard split -->
-          <div class="rounded-lg p-4 bg-cyan-50 border border-cyan-100 sm:col-span-1 col-span-2"
-            *ngFor="let row of recruiterTrends.byReviewerType">
-            <div class="text-xs text-cyan-700 capitalize">{{ row.user_type }} Pass Rate</div>
-            <div class="text-2xl font-bold text-cyan-700">{{ row.pass_rate }}%</div>
-            <div class="text-xs text-slate-400">{{ row.total_reviews }} reviews</div>
-          </div>
-        </div>
-
-        <!-- By job title -->
-        <div *ngIf="recruiterTrends.byJobTitle.length > 0">
-          <h4 class="text-sm font-semibold text-slate-700 mb-2">Pass Rate by Job Title</h4>
-          <div class="space-y-2">
-            <div *ngFor="let row of recruiterTrends.byJobTitle" class="flex items-center gap-3">
-              <span class="text-sm text-slate-600 w-48 shrink-0 truncate">{{ row.job_title }}</span>
-              <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full rounded-full bg-cyan-500" [style.width.%]="row.pass_rate"></div>
-              </div>
-              <span class="text-xs font-semibold text-slate-700 w-10 text-right">{{ row.pass_rate }}%</span>
-              <span class="text-xs text-slate-400 w-16 text-right">{{ row.total_reviews }} reviews</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 </div>

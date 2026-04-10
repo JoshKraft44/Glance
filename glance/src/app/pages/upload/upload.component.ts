@@ -39,8 +39,10 @@ export class UploadComponent implements OnInit {
   isVersionMode = false;
   resumeTitle = '';
   targetJobTitle = '';
+  industry = '';
   jobTitles: string[] = [];
   jobTitleSuggestions: string[] = [];
+  industries: string[] = [];
   isSubmitting = false;
   submitError = '';
   submitStage = '';
@@ -57,6 +59,11 @@ export class UploadComponent implements OnInit {
         this.jobTitles = [];
         this.jobTitleSuggestions = [];
       }
+    });
+
+    this.uploadService.getIndustries().subscribe({
+      next: (industries) => { this.industries = industries; },
+      error: () => { this.industries = []; }
     });
   }
 
@@ -104,7 +111,7 @@ export class UploadComponent implements OnInit {
       return true;
     }
 
-    return Boolean(this.resumeTitle.trim() && this.targetJobTitle.trim());
+    return Boolean(this.resumeTitle.trim() && this.targetJobTitle.trim() && this.industry);
   }
 
   onTargetJobTitleChange(value: string) {
@@ -142,7 +149,7 @@ export class UploadComponent implements OnInit {
         this.submitStage = 'Creating resume track...';
         const group = await firstValueFrom(
           this.uploadService
-            .createResumeGroup(this.resumeTitle.trim(), this.targetJobTitle.trim())
+            .createResumeGroup(this.resumeTitle.trim(), this.targetJobTitle.trim(), this.industry || undefined)
             .pipe(timeout(15000))
         );
 

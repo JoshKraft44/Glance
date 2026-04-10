@@ -14,6 +14,7 @@ export class Navbar implements OnInit {
   isLoggedIn = false;
   isAdmin = false;
   isStandard = false;
+  isRecruiter = false;
   mobileMenuOpen = false;
 
   constructor(private authService: AuthService, private router: Router) {}
@@ -23,6 +24,7 @@ export class Navbar implements OnInit {
       this.isLoggedIn = !!user;
       this.isAdmin = user?.user_type === 'admin';
       this.isStandard = user?.user_type === 'standard';
+      this.isRecruiter = user?.user_type === 'recruiter';
       this.mobileMenuOpen = false;
     });
   }
