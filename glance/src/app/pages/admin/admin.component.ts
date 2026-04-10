@@ -26,12 +26,24 @@ export class AdminComponent implements OnInit {
   logsLoading = false;
   verificationsLoading = false;
 
-  banReasons: Record<number, string> = {};
+  showBanModal = false;
+  banTargetUser: AdminUser | null = null;
+  banReasonDraft = '';
 
   selectedUserResumes: AdminResume[] = [];
   selectedUserEmail = '';
   resumesLoading = false;
   showResumesModal = false;
+
+  selectedUserDetail: AdminUser | null = null;
+  userDetailLoading = false;
+  showUserDetailModal = false;
+  userNotesDraft = '';
+  notesSaving = false;
+  reputationDraft: number | null = null;
+  reputationSaving = false;
+  reputationSaved = false;
+  notesSaved = false;
 
   constructor(private adminService: AdminService, private recruiterService: RecruiterService) {}
 
@@ -71,13 +83,24 @@ export class AdminComponent implements OnInit {
     });
   }
 
-  banUser(user: AdminUser) {
-    const reason = this.banReasons[user.user_id] || undefined;
-    this.adminService.banUser(user.user_id, reason).subscribe({
+  openBanModal(user: AdminUser) {
+    this.banTargetUser = user;
+    this.banReasonDraft = '';
+    this.showBanModal = true;
+  }
+
+  closeBanModal() {
+    this.showBanModal = false;
+    this.banTargetUser = null;
+  }
+
+  confirmBan() {
+    if (!this.banTargetUser) return;
+    this.adminService.banUser(this.banTargetUser.user_id, this.banReasonDraft || undefined).subscribe({
       next: (updated) => {
         const idx = this.users.findIndex(u => u.user_id === updated.user_id);
         if (idx !== -1) this.users[idx] = updated;
-        delete this.banReasons[user.user_id];
+        this.closeBanModal();
       }
     });
   }
@@ -100,6 +123,80 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  openUserDetail(userId: string) {
+    this.selectedUserDetail = null;
+    this.userDetailLoading = true;
+    this.showUserDetailModal = true;
+    this.adminService.getUser(userId).subscribe({
+      next: (user) => {
+        this.selectedUserDetail = user;
+        this.userNotesDraft = user.admin_notes ?? '';
+        this.reputationDraft = user.reputation;
+        this.userDetailLoading = false;
+      },
+      error: () => { this.userDetailLoading = false; }
+    });
+  }
+
+  closeUserDetailModal() {
+    this.showUserDetailModal = false;
+  }
+
+  saveReputation() {
+    if (!this.selectedUserDetail || this.reputationDraft === null) return;
+    this.reputationSaving = true;
+    this.adminService.updateReputation(String(this.selectedUserDetail.user_id), this.reputationDraft).subscribe({
+      next: (updated) => {
+        this.selectedUserDetail!.reputation = updated.reputation;
+        this.reputationDraft = updated.reputation;
+        this.reputationSaving = false;
+        this.reputationSaved = true;
+        setTimeout(() => { this.reputationSaved = false; }, 2000);
+        const idx = this.users.findIndex(u => u.user_id === updated.user_id);
+        if (idx !== -1) this.users[idx] = { ...this.users[idx], reputation: updated.reputation };
+      },
+      error: () => { this.reputationSaving = false; }
+    });
+  }
+
+  saveNotes() {
+    if (!this.selectedUserDetail) return;
+    this.notesSaving = true;
+    this.adminService.updateNotes(String(this.selectedUserDetail.user_id), this.userNotesDraft).subscribe({
+      next: (res) => {
+        this.selectedUserDetail!.admin_notes = res.admin_notes;
+        this.notesSaving = false;
+        this.notesSaved = true;
+        setTimeout(() => { this.notesSaved = false; }, 2000);
+      },
+      error: () => { this.notesSaving = false; }
+    });
+  }
+
+  banUserDetail() {
+    if (!this.selectedUserDetail) return;
+    this.adminService.banUser(this.selectedUserDetail.user_id).subscribe({
+      next: (updated) => {
+        this.selectedUserDetail!.is_banned = updated.is_banned;
+        this.selectedUserDetail!.banned_at = updated.banned_at;
+        const idx = this.users.findIndex(u => u.user_id === updated.user_id);
+        if (idx !== -1) this.users[idx] = { ...this.users[idx], ...updated };
+      }
+    });
+  }
+
+  unbanUserDetail() {
+    if (!this.selectedUserDetail) return;
+    this.adminService.unbanUser(this.selectedUserDetail.user_id).subscribe({
+      next: (updated) => {
+        this.selectedUserDetail!.is_banned = updated.is_banned;
+        this.selectedUserDetail!.banned_at = null;
+        const idx = this.users.findIndex(u => u.user_id === updated.user_id);
+        if (idx !== -1) this.users[idx] = { ...this.users[idx], ...updated };
+      }
+    });
+  }
+
   viewResumes(user: AdminUser) {
     this.selectedUserEmail = user.email;
     this.selectedUserResumes = [];
@@ -117,6 +214,15 @@ export class AdminComponent implements OnInit {
 
   resumeFileUrl(path: string): string {
     return this.adminService.fileUrl(path);
+  }
+
+  banFlaggedUser(flag: AdminFlag) {
+    if (!flag.target_user_id) return;
+    this.adminService.banUser(flag.target_user_id as any).subscribe({
+      next: () => {
+        flag.target_is_banned = true;
+      }
+    });
   }
 
   resolveFlag(flag: AdminFlag) {

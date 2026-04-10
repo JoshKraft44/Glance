@@ -2,7 +2,7 @@
 
   <main class="profile-main">
     <section class="summary-card">
-      <button class="continue-btn" (click)="goToReview()">Continue Reviewing</button>
+      <button class="continue-btn" routerLink="/review">Continue Reviewing</button>
 
       <div class="user-header">
         <div class="user-info">
@@ -106,16 +106,25 @@
         </div>
 
         <div class="panel">
-          <h2>Recent Activity</h2>
+          <div class="panel-header">
+            <h2>Recent Activity</h2>
+            <button
+              *ngIf="recentActivity.length > 3"
+              class="see-all-btn"
+              (click)="showActivityModal = true"
+            >
+              See all {{ recentActivity.length }}
+            </button>
+          </div>
 
           <div *ngIf="recentActivity.length > 0">
             <div
               class="activity-item"
-              *ngFor="let item of recentActivity"
+              *ngFor="let item of previewActivity"
             >
               <div>
                 <div class="activity-title">{{ item.title }}</div>
-                <div class="activity-date">{{ item.date }}</div>
+                <div class="activity-date">{{ item.date | date:'mediumDate' }}</div>
               </div>
 
               <span
@@ -132,6 +141,38 @@
             <i class="fas fa-history text-4xl text-slate-300 mb-2"></i>
             <p class="text-slate-500">No recent activity</p>
             <p class="text-sm text-slate-400">Your review history will appear here</p>
+          </div>
+        </div>
+
+        <!-- Activity modal -->
+        <div
+          class="activity-modal-backdrop"
+          *ngIf="showActivityModal"
+          (click)="showActivityModal = false"
+        >
+          <div class="activity-modal" (click)="$event.stopPropagation()">
+            <div class="activity-modal-header">
+              <h3>Recent Activity</h3>
+              <button class="modal-close-btn" (click)="showActivityModal = false">&#10005;</button>
+            </div>
+            <div class="activity-modal-body">
+              <div
+                class="activity-item"
+                *ngFor="let item of recentActivity"
+              >
+                <div>
+                  <div class="activity-title">{{ item.title }}</div>
+                  <div class="activity-date">{{ item.date | date:'mediumDate' }}</div>
+                </div>
+                <span
+                  class="verdict"
+                  [class.keep]="item.verdict === 'Keep'"
+                  [class.trash]="item.verdict === 'Trash'"
+                >
+                  {{ item.verdict }}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -236,7 +277,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" *ngIf="isStandardUser">
         <h2>Recruiter Verification</h2>
 
         <div *ngIf="verificationLoading" class="empty-state">
@@ -281,5 +322,9 @@
         </ng-container>
       </div>
     </section>
+
+    <div class="logout-section">
+      <button class="logout-btn" (click)="logout()">Log Out</button>
+    </div>
   </main>
 </div>
