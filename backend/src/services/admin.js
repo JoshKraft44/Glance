@@ -88,6 +88,14 @@ async function getResumesByUser(userId) {
   return result.rows;
 }
 
+async function deleteReview(reviewId) {
+  const result = await pool.query(
+    `DELETE FROM reviews WHERE review_id = $1 RETURNING review_id, resume_id`,
+    [reviewId]
+  );
+  return result.rows[0] || null;
+}
+
 module.exports = {
   updateUserRole,
   banUser,
@@ -95,5 +103,6 @@ module.exports = {
   getUser,
   updateAdminNotes,
   listUsers,
-  getResumesByUser
+  getResumesByUser,
+  deleteReview
 };

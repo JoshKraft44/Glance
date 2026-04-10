@@ -98,4 +98,8 @@ export class AdminService {
   updateNotes(userId: string, notes: string): Observable<{ user_id: string; admin_notes: string | null }> {
     return this.http.put<{ user_id: string; admin_notes: string | null }>(`${this.apiUrl}/admin/users/${userId}/notes`, { notes }, { withCredentials: true });
   }
+
+  deleteReview(reviewId: string): Observable<{ deleted: boolean; review_id: string }> {
+    return this.http.delete<{ deleted: boolean; review_id: string }>(`${this.apiUrl}/admin/reviews/${reviewId}`, { withCredentials: true });
+  }
 }

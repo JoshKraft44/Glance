@@ -435,5 +435,6 @@ module.exports = {
   getNextResumeForReview,
   createReview,
   getReviewsForOwnedResume,
-  rateReviewFeedback
+  rateReviewFeedback,
+  updateAggregatedScore
 };
