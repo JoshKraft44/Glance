@@ -81,6 +81,7 @@ interface ProfileBadge {
   icon: string;
   earned: boolean;
   highlight: boolean;
+  description: string;
 }
 
 interface ProfileLevel {
@@ -324,11 +325,45 @@ export class ProfileComponent implements OnInit {
       hidden: '\u{1F3C5}'
     };
 
+    const descriptionByName: Record<string, string> = {
+      'First Glance':       'Awarded on completion of your very first review. A sign the review loop is working.',
+      'Quick Study':        "Reviewed 10 resumes. You're forming opinions — the system is starting to learn your behaviour.",
+      'Sharp Eye':          "A meaningful commitment. You've seen enough variety that your feedback carries real signal.",
+      'Seasoned Screener':  "100 resumes reviewed. You've developed consistent screening patterns — a strong trust signal.",
+      'Talent Scout':       '500 resumes reviewed. A power user — prioritised in the matching queue.',
+      'Executive Screener': '1,000 resumes reviewed. A platform pillar. Your feedback carries the highest non-recruiter weight.',
+      'First Draft':        'Awarded on your first resume upload. The review loop is open — start collecting feedback.',
+      'Reviser':            "You've uploaded 3 versions of the same resume. Iteration is the point of Glance.",
+      'In the Running':     "5 total resumes uploaded. You're testing multiple resumes across different roles.",
+      'Serial Reviser':     '10 versions of a single resume. An exceptional commitment to improvement.',
+      'Portfolio Builder':  "10 total resumes uploaded. You're targeting multiple industries with a broad portfolio.",
+      'Always Improving':   'A revised resume achieved a higher pass rate than its predecessor. The feedback loop is working.',
+      'First Pass':         'More than half of screeners kept this resume with 10+ reviews. A solid baseline result.',
+      'Turning Heads':      '75%+ keep rate with 15+ reviews. Three quarters of screeners were impressed.',
+      'Hired Energy':       '90%+ keep rate with 20+ reviews. Near-exceptional performance — only 1 in 10 would trash this.',
+      'Flawless':           '100% keep rate with 20+ reviews. A perfect score. Extremely rare.',
+      'Verified Pro':       'Recruiter role confirmed. Unlocks higher reputation weighting and access to aggregate dashboards.',
+      'Industry Standard':  '200+ reviews as a verified recruiter. Your feedback carries the highest available weight in aggregate scoring.',
+      'On a Roll':          '7 consecutive days of reviews. The review habit is forming.',
+      'Reliable':           '30 active review days in a single month. Consistent, regular participation.',
+      'Veteran':            'Active on Glance for 6 months. A long-term contributor to the platform.',
+      'Lifer':              "Active on Glance for 12 months. You've lived through the platform's evolution.",
+      'Constructive':       "10 feedback upvotes from applicants. You're writing something worth reading.",
+      'Mentor':             "50 upvoted feedback instances. You're effectively acting as a coach to applicants.",
+      'The Oracle':         'Your verdicts consistently align with verified recruiter consensus. The strongest quality signal in the system.',
+      'Ruthless':           'Trashed 10 resumes in a row. You have high standards.',
+      'Soft Touch':         'Kept 10 resumes in a row. You see the best in every candidate.',
+      'First Blood':        'First reviewer of a brand new resume. You picked up a fresh one before anyone else.',
+      'Decisive':           "Average decision time under 3 seconds with 20+ reviews. You don't hesitate.",
+      'Night Owl':          'Submitted a review between midnight and 5am. The hustle never sleeps.',
+    };
+
     this.badges = awards.map((award) => ({
       name: award.award_name,
       icon: iconByType[award.award_type] || '\u{1F3C5}',
       earned: true,
-      highlight: true
+      highlight: true,
+      description: descriptionByName[award.award_name] || ''
     }));
   }
 

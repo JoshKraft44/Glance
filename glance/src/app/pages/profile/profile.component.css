@@ -398,6 +398,43 @@
   gap: 10px;
   text-align: center;
   padding: 12px;
+  position: relative;
+}
+
+.badge-tooltip {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 8px 12px;
+  border-radius: 8px;
+  width: 200px;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 10;
+  white-space: normal;
+}
+
+.badge-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #1e293b;
+}
+
+.badge-card:hover .badge-tooltip {
+  visibility: visible;
+  opacity: 1;
 }
 
 .badge-card.highlight {
