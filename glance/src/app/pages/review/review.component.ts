@@ -278,6 +278,6 @@ export class ReviewComponent implements OnInit, OnDestroy {
   }
 
   get canSubmitReview(): boolean {
-    return Boolean(this.currentResume && this.verdict && !this.isSubmitting);
+    return Boolean(this.currentResume && this.verdict && this.feedbackText.trim().length > 0 && !this.isSubmitting);
   }
 }
