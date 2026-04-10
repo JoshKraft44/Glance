@@ -77,6 +77,10 @@ router.put('/admin/recruiter/verifications/:verificationId', requireAdmin, async
     if (status === 'approved') {
       const adminService = require('../services/admin');
       await adminService.updateUserRole(verification.user_id, 'recruiter');
+      const { grantBadge } = require('../services/badges');
+      grantBadge(verification.user_id, 'VERIFIED_PRO').catch((err) => {
+        console.error('Verified Pro badge grant failed:', err);
+      });
     }
 
     return res.json(verification);
