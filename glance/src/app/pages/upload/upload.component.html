@@ -27,11 +27,32 @@
 
       <!-- Step 1: Upload PDF -->
       <ng-container *ngIf="step === 1">
-        <h1 class="text-2xl font-bold text-slate-900 text-center mb-1">Upload Your Resume</h1>
+        <h1 class="text-2xl font-bold text-slate-900 text-center mb-1">
+          {{ isVersionMode ? 'Upload New Version' : 'Upload Your Resume' }}
+        </h1>
         <p class="text-slate-500 text-center mb-6">Upload a PDF version of your resume to start receiving feedback</p>
+
+        <!-- Group limit banner -->
+        <div *ngIf="groupLimitReached" class="rounded-xl bg-red-50 border border-red-200 p-5 text-center mb-4">
+          <p class="font-bold text-red-700 mb-1">Resume limit reached</p>
+          <p class="text-sm text-red-600">You already have 5 resumes. Delete one from your dashboard before uploading a new one.</p>
+          <button (click)="goToDashboard()" class="mt-3 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700">
+            Go to Dashboard
+          </button>
+        </div>
+
+        <!-- Version limit banner -->
+        <div *ngIf="versionLimitReached" class="rounded-xl bg-red-50 border border-red-200 p-5 text-center mb-4">
+          <p class="font-bold text-red-700 mb-1">Version limit reached</p>
+          <p class="text-sm text-red-600">This resume already has 5 versions. Delete an older version from your dashboard before adding another.</p>
+          <button (click)="goToDashboard()" class="mt-3 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700">
+            Go to Dashboard
+          </button>
+        </div>
 
         <!-- Drop zone -->
         <div
+          *ngIf="!groupLimitReached && !versionLimitReached"
           class="drop-zone"
           [class.dragging]="isDragging"
           (dragover)="onDragOver($event)"
@@ -50,7 +71,7 @@
         </div>
 
         <!-- Tips -->
-        <div class="mt-5 rounded-xl bg-orange-50 border border-orange-100 p-4">
+        <div *ngIf="!groupLimitReached && !versionLimitReached" class="mt-5 rounded-xl bg-orange-50 border border-orange-100 p-4">
           <p class="font-semibold text-slate-800 mb-2">Before you upload:</p>
           <ul class="space-y-1">
             <li class="flex items-start gap-2 text-sm text-slate-600">

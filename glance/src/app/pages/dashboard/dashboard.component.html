@@ -219,9 +219,14 @@
                 <div class="font-semibold text-slate-900">{{ version.version }}</div>
                 <div class="text-xs text-slate-400">{{ version.reviews }} reviews &middot; {{ version.date }}</div>
               </div>
-              <div class="history-score text-xl font-bold"
-                [ngClass]="version.score >= 70 ? 'text-emerald-600' : version.score >= 50 ? 'text-amber-500' : 'text-red-500'">
-                {{ version.score }}%
+              <div class="flex items-center gap-2">
+                <div class="history-score text-xl font-bold"
+                  [ngClass]="version.score >= 70 ? 'text-emerald-600' : version.score >= 50 ? 'text-amber-500' : 'text-red-500'">
+                  {{ version.score }}%
+                </div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
               </div>
             </button>
           </div>

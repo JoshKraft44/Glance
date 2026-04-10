@@ -11,6 +11,14 @@ async function createResumeGroup(ownerId, resumeTitle, jobTitle, industry) {
   return result.rows[0];
 }
 
+async function countResumeGroupsByOwner(ownerId) {
+  const result = await pool.query(
+    `SELECT COUNT(*) AS count FROM resume_groups WHERE owner_id = $1`,
+    [ownerId]
+  );
+  return parseInt(result.rows[0].count, 10);
+}
+
 // Use to load all resume groups owned by id
 async function getResumeGroupsByOwner(ownerId) {
   const result = await pool.query(
@@ -80,6 +88,7 @@ async function deleteResumeGroup(groupId, ownerId) {
 
 module.exports = {
   createResumeGroup,
+  countResumeGroupsByOwner,
   getResumeGroupsByOwner,
   getOwnedResumeGroup,
   getOwnedResumeGroupWithResumes,
