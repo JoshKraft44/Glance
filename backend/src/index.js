@@ -1,6 +1,8 @@
 // load the .env file
 require('dotenv').config();
 
+console.log('[startup] dotenv loaded');
+
 const path = require('path');
 
 // web framework stuff - default
@@ -8,9 +10,12 @@ const express = require('express');
 const cors = require('cors');
 // path to db image
 const pool = require('../db/db');
+console.log('[startup] db pool created');
 const authService = require('./services/auth');
+console.log('[startup] auth service loaded');
 const checkNotBanned = require('./middleware/banned');
 const errorHandler = require('./middleware/errorHandler');
+console.log('[startup] middleware loaded');
 
 // app instance
 const app = express();
@@ -68,10 +73,11 @@ app.use('/api', require('./routes/recruiter'));
 // keep this separate
 app.use(errorHandler);
 
-// read port from env 
-const PORT = process.env.PORT;
+// read port from env
+const PORT = process.env.PORT || 8080;
 // start http server
-app.listen(PORT, '::', () => {
+console.log(`[startup] about to listen on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT}`);
 });
 
