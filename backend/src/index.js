@@ -71,7 +71,7 @@ app.use(errorHandler);
 // read port from env 
 const PORT = process.env.PORT;
 // start http server
-app.listen(PORT, () => {
+app.listen(PORT, '::', () => {
   console.log(`Server running on port ${PORT}`);
 });
 
