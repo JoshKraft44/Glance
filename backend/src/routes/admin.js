@@ -155,7 +155,9 @@ router.delete('/admin/reviews/:reviewId', requireAdmin, async (req, res, next) =
     }
 
     await updateAggregatedScore(deleted.resume_id);
-    await logAction(req.user.user_id, 'review_deleted', deleted.review_id, null);
+    logAction(req.user.user_id, 'review_deleted', deleted.review_id, null).catch((err) => {
+      console.error('Failed to log review_deleted action:', err);
+    });
     return res.json({ deleted: true, review_id: deleted.review_id });
   } catch (err) {
     return next(err);
