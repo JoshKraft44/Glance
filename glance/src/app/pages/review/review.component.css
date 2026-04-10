@@ -12,61 +12,6 @@
 }
 
 /* ── Navbar ───────────────────────────────────────────── */
-.review-navbar {
-  height: 64px;
-  background: white;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 0 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: #111827;
-  font-weight: 700;
-}
-
-.brand-icon { width: 32px; height: 32px; object-fit: contain; }
-.brand-name { font-size: 18px; }
-
-.review-nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.nav-link {
-  text-decoration: none;
-  color: #6b7280;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.nav-link.active {
-  color: #0891b2;
-  font-weight: 600;
-}
-
-.profile-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid #0891b2;
-  color: #0891b2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-}
-
-.profile-icon svg { width: 16px; height: 16px; }
-
 /* ── Empty state ──────────────────────────────────────── */
 .empty-state {
   flex: 1;
@@ -124,8 +69,6 @@
 
 .job-label  { font-size: 12px; color: #9ca3af; display: block; margin-bottom: 4px; }
 .job-title  { font-size: 20px; font-weight: 800; color: #0f172a; display: block; margin-bottom: 6px; }
-.job-meta   { color: #6b7280; font-size: 13px; }
-
 .review-stats-bar {
   background: white;
   border: 1px solid #dbe2ea;
@@ -166,6 +109,16 @@
   overflow-y: auto;
 }
 
+.resume-stage {
+  position: relative;
+}
+
+.resume-stage.locked .resume-document {
+  filter: blur(12px) grayscale(0.2);
+  pointer-events: none;
+  user-select: none;
+}
+
 .resume-placeholder {
   display: flex;
   flex-direction: column;
@@ -188,18 +141,48 @@
   background: #fff;
 }
 
-.resume-open-link {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #0891b2;
-  text-decoration: none;
+.resume-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(248, 250, 252, 0.72);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 10px;
+  backdrop-filter: blur(1px);
 }
 
-.resume-open-link:hover {
-  color: #0e7490;
-  text-decoration: underline;
+.resume-overlay.expired {
+  background: rgba(255, 245, 245, 0.78);
+}
+
+.resume-overlay-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.resume-overlay-title {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.resume-overlay-copy {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #475569;
 }
 
 /* ── Verdict column ───────────────────────────────────── */
@@ -256,6 +239,12 @@
   color: #155e75;
   background: #ecfeff;
   border: 1px solid #a5f3fc;
+}
+
+.status-message.warning {
+  color: #9a3412;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
 }
 
 .decision-btn {
@@ -337,30 +326,6 @@
 .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ── Footer ───────────────────────────────────────────── */
-.review-footer {
-  background: white;
-  border-top: 1px solid #e5e7eb;
-  padding: 14px 22px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
-.footer-icons { display: flex; gap: 14px; }
-
-.footer-icons a {
-  display: flex;
-  align-items: center;
-  color: #9ca3af;
-  transition: color 0.15s;
-}
-
-.footer-icons a:hover { color: #0891b2; }
-.footer-icons svg     { width: 16px; height: 16px; }
-.footer-text          { font-size: 12px; color: #9ca3af; }
-
 /* ── Mobile ───────────────────────────────────────────── */
 /* Stack the review workspace vertically for tablet/phone widths */
 @media (max-width: 860px) {
@@ -408,11 +373,6 @@
     line-height: 1.45;
   }
 
-  .review-footer {
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
-  }
 }
 
 /* Small phones: reduce spacing and keep decision buttons prominent */

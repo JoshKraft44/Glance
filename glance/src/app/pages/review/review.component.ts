@@ -15,11 +15,16 @@ import { FlagService } from '../../services/flag.service';
 })
 export class ReviewComponent implements OnInit, OnDestroy {
   private timerInterval: any;
+  private prepInterval: any;
+  private expireOverlayTimeout: any;
   private keepCount = 0;
   readonly TIMER_START = 10;
+  readonly PREP_COUNTDOWN_START = 3;
 
   timeRemaining = this.TIMER_START;
+  prepCountdownRemaining = this.PREP_COUNTDOWN_START;
   timerExpired = false;
+  isPrepCountdownActive = false;
 
   hasAssignedResumes = true;
 
@@ -62,38 +67,84 @@ export class ReviewComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.clearTimer();
+    this.clearTimers();
   }
 
   private startTimer() {
+    this.clearExpireOverlayTimeout();
     this.timeRemaining = this.TIMER_START;
     this.timerExpired = false;
     this.timerInterval = setInterval(() => {
       this.timeRemaining--;
       if (this.timeRemaining <= 0) {
         this.timeRemaining = 0;
-        this.timerExpired = true;
-        this.clearTimer();
+        this.clearReviewTimer();
+        this.clearExpireOverlayTimeout();
+        this.expireOverlayTimeout = setTimeout(() => {
+          this.timerExpired = true;
+          this.cdr.detectChanges();
+        }, 500);
       }
       this.cdr.detectChanges();
     }, 1000);
   }
 
-  private clearTimer() {
+  private startPrepCountdown() {
+    this.clearTimers();
+    this.isPrepCountdownActive = true;
+    this.prepCountdownRemaining = this.PREP_COUNTDOWN_START;
+    this.timerExpired = false;
+    this.timeRemaining = this.TIMER_START;
+
+    this.prepInterval = setInterval(() => {
+      this.prepCountdownRemaining--;
+
+      if (this.prepCountdownRemaining <= 0) {
+        this.prepCountdownRemaining = 0;
+        this.isPrepCountdownActive = false;
+        this.clearPrepCountdown();
+        this.startTimer();
+      }
+
+      this.cdr.detectChanges();
+    }, 1000);
+  }
+
+  private clearPrepCountdown() {
+    if (this.prepInterval) {
+      clearInterval(this.prepInterval);
+      this.prepInterval = null;
+    }
+  }
+
+  private clearReviewTimer() {
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
       this.timerInterval = null;
     }
   }
 
+  private clearExpireOverlayTimeout() {
+    if (this.expireOverlayTimeout) {
+      clearTimeout(this.expireOverlayTimeout);
+      this.expireOverlayTimeout = null;
+    }
+  }
+
+  private clearTimers() {
+    this.clearPrepCountdown();
+    this.clearReviewTimer();
+    this.clearExpireOverlayTimeout();
+  }
+
   selectVerdict(verdict: 'keep' | 'trash') {
-    if (!this.currentResume || this.isSubmitting) {
+    if (!this.currentResume || this.isSubmitting || this.isPrepCountdownActive) {
       return;
     }
 
     this.submitError = '';
     this.verdict = verdict;
-    this.clearTimer();
+    this.clearReviewTimer();
   }
 
   submitReview() {
@@ -134,7 +185,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.clearTimer();
+    this.clearTimers();
     this.verdict = null;
     this.feedbackText = '';
     this.resumePreviewUrl = null;
@@ -157,14 +208,14 @@ export class ReviewComponent implements OnInit, OnDestroy {
         this.isSubmitting = false;
         this.verdict = null;
         this.feedbackText = '';
-        this.startTimer();
+        this.startPrepCountdown();
       },
       error: (error) => {
         if (error?.status === 404) {
           this.hasAssignedResumes = false;
           this.currentResume = null;
           this.resumePreviewUrl = null;
-          this.clearTimer();
+          this.clearTimers();
           return;
         }
         this.loadError = error?.error?.error || 'Failed to load a resume. Please refresh and try again.';
@@ -172,7 +223,7 @@ export class ReviewComponent implements OnInit, OnDestroy {
         this.currentResume = null;
         this.resumePreviewUrl = null;
         this.isSubmitting = false;
-        this.clearTimer();
+        this.clearTimers();
       }
     });
   }
@@ -197,9 +248,33 @@ export class ReviewComponent implements OnInit, OnDestroy {
   }
 
   get timerColor(): string {
+    if (this.isPrepCountdownActive) return 'text-slate-500';
+    if (this.timerExpired) return 'text-red-500';
     if (this.timeRemaining <= 3) return 'text-red-500';
     if (this.timeRemaining <= 6) return 'text-amber-500';
     return 'text-cyan-600';
+  }
+
+  get timerLabel(): string {
+    return this.isPrepCountdownActive ? 'Review starts in:' : 'Time Remaining:';
+  }
+
+  get timerDisplay(): string {
+    return this.isPrepCountdownActive
+      ? `${this.prepCountdownRemaining}s`
+      : `${this.timeRemaining}s`;
+  }
+
+  get timerProgressPercent(): number {
+    if (this.isPrepCountdownActive) {
+      return (this.prepCountdownRemaining / this.PREP_COUNTDOWN_START) * 100;
+    }
+
+    return (this.timeRemaining / this.TIMER_START) * 100;
+  }
+
+  get isResumeLocked(): boolean {
+    return this.isPrepCountdownActive || this.timerExpired;
   }
 
   get canSubmitReview(): boolean {

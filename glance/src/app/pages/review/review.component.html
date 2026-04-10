@@ -51,21 +51,29 @@
           <p>Resume will appear here</p>
         </div>
         <div *ngIf="currentResume">
-          <iframe
-            *ngIf="resumePreviewUrl"
-            class="resume-document"
-            [src]="resumePreviewUrl"
-            title="Resume preview"
-          ></iframe>
-          <a
-            *ngIf="currentResume.fileUrl"
-            class="resume-open-link"
-            [href]="currentResume.fileUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open resume in new tab
-          </a>
+          <div class="resume-stage" [class.locked]="isResumeLocked">
+            <iframe
+              *ngIf="resumePreviewUrl"
+              class="resume-document"
+              [src]="resumePreviewUrl"
+              title="Resume preview"
+            ></iframe>
+            <div *ngIf="isResumeLocked" class="resume-overlay" [class.expired]="timerExpired">
+              <p class="resume-overlay-eyebrow">
+                {{ isPrepCountdownActive ? 'Get ready' : 'Time expired' }}
+              </p>
+              <div class="resume-overlay-title">
+                {{ isPrepCountdownActive ? prepCountdownRemaining : 'Resume hidden' }}
+              </div>
+              <p class="resume-overlay-copy">
+                {{
+                  isPrepCountdownActive
+                    ? 'Use this moment to read the job title and skim the screening tips before the review begins.'
+                    : 'Your viewing time is over. Submit from your first impression or move on to the next resume.'
+                }}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -73,18 +81,18 @@
     <!-- Col 3 top: Timer + Keep/Trash -->
     <div class="verdict-top">
       <div class="timer-bar">
-        <span class="timer-label">Time Remaining: </span>
-        <span class="timer-value" [ngClass]="timerColor">{{ timerExpired ? '0s' :timeRemaining + 's' }}</span>
+        <span class="timer-label">{{ timerLabel }}</span>
+        <span class="timer-value" [ngClass]="timerColor">{{ timerDisplay }}</span>
       </div>
       <div class="timer-track">
-        <div class="timer-fill" [style.width.%]="(timeRemaining / TIMER_START) * 100"></div>
+        <div class="timer-fill" [style.width.%]="timerProgressPercent"></div>
       </div>
       <div class="verdict-buttons">
         <button
           class="decision-btn keep-btn"
           [class.selected]="verdict === 'keep'"
           (click)="selectVerdict('keep')"
-          [disabled]="isSubmitting"
+          [disabled]="isSubmitting || isPrepCountdownActive"
         >
           Keep
         </button>
@@ -92,11 +100,17 @@
           class="decision-btn trash-btn"
           [class.selected]="verdict === 'trash'"
           (click)="selectVerdict('trash')"
-          [disabled]="isSubmitting"
+          [disabled]="isSubmitting || isPrepCountdownActive"
         >
           Trash
         </button>
       </div>
+      <p *ngIf="isPrepCountdownActive" class="status-message info">
+        Review starts shortly. Keep the job title and screening tips in mind before the resume appears.
+      </p>
+      <p *ngIf="timerExpired" class="status-message warning">
+        Time is up. The resume is now blurred, but you can still submit based on your first impression or skip it.
+      </p>
       <p *ngIf="verdict" class="status-message info">
         Decision selected: <strong>{{ verdict === 'keep' ? 'Keep' : 'Trash' }}</strong>. Add optional feedback, then submit.
       </p>
@@ -109,7 +123,7 @@
       <div class="feedback-box">
         <textarea
           [(ngModel)]="feedbackText"
-          [disabled]="isSubmitting"
+          [disabled]="isSubmitting || isPrepCountdownActive"
           placeholder="Leave optional feedback for the applicant..."
         ></textarea>
       </div>
