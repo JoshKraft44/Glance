@@ -2,7 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
-import { AUTH_API_BASE_URL } from '../shared/api';
+import { API_BASE_URL, AUTH_API_BASE_URL } from '../shared/api';
+
+export interface UpdateProfilePayload {
+  displayName?: string;
+  currentRole?: string;
+  country?: string;
+}
 
 export interface SessionUser {
   user_id: number;
@@ -84,6 +90,10 @@ export class AuthService {
   beginGoogleLogin(): void {
     // FE -> BE: Redirect browser to /api/auth/google for OAuth handshake.
     window.location.href = `${this.apiUrl}/google`;
+  }
+
+  updateProfile(payload: UpdateProfilePayload): Observable<unknown> {
+    return this.http.patch(`${API_BASE_URL}/users/me`, payload, { withCredentials: true });
   }
 
   logout(): Observable<void> {
