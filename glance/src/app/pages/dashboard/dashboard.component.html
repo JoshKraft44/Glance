@@ -7,7 +7,17 @@
         <h1 class="text-4xl font-extrabold text-slate-900">My Resumes</h1>
         <p class="text-sm text-slate-500">Track your resume performance and iterate based on feedback</p>
       </div>
-      <div class="flex flex-wrap gap-3">
+      <div class="dashboard-actions">
+        <div class="resume-search" *ngIf="hasResumes">
+          <input
+            type="search"
+            class="resume-search-input"
+            placeholder="Search resumes"
+            [value]="searchQuery"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+        </div>
+        <div class="flex flex-wrap gap-3">
         <button class="px-4 py-2 rounded-lg bg-cyan-600 text-white font-semibold hover:bg-cyan-700" (click)="startUpload()">
           Upload Resume
         </button>
@@ -18,6 +28,7 @@
         >
           Upload New Version
         </button>
+        </div>
       </div>
     </section>
 
@@ -42,17 +53,29 @@
         </div>
       </div>
 
+      <div *ngIf="hasResumes && filteredResumes.length === 0" class="w-full bg-white border border-slate-300 rounded-xl p-6 text-center shadow-sm text-slate-600">
+        No resumes match your search.
+      </div>
+
       <div *ngIf="hasResumes" class="resume-card-grid">
         <!-- Resume Cards -->
         <div
-          *ngFor="let resume of resumes"
+          *ngFor="let resume of filteredResumes"
           class="w-full sm:w-56 bg-white border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
           (click)="selectResume(resume)"
           [ngClass]="resume.selected ? 'border-cyan-400 ring-2 ring-cyan-100' : 'border-slate-200'"
         >
           <div class="flex items-start justify-between mb-1">
             <span class="text-sm font-bold text-slate-900 leading-tight">{{ resume.resumeTitle }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <button
+              type="button"
+              class="resume-delete-btn"
+              title="Delete resume"
+              [disabled]="deletingGroupId === resume.groupId"
+              (click)="deleteResumeGroup(resume, $event)"
+            >
+              {{ deletingGroupId === resume.groupId ? '...' : '×' }}
+            </button>
           </div>
           <div class="mb-1">
             <span class="inline-block text-xs font-semibold bg-cyan-100 text-cyan-700 rounded px-1.5 py-0.5">v{{ resume.versions }}</span>
@@ -98,18 +121,18 @@
 
     <button
       class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-      *ngIf="resumes.length > 0"
+      *ngIf="hasVisibleResumes"
       (click)="viewSelectedResume()"
       [disabled]="!selectedResumeFileUrl"
     >
       View Uploaded Resume
     </button>
-    <p *ngIf="resumes.length > 0 && !selectedResumeHasFile" class="text-xs text-slate-500">
+    <p *ngIf="hasVisibleResumes && !selectedResumeHasFile" class="text-xs text-slate-500">
       The selected resume does not have a valid file URL yet.
     </p>
 
     <!-- Resume stats -->
-    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="resumes.length > 0">
+    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="hasVisibleResumes">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4">
         <div>
           <h2 class="text-2xl font-extrabold mb-1">{{ selectedResumeTitle }}</h2>
@@ -142,7 +165,7 @@
     </section>
 
     <!-- Feedback themes + version history -->
-    <section class="insight-grid grid gap-4 lg:grid-cols-5" *ngIf="resumes.length > 0">
+    <section class="insight-grid grid gap-4 lg:grid-cols-5" *ngIf="hasVisibleResumes">
       <div class="feedback-summary-panel lg:col-span-3 bg-white border border-slate-200 rounded-xl p-5">
         <h3 class="text-xl font-bold text-cyan-700 mb-4">Feedback Summary</h3>
         <div *ngIf="hasAggregatedFeedback" class="space-y-3">
@@ -207,7 +230,7 @@
     </section>
 
     <!-- Recent feedback -->
-    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="resumes.length > 0">
+    <section class="bg-white border border-slate-200 rounded-xl p-5" *ngIf="hasVisibleResumes">
       <h3 class="text-xl font-bold text-slate-900 mb-4">Recent Feedback</h3>
       <div *ngIf="isLoadingSelectedDetails" class="text-sm text-slate-500 mb-3">
         Loading recent feedback...

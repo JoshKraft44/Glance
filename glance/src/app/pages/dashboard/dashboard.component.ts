@@ -106,6 +106,8 @@ export class DashboardComponent implements OnInit {
   }
 
   resumes: DashboardResumeCard[] = [];
+  searchQuery = '';
+  deletingGroupId = '';
   isLoadingResumes = false;
   hasLoadedResumes = false;
   loadError = '';
@@ -131,6 +133,23 @@ export class DashboardComponent implements OnInit {
 
   get hasResumes() {
     return this.resumes.length > 0;
+  }
+
+  get filteredResumes() {
+    const query = this.searchQuery.trim().toLowerCase();
+
+    if (!query) {
+      return this.resumes;
+    }
+
+    return this.resumes.filter((resume) =>
+      resume.resumeTitle.toLowerCase().includes(query) ||
+      resume.jobTitle.toLowerCase().includes(query)
+    );
+  }
+
+  get hasVisibleResumes() {
+    return this.filteredResumes.length > 0;
   }
 
   get hasAggregatedFeedback() {
@@ -223,6 +242,7 @@ export class DashboardComponent implements OnInit {
           if (this.resumes.length > 0) {
             this.resumes[0].selected = true;
             this.selectResume(this.resumes[0]);
+            this.syncSelectionWithFilter();
           } else {
             this.selectedResumeTitle = '';
             this.selectedJobTitle = '';
@@ -275,6 +295,60 @@ export class DashboardComponent implements OnInit {
     // Show whatever we already have immediately, then hydrate missing review data in background.
     this.applySelectedResumeDetails(card, group);
     this.ensureGroupReviewsLoaded(group, card.latestResumeId);
+  }
+
+  onSearchChange(value: string) {
+    this.searchQuery = value;
+    this.syncSelectionWithFilter();
+  }
+
+  deleteResumeGroup(card: DashboardResumeCard, event: Event) {
+    event.stopPropagation();
+
+    if (this.deletingGroupId) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Delete "${card.resumeTitle}" and all of its versions? This cannot be undone.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.deletingGroupId = card.groupId;
+    this.loadError = '';
+
+    this.http
+      .delete(`${this.apiUrl}/resume-groups/${card.groupId}`, {
+        withCredentials: true
+      })
+      .pipe(timeout(10000))
+      .subscribe({
+        next: () => {
+          this.deletingGroupId = '';
+          this.loadDashboardData();
+        },
+        error: (error) => {
+          this.deletingGroupId = '';
+          this.loadError = error?.error?.error || 'Failed to delete resume.';
+        }
+      });
+  }
+
+  private syncSelectionWithFilter() {
+    const visibleResumes = this.filteredResumes;
+
+    if (visibleResumes.length === 0) {
+      return;
+    }
+
+    const hasVisibleSelectedResume = visibleResumes.some((resume) => resume.selected);
+
+    if (!hasVisibleSelectedResume) {
+      this.selectResume(visibleResumes[0]);
+    }
   }
 
   private applySelectedResumeDetails(card: DashboardResumeCard, group: ResumeGroupWithResumes | undefined) {
