@@ -42,6 +42,8 @@ export class AdminComponent implements OnInit {
   notesSaving = false;
   reputationDraft: number | null = null;
   reputationSaving = false;
+  reputationSaved = false;
+  notesSaved = false;
 
   constructor(private adminService: AdminService, private recruiterService: RecruiterService) {}
 
@@ -148,6 +150,8 @@ export class AdminComponent implements OnInit {
         this.selectedUserDetail!.reputation = updated.reputation;
         this.reputationDraft = updated.reputation;
         this.reputationSaving = false;
+        this.reputationSaved = true;
+        setTimeout(() => { this.reputationSaved = false; }, 2000);
         const idx = this.users.findIndex(u => u.user_id === updated.user_id);
         if (idx !== -1) this.users[idx] = { ...this.users[idx], reputation: updated.reputation };
       },
@@ -162,6 +166,8 @@ export class AdminComponent implements OnInit {
       next: (res) => {
         this.selectedUserDetail!.admin_notes = res.admin_notes;
         this.notesSaving = false;
+        this.notesSaved = true;
+        setTimeout(() => { this.notesSaved = false; }, 2000);
       },
       error: () => { this.notesSaving = false; }
     });

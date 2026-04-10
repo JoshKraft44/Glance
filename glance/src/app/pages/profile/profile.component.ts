@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -27,6 +28,12 @@ interface UserStatsResponse {
   reputation: number;
   reputationTitle: string;
   avgPassRate: number | null;
+  avgReviewTime: number;
+  reviewsThisWeek: number;
+  helpfulVotes: number;
+  peopleHelped: number;
+  feedbackQuality: number;
+  currentStreak: number;
 }
 
 interface AwardItem {
@@ -83,7 +90,7 @@ interface ProfileLevel {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']
 })
@@ -109,6 +116,12 @@ export class ProfileComponent implements OnInit {
   uploadedResumes: UploadedResumeItem[] = [];
   isLoadingUploads = false;
   uploadsError = '';
+
+  showActivityModal = false;
+
+  get previewActivity() {
+    return this.recentActivity.slice(0, 3);
+  }
 
   isEditing = false;
   tempUserName = '';
@@ -147,6 +160,10 @@ export class ProfileComponent implements OnInit {
 
   get hasReviewHistory() {
     return this.stats.totalReviews > 0;
+  }
+
+  get isStandardUser() {
+    return this.authUser?.user_type === 'standard';
   }
 
   ngOnInit() {
@@ -229,12 +246,16 @@ export class ProfileComponent implements OnInit {
         .pipe(catchError(() => of(null))),
       awards: this.http
         .get<UserAwardsResponse>(`${this.apiUrl}/users/me/awards`, { withCredentials: true })
-        .pipe(catchError(() => of({ awards: [] })))
-    }).subscribe(({ me, stats, awards }) => {
+        .pipe(catchError(() => of({ awards: [] }))),
+      activity: this.http
+        .get<{ activity: Array<{ title: string; date: string; verdict: 'Keep' | 'Trash' }> }>(`${this.apiUrl}/users/me/activity`, { withCredentials: true })
+        .pipe(catchError(() => of({ activity: [] })))
+    }).subscribe(({ me, stats, awards, activity }) => {
       this.authUser = me.user;
       this.applyIdentity(stats);
       this.applyStats(stats);
       this.applyAwards(awards.awards ?? []);
+      this.recentActivity = activity.activity ?? [];
     });
   }
 
@@ -254,20 +275,21 @@ export class ProfileComponent implements OnInit {
     const reviewsGiven = stats?.reviewsGiven ?? 0;
     const reputation = stats?.reputation ?? 0;
     const level = this.getLevelFromReputation(reputation);
+    const streak = stats?.currentStreak ?? 0;
 
     this.stats.reputationScore = reputation;
     this.stats.totalReviews = reviewsGiven;
-    this.stats.currentStreak = '0 days';
-    this.stats.helpfulVotes = 0;
+    this.stats.currentStreak = streak === 1 ? '1 day' : `${streak} days`;
+    this.stats.helpfulVotes = stats?.helpfulVotes ?? 0;
 
     this.performance.keepRate = Math.round(stats?.avgPassRate ?? 0);
-    this.performance.avgReviewTime = 0;
-    this.performance.reviewsThisWeek = 0;
-    this.performance.feedbackQuality = 0;
+    this.performance.avgReviewTime = Math.round(stats?.avgReviewTime ?? 0);
+    this.performance.reviewsThisWeek = stats?.reviewsThisWeek ?? 0;
+    this.performance.feedbackQuality = Math.round(stats?.feedbackQuality ?? 0);
 
     this.impact.resumesReviewed = reviewsGiven;
-    this.impact.helpfulFeedback = 0;
-    this.impact.peopleHelped = 0;
+    this.impact.helpfulFeedback = stats?.helpfulVotes ?? 0;
+    this.impact.peopleHelped = stats?.peopleHelped ?? 0;
 
     this.level = {
       currentLevel: level.currentLevel,

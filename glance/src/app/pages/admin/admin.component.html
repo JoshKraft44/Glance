@@ -77,7 +77,7 @@
             <tr *ngFor="let flag of flags">
               <td data-label="Target Type"><span class="target-badge">{{ flag.target_type }}</span></td>
               <td data-label="Responsible User">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center justify-start gap-2 w-full">
                   <button *ngIf="flag.target_email && flag.target_user_id" class="email-link" (click)="openUserDetail(flag.target_user_id)">{{ flag.target_email }}</button>
                   <span *ngIf="!flag.target_email" class="text-slate-400 text-sm">-</span>
                   <span *ngIf="flag.target_is_banned" class="status-badge banned">Banned</span>
@@ -211,7 +211,7 @@
         <div class="flex gap-2 text-sm items-center"><span class="text-slate-400 w-28">Reputation</span>
           <input *ngIf="selectedUserDetail.user_type !== 'admin'" type="number" class="reason-input w-24" [(ngModel)]="reputationDraft" min="0" />
           <span *ngIf="selectedUserDetail.user_type === 'admin'">{{ selectedUserDetail.reputation }}</span>
-          <button *ngIf="selectedUserDetail.user_type !== 'admin'" class="action-btn unban ml-2" (click)="saveReputation()" [disabled]="reputationSaving">{{ reputationSaving ? 'Saving...' : 'Save' }}</button>
+          <button *ngIf="selectedUserDetail.user_type !== 'admin'" class="action-btn ml-2" [class.saved]="reputationSaved" [class.unban]="!reputationSaved" (click)="saveReputation()" [disabled]="reputationSaving">{{ reputationSaving ? 'Saving...' : reputationSaved ? 'Saved ✓' : 'Save' }}</button>
         </div>
         <div class="flex gap-2 text-sm"><span class="text-slate-400 w-28">Status</span>
           <span class="status-badge" [class.banned]="selectedUserDetail.is_banned" [class.active]="!selectedUserDetail.is_banned">
@@ -229,9 +229,9 @@
 
       <div class="border-t border-slate-100 pt-4">
         <label class="block text-sm font-semibold text-slate-700 mb-1">Admin Notes <span class="text-xs text-slate-400 font-normal">(not visible to user)</span></label>
-        <textarea class="reason-input w-full h-24 resize-y" [(ngModel)]="userNotesDraft" placeholder="Add internal notes about this user..."></textarea>
+        <textarea class="notes-textarea" [(ngModel)]="userNotesDraft" placeholder="Add internal notes about this user..."></textarea>
         <div class="flex justify-end mt-2">
-          <button class="action-btn unban" (click)="saveNotes()" [disabled]="notesSaving">{{ notesSaving ? 'Saving...' : 'Save Notes' }}</button>
+          <button class="action-btn" [class.saved]="notesSaved" [class.unban]="!notesSaved" (click)="saveNotes()" [disabled]="notesSaving">{{ notesSaving ? 'Saving...' : notesSaved ? 'Saved ✓' : 'Save Notes' }}</button>
         </div>
       </div>
     </div>

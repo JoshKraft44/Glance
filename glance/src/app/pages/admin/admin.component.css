@@ -5,7 +5,6 @@
   gap: 4px;
   border-bottom: 1px solid #e5e7eb;
   padding-bottom: 0;
-  overflow-x: auto;
 }
 
 .tab-btn {
@@ -130,7 +129,8 @@
   transition: background 0.15s;
 }
 
-.action-btn.ban { background: #fee2e2; color: #dc2626; }
+.action-btn.ban   { background: #fee2e2; color: #dc2626; }
+.action-btn.saved { background: #dcfce7; color: #16a34a; }
 .action-btn.ban:hover { background: #fecaca; }
 .action-btn.unban { background: #dcfce7; color: #16a34a; }
 .action-btn.unban:hover { background: #bbf7d0; }
@@ -144,8 +144,29 @@
   cursor: pointer;
   text-decoration: underline;
   font-size: inherit;
+  text-align: left;
 }
 .email-link:hover { color: #0e7490; }
+
+.notes-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #374151;
+  font-family: inherit;
+  min-height: 80px;
+  resize: none;
+  field-sizing: content;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.notes-textarea:focus {
+  border-color: #0891b2;
+}
 
 .modal-backdrop {
   position: fixed;

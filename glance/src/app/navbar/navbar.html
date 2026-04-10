@@ -19,7 +19,7 @@
 
   <nav class="nav-links" [class.open]="mobileMenuOpen">
     <ng-container *ngIf="isLoggedIn">
-      <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()">Dashboard</a>
+      <a *ngIf="isStandard" routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()">Dashboard</a>
       <a routerLink="/review" routerLinkActive="active" (click)="closeMobileMenu()">Review</a>
       <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active" (click)="closeMobileMenu()">Admin</a>
       <button class="btn-ghost" (click)="logout()">Logout</button>
