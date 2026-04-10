@@ -61,14 +61,14 @@ services:
     build:
       context: ./glance
       target: dev
-    restart: unless-stopped 
-    ports: 
+    restart: unless-stopped
+    ports:
       - "4200:4200"
     volumes:
-      - ./glance:/app 
-      - /app/node_modules 
+      - ./glance:/app
+      - /app/node_modules
     depends_on:
-      - backend 
+      - backend
 
 volumes:
   pgdata:

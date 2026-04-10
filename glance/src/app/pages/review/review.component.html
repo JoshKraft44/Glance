@@ -112,7 +112,7 @@
         Time is up. The resume is now blurred, but you can still submit based on your first impression or skip it.
       </p>
       <p *ngIf="verdict" class="status-message info">
-        Decision selected: <strong>{{ verdict === 'keep' ? 'Keep' : 'Trash' }}</strong>. Add optional feedback, then submit.
+        Decision selected: <strong>{{ verdict === 'keep' ? 'Keep' : 'Trash' }}</strong>. Add your feedback below to submit.
       </p>
       <p *ngIf="submitError" class="status-message error">{{ submitError }}</p>
       <p *ngIf="loadError" class="status-message error">{{ loadError }}</p>
@@ -124,7 +124,7 @@
         <textarea
           [(ngModel)]="feedbackText"
           [disabled]="isSubmitting || isPrepCountdownActive"
-          placeholder="Leave optional feedback for the applicant..."
+          placeholder="Required: leave feedback for the applicant (at least one line)..."
         ></textarea>
       </div>
       <button class="submit-btn" (click)="submitReview()" [disabled]="!canSubmitReview">
