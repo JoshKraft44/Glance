@@ -7,6 +7,11 @@ import { AuthService } from './services/auth.service';
 export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const cachedUser = authService.getCurrentUserSnapshot();
+
+  if (cachedUser) {
+    return of(true);
+  }
 
   return authService.getCurrentUser().pipe(
     map((user) => user ? true : router.createUrlTree(['/login'])),

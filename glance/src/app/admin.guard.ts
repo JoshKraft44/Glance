@@ -7,6 +7,11 @@ import { AuthService } from './services/auth.service';
 export const adminGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const cachedUser = authService.getCurrentUserSnapshot();
+
+  if (cachedUser) {
+    return of(cachedUser.user_type === 'admin' ? true : router.createUrlTree(['/dashboard']));
+  }
 
   return authService.getCurrentUser().pipe(
     map((user) => {

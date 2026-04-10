@@ -42,6 +42,10 @@ export class AuthService {
       .subscribe(user => this.currentUserSubject.next(user));
   }
 
+  getCurrentUserSnapshot(): SessionUser | null {
+    return this.currentUserSubject.value;
+  }
+
   getCurrentUser(): Observable<SessionUser | null> {
     // FE -> BE: GET /api/auth/me used by route guards and auth checks.
     return this.http
