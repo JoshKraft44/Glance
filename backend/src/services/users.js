@@ -180,11 +180,25 @@ async function getRecentActivity(userId, limit = 20) {
     }));
 }
 
+async function updateProfile(userId, { displayName, currentRole, country }) {
+    const result = await pool.query(
+        `UPDATE users
+         SET display_name = COALESCE($2, display_name),
+             role_title   = COALESCE($3, role_title),
+             country      = COALESCE($4, country)
+         WHERE user_id = $1
+         RETURNING user_id, email, user_type, reputation, display_name, role_title, country, created_at`,
+        [userId, displayName || null, currentRole || null, country || null]
+    );
+    return result.rows[0] || null;
+}
+
 module.exports = {
     getUserById,
     getPublicUserById,
     getUserAwards,
     getUserStats,
     getReputationTitle,
-    getRecentActivity
+    getRecentActivity,
+    updateProfile
 };
