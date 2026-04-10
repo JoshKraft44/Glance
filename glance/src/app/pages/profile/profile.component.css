@@ -184,6 +184,14 @@
   gap: 8px;
 }
 
+/* CHANGE START: Styling for local-only profile edit note */
+.edit-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+/* CHANGE END: Styling for local-only profile edit note */
+
 .save-btn,
 .cancel-btn {
   padding: 8px 16px;

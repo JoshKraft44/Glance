@@ -2,7 +2,9 @@
 
   <main class="profile-main">
     <section class="summary-card">
-      <button class="continue-btn">Continue Reviewing</button>
+      <!-- CHANGE START: Continue Reviewing button now routes to review page -->
+      <button class="continue-btn" (click)="goToReview()">Continue Reviewing</button>
+      <!-- CHANGE END: Continue Reviewing button now routes to review page -->
 
       <div class="user-header">
         <div class="user-info">
@@ -40,6 +42,9 @@
             <button class="save-btn" (click)="saveChanges()">Save</button>
             <button class="cancel-btn" (click)="cancelEditing()">Cancel</button>
           </div>
+          <!-- CHANGE START: Clarifies name/bio edits are currently local-only -->
+          <p *ngIf="isEditing" class="edit-note">Name and bio edits are local for now and are not saved to the backend.</p>
+          <!-- CHANGE END: Clarifies name/bio edits are currently local-only -->
         </div>
       </div>
 
