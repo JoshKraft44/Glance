@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService, AdminUser, AdminFlag, AdminLog, AdminResume } from '../../services/admin.service';
+import { RecruiterService, RecruiterVerification } from '../../services/recruiter.service';
 
-type Tab = 'users' | 'flags' | 'logs';
+type Tab = 'users' | 'flags' | 'logs' | 'verifications';
 
 @Component({
   selector: 'app-admin',
@@ -18,10 +19,12 @@ export class AdminComponent implements OnInit {
   users: AdminUser[] = [];
   flags: AdminFlag[] = [];
   logs: AdminLog[] = [];
+  verifications: RecruiterVerification[] = [];
 
   usersLoading = false;
   flagsLoading = false;
   logsLoading = false;
+  verificationsLoading = false;
 
   banReasons: Record<number, string> = {};
 
@@ -30,7 +33,7 @@ export class AdminComponent implements OnInit {
   resumesLoading = false;
   showResumesModal = false;
 
-  constructor(private adminService: AdminService) {}
+  constructor(private adminService: AdminService, private recruiterService: RecruiterService) {}
 
   ngOnInit() {
     this.loadUsers();
@@ -41,6 +44,7 @@ export class AdminComponent implements OnInit {
     if (tab === 'users' && !this.users.length) this.loadUsers();
     if (tab === 'flags' && !this.flags.length) this.loadFlags();
     if (tab === 'logs' && !this.logs.length) this.loadLogs();
+    if (tab === 'verifications') this.loadVerifications();
   }
 
   loadUsers() {
@@ -129,6 +133,23 @@ export class AdminComponent implements OnInit {
       next: (updated) => {
         const idx = this.flags.findIndex(f => f.flag_id === updated.flag_id);
         if (idx !== -1) this.flags[idx] = updated;
+      }
+    });
+  }
+
+  loadVerifications() {
+    this.verificationsLoading = true;
+    this.recruiterService.listVerifications().subscribe({
+      next: (v) => { this.verifications = v; this.verificationsLoading = false; },
+      error: () => { this.verificationsLoading = false; }
+    });
+  }
+
+  reviewVerification(v: RecruiterVerification, status: 'approved' | 'denied') {
+    this.recruiterService.updateVerification(v.verification_id, status).subscribe({
+      next: (updated) => {
+        const idx = this.verifications.findIndex(r => r.verification_id === updated.verification_id);
+        if (idx !== -1) this.verifications[idx] = updated;
       }
     });
   }
