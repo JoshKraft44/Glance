@@ -7,8 +7,9 @@ import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
+import { COUNTRIES } from '../../shared/countries';
 import { RecruiterService, RecruiterVerification } from '../../services/recruiter.service';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, UpdateProfilePayload } from '../../services/auth.service';
 
 interface ProfileSessionUser {
   user_id: string;
@@ -16,6 +17,9 @@ interface ProfileSessionUser {
   user_type: string;
   reputation: number;
   created_at: string;
+  display_name: string | null;
+  role_title: string | null;
+  country: string | null;
 }
 
 interface AuthMeResponse {
@@ -142,8 +146,33 @@ export class ProfileComponent implements OnInit {
   }
 
   isEditing = false;
+  isSavingProfile = false;
+  saveProfileError = '';
   tempUserName = '';
-  tempUserBio = '';
+  tempCurrentRole = '';
+  tempCountry = '';
+  countrySearch = '';
+  showCountryDropdown = false;
+
+  readonly allCountries = COUNTRIES;
+
+  get filteredCountries(): string[] {
+    const q = this.countrySearch.toLowerCase();
+    return q ? this.allCountries.filter(c => c.toLowerCase().includes(q)) : this.allCountries;
+  }
+
+  selectCountry(c: string) {
+    this.tempCountry = c;
+    this.countrySearch = c;
+    this.showCountryDropdown = false;
+  }
+
+  onCountryBlur() {
+    setTimeout(() => { this.showCountryDropdown = false; }, 150);
+  }
+
+  userCurrentRole = '';
+  userCountry = '';
 
   stats = {
     reputationScore: 0,
@@ -192,20 +221,41 @@ export class ProfileComponent implements OnInit {
 
   startEditing() {
     this.isEditing = true;
+    this.saveProfileError = '';
     this.tempUserName = this.userName;
-    this.tempUserBio = this.userBio;
+    this.tempCurrentRole = this.userCurrentRole;
+    this.tempCountry = this.userCountry;
+    this.countrySearch = this.userCountry;
   }
 
   saveChanges() {
-    this.userName = this.tempUserName;
-    this.userBio = this.tempUserBio;
-    this.isEditing = false;
+    this.isSavingProfile = true;
+    this.saveProfileError = '';
+
+    const payload: UpdateProfilePayload = {
+      displayName: this.tempUserName.trim() || undefined,
+      currentRole: this.tempCurrentRole.trim() || undefined,
+      country: this.tempCountry.trim() || undefined
+    };
+
+    this.authService.updateProfile(payload).subscribe({
+      next: () => {
+        this.userName = this.tempUserName.trim() || this.userName;
+        this.userCurrentRole = this.tempCurrentRole.trim();
+        this.userCountry = this.tempCountry.trim();
+        this.isSavingProfile = false;
+        this.isEditing = false;
+      },
+      error: () => {
+        this.saveProfileError = 'Failed to save changes. Please try again.';
+        this.isSavingProfile = false;
+      }
+    });
   }
 
   cancelEditing() {
     this.isEditing = false;
-    this.tempUserName = '';
-    this.tempUserBio = '';
+    this.saveProfileError = '';
   }
 
   goToReview() {
@@ -296,9 +346,11 @@ export class ProfileComponent implements OnInit {
     const userType = this.authUser?.user_type ?? 'standard';
     const fallbackName = email ? email.split('@')[0] : 'User';
 
-    this.userName = fallbackName
-      .replace(/[._-]+/g, ' ')
-      .replace(/\b\w/g, (char) => char.toUpperCase());
+    this.userName = this.authUser?.display_name ||
+      fallbackName.replace(/[._-]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+
+    this.userCurrentRole = this.authUser?.role_title ?? '';
+    this.userCountry = this.authUser?.country ?? '';
 
     this.userBio = `${this.toTitleCase(userType)} reviewer - ${stats?.reputationTitle ?? 'Newcomer'}`;
   }

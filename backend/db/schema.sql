@@ -19,6 +19,9 @@ CREATE TABLE users (
     banned_at        TIMESTAMP,
     ban_reason       TEXT,
     admin_notes      TEXT,
+    display_name     VARCHAR(255),
+    role_title       VARCHAR(255),
+    country          VARCHAR(255),
     CHECK (google_id IS NOT NULL OR password_hash IS NOT NULL) -- users can sign in with either
 );
 
