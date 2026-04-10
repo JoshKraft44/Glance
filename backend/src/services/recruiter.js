@@ -49,7 +49,7 @@ async function updateVerificationStatus(verificationId, status) {
     `UPDATE recruiter_verifications
     SET status = $2, reviewed_at = NOW()
     WHERE verification_id = $1
-    RETURNING verification_id, user_id, status, reviewed_at`,
+    RETURNING verification_id, user_id, linkedin_url, company, job_title, status, created_at, reviewed_at`,
     [verificationId, status]
   );
 

@@ -149,7 +149,7 @@ export class AdminComponent implements OnInit {
     this.recruiterService.updateVerification(v.verification_id, status).subscribe({
       next: (updated) => {
         const idx = this.verifications.findIndex(r => r.verification_id === updated.verification_id);
-        if (idx !== -1) this.verifications[idx] = updated;
+        if (idx !== -1) this.verifications[idx] = { ...this.verifications[idx], ...updated };
       }
     });
   }
