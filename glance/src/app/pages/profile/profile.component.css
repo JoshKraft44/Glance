@@ -640,3 +640,26 @@
   color: #16a34a;
   margin: 0;
 }
+
+.logout-section {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0 1rem;
+}
+
+.logout-btn {
+  padding: 0.6rem 2rem;
+  border-radius: 8px;
+  border: 1.5px solid #ef4444;
+  background: transparent;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.logout-btn:hover {
+  background: #ef4444;
+  color: #fff;
+}
