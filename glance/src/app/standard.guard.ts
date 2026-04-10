@@ -12,6 +12,7 @@ export const standardGuard: CanActivateFn = () => {
     map((user) => {
       if (!user) return router.createUrlTree(['/login']);
       if (user.user_type === 'admin') return router.createUrlTree(['/admin']);
+      if (user.user_type === 'recruiter') return router.createUrlTree(['/review']);
       return true;
     }),
     catchError(() => of(router.createUrlTree(['/login'])))

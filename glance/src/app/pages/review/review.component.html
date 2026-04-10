@@ -127,11 +127,13 @@
           placeholder="Required: leave feedback for the applicant (at least one line)..."
         ></textarea>
       </div>
-      <button class="submit-btn" (click)="submitReview()" [disabled]="!canSubmitReview">
-        {{ isSubmitting ? 'Submitting...' : 'Submit Review' }}
-      </button>
-      <button class="skip-btn" (click)="skipResume()" [disabled]="isSubmitting">Next Resume</button>
-      <button class="flag-btn" (click)="openFlagModal()" [disabled]="!currentResume || isSubmitting">Report</button>
+      <div class="verdict-actions">
+        <button class="submit-btn" (click)="submitReview()" [disabled]="!canSubmitReview">
+          {{ isSubmitting ? 'Submitting...' : 'Submit Review' }}
+        </button>
+        <button class="skip-btn" (click)="skipResume()" [disabled]="isSubmitting">Skip Resume</button>
+        <button class="flag-btn" (click)="openFlagModal()" [disabled]="!currentResume || isSubmitting">Report</button>
+      </div>
     </div>
 
   </div>

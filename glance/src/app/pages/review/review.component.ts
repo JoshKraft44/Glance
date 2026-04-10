@@ -2,9 +2,11 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AssignedResume, ReviewService } from '../../services/review.service';
 import { FlagService } from '../../services/flag.service';
+import { API_BASE_URL } from '../../shared/api';
 
 @Component({
   selector: 'app-review',
@@ -59,11 +61,25 @@ export class ReviewComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private reviewService: ReviewService,
     private sanitizer: DomSanitizer,
-    private flagService: FlagService
+    private flagService: FlagService,
+    private http: HttpClient
   ) {}
 
   ngOnInit() {
     this.loadNextResume();
+    this.http.get<{ reputation: number; reviewsGiven: number; avgPassRate: number | null }>(
+      `${API_BASE_URL}/users/me/stats`, { withCredentials: true }
+    ).subscribe({
+      next: (stats) => {
+        this.reviewStats.reputation = stats.reputation ?? 0;
+        this.keepCount = Math.round(((stats.avgPassRate ?? 0) / 100) * stats.reviewsGiven);
+        const initialReviews = stats.reviewsGiven ?? 0;
+        if (initialReviews > 0) {
+          this.reviewStats.keepRate = Math.round((this.keepCount / initialReviews) * 100);
+        }
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   ngOnDestroy() {

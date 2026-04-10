@@ -66,7 +66,7 @@ router.put('/admin/users/:userId/role', requireAdmin, async (req, res, next) => 
     }
 
     await logAction(req.user.user_id, 'role_change', user.user_id, `role set to ${userType}`);
-    
+
     return res.json(user);
   } catch (err) {
     return next(err);
@@ -111,6 +111,21 @@ router.get('/admin/users/:userId', requireAdmin, async (req, res, next) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
+    return res.json(user);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/admin/users/:userId/reputation', requireAdmin, async (req, res, next) => {
+  try {
+    const reputation = req.body?.reputation;
+    if (!Number.isInteger(reputation) || reputation < 0) {
+      return res.status(400).json({ error: 'reputation must be a non-negative integer' });
+    }
+    const user = await adminService.updateReputation(req.params.userId, reputation);
+    if (!user) return res.status(404).json({ error: 'User not found or cannot modify admin reputation' });
+    await logAction(req.user.user_id, 'role_change', user.user_id, `reputation set to ${reputation}`);
     return res.json(user);
   } catch (err) {
     return next(err);
