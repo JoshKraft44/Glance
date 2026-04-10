@@ -23,8 +23,7 @@
       <a routerLink="/review" routerLinkActive="active" (click)="closeMobileMenu()">Review</a>
       <a *ngIf="isRecruiter" routerLink="/recruitment" routerLinkActive="active" (click)="closeMobileMenu()">Recruitment</a>
       <a *ngIf="isAdmin" routerLink="/admin" routerLinkActive="active" (click)="closeMobileMenu()">Admin</a>
-      <button class="btn-ghost" (click)="logout()">Logout</button>
-      <a routerLink="/profile" routerLinkActive="active" class="profile-icon" (click)="closeMobileMenu()">
+<a routerLink="/profile" routerLinkActive="active" class="profile-icon" (click)="closeMobileMenu()">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
         </svg>
