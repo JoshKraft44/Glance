@@ -2,10 +2,43 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
 import { RecruiterService, RecruiterVerification } from '../../services/recruiter.service';
+
+interface ProfileSessionUser {
+  user_id: string;
+  email: string;
+  user_type: string;
+  reputation: number;
+  created_at: string;
+}
+
+interface AuthMeResponse {
+  user: ProfileSessionUser | null;
+}
+
+interface UserStatsResponse {
+  reviewsGiven: number;
+  resumesUploaded: number;
+  awardsEarned: number;
+  reputation: number;
+  reputationTitle: string;
+  avgPassRate: number | null;
+}
+
+interface AwardItem {
+  award_id: string;
+  award_name: string;
+  award_type: string;
+  awarded_at: string;
+}
+
+interface UserAwardsResponse {
+  awards: AwardItem[];
+}
 
 interface ResumeGroup {
   group_id: string;
@@ -35,6 +68,18 @@ interface UploadedResumeItem {
   fileUrl: string;
 }
 
+interface ProfileBadge {
+  name: string;
+  icon: string;
+  earned: boolean;
+  highlight: boolean;
+}
+
+interface ProfileLevel {
+  currentLevel: number;
+  levelTitle: string;
+}
+
 @Component({
   selector: 'app-profile',
   standalone: true,
@@ -45,7 +90,6 @@ interface UploadedResumeItem {
 export class ProfileComponent implements OnInit {
   private readonly apiUrl = API_BASE_URL;
 
-  // Recruiter verification
   verification: RecruiterVerification | null = null;
   verificationLoading = false;
   verificationSubmitting = false;
@@ -53,59 +97,64 @@ export class ProfileComponent implements OnInit {
   verificationSuccess = '';
   verifyForm = { company: '', jobTitle: '', linkedinUrl: '' };
 
-  constructor(private http: HttpClient, private recruiterService: RecruiterService) {}
+  private authUser: ProfileSessionUser | null = null;
 
-  // TODO: Replace with actual resume data from backend
-  // This will determine if user has uploaded any resumes
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private recruiterService: RecruiterService
+  ) {}
+
   hasUploadedResume = false;
   uploadedResumes: UploadedResumeItem[] = [];
   isLoadingUploads = false;
   uploadsError = '';
 
-  // Edit mode state
   isEditing = false;
   tempUserName = '';
   tempUserBio = '';
 
   stats = {
-    reputationScore: this.hasUploadedResume ? 247 : 0, // TODO: Connect to backend - calculated from resume performance
-    totalReviews: this.hasUploadedResume ? 67 : 0, // TODO: Connect to backend - total reviews given by user
-    currentStreak: this.hasUploadedResume ? '5 days' : '0 days', // TODO: Connect to backend - consecutive review days
-    helpfulVotes: this.hasUploadedResume ? 42 : 0 // TODO: Connect to backend - helpful votes received
+    reputationScore: 0,
+    totalReviews: 0,
+    currentStreak: '0 days',
+    helpfulVotes: 0
   };
 
   performance = {
-    keepRate: this.hasUploadedResume ? 68 : 0, // TODO: Connect to backend - percentage of "Keep" decisions
-    avgReviewTime: this.hasUploadedResume ? 8.2 : 0, // TODO: Connect to backend - average time per review
-    reviewsThisWeek: this.hasUploadedResume ? 23 : 0, // TODO: Connect to backend - reviews completed this week
-    feedbackQuality: this.hasUploadedResume ? 4.8 : 0 // TODO: Connect to backend - quality score based on helpful votes
+    keepRate: 0,
+    avgReviewTime: 0,
+    reviewsThisWeek: 0,
+    feedbackQuality: 0
   };
 
-  badges = this.hasUploadedResume ? [
-    { name: 'First Review', icon: '🎯', earned: true, highlight: true },
-    { name: '10 Reviews', icon: '⚡', earned: true, highlight: true },
-    { name: '50 Reviews', icon: '🔥', earned: true, highlight: true },
-    { name: '100 Reviews', icon: '💎', earned: false, highlight: false },
-    { name: 'Helpful Reviewer', icon: '⭐', earned: true, highlight: true },
-    { name: 'Speed Demon', icon: '⚡', earned: false, highlight: false },
-    { name: 'Consistency King', icon: '👑', earned: false, highlight: false },
-    { name: 'Detailed Feedback', icon: '📝', earned: true, highlight: true }
-  ] : []; // TODO: Connect to backend - badges earned based on review activity
+  badges: ProfileBadge[] = [];
+  recentActivity: Array<{ title: string; date: string; verdict: 'Keep' | 'Trash' }> = [];
 
-  recentActivity = this.hasUploadedResume ? [
-    { title: 'Senior Product Manager', date: '2026-02-09', verdict: 'Keep' },
-    { title: 'UX Designer', date: '2026-02-09', verdict: 'Keep' },
-    { title: 'Software Engineer', date: '2026-02-09', verdict: 'Trash' },
-    { title: 'Marketing Manager', date: '2026-02-08', verdict: 'Keep' },
-    { title: 'Marketing Manager', date: '2026-02-08', verdict: 'Trash' }
-  ] : []; // TODO: Connect to backend - recent reviews given by user
+  userName = 'User';
+  userBio = 'Signed in user';
 
-  // TODO: Replace this placeholder with backend-authenticated user info
-  // e.g. from a user service after login (JWT / session token) is implemented.
-  userName = 'Jane Doe';
-  userBio = 'User Provided Bio';
+  impact = {
+    resumesReviewed: 0,
+    helpfulFeedback: 0,
+    peopleHelped: 0
+  };
 
-  // Edit methods
+  level: ProfileLevel = {
+    currentLevel: 1,
+    levelTitle: 'Newcomer'
+  };
+
+  get hasReviewHistory() {
+    return this.stats.totalReviews > 0;
+  }
+
+  ngOnInit() {
+    this.loadProfileData();
+    this.loadUploadedResumes();
+    this.loadVerification();
+  }
+
   startEditing() {
     this.isEditing = true;
     this.tempUserName = this.userName;
@@ -116,7 +165,6 @@ export class ProfileComponent implements OnInit {
     this.userName = this.tempUserName;
     this.userBio = this.tempUserBio;
     this.isEditing = false;
-    // TODO: Connect to backend - save user profile changes
   }
 
   cancelEditing() {
@@ -125,29 +173,18 @@ export class ProfileComponent implements OnInit {
     this.tempUserBio = '';
   }
 
-  impact = {
-    resumesReviewed: this.hasUploadedResume ? 68 : 0, // TODO: Connect to backend - total resumes reviewed by user
-    helpfulFeedback: this.hasUploadedResume ? 42 : 0, // TODO: Connect to backend - feedback marked as helpful
-    peopleHelped: this.hasUploadedResume ? 54 : 0 // TODO: Connect to backend - unique users helped
-  };
-
-  level = {
-    currentLevel: this.hasUploadedResume ? 5 : 1, // TODO: Connect to backend - user level based on activity
-    levelTitle: this.hasUploadedResume ? 'Regular Contributor' : 'New Reviewer', // TODO: Connect to backend - level title
-    reviewsToNext: this.hasUploadedResume ? 68 : 5 // TODO: Connect to backend - reviews needed for next level
-  };
-
-  ngOnInit() {
-    this.loadUploadedResumes();
-    this.loadVerification();
+  goToReview() {
+    this.router.navigate(['/review']);
   }
 
   loadVerification() {
     this.verificationLoading = true;
     this.recruiterService.getMyVerification().subscribe({
-      next: (v) => { this.verification = v; this.verificationLoading = false; },
+      next: (verification) => {
+        this.verification = verification;
+        this.verificationLoading = false;
+      },
       error: (err) => {
-        // 404 means no request submitted yet — that's fine
         if (err.status !== 404) {
           this.verificationError = 'Failed to load verification status.';
         }
@@ -157,17 +194,21 @@ export class ProfileComponent implements OnInit {
   }
 
   submitVerification() {
-    if (!this.verifyForm.company || !this.verifyForm.jobTitle) return;
+    if (!this.verifyForm.company || !this.verifyForm.jobTitle) {
+      return;
+    }
+
     this.verificationSubmitting = true;
     this.verificationError = '';
     this.verificationSuccess = '';
+
     this.recruiterService.submitVerification({
       company: this.verifyForm.company,
       jobTitle: this.verifyForm.jobTitle,
       linkedinUrl: this.verifyForm.linkedinUrl || undefined
     }).subscribe({
-      next: (v) => {
-        this.verification = v;
+      next: (verification) => {
+        this.verification = verification;
         this.verificationSuccess = 'Request submitted! An admin will review it shortly.';
         this.verificationSubmitting = false;
       },
@@ -178,6 +219,113 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  private loadProfileData() {
+    forkJoin({
+      me: this.http
+        .get<AuthMeResponse>(`${this.apiUrl}/auth/me`, { withCredentials: true })
+        .pipe(catchError(() => of({ user: null }))),
+      stats: this.http
+        .get<UserStatsResponse>(`${this.apiUrl}/users/me/stats`, { withCredentials: true })
+        .pipe(catchError(() => of(null))),
+      awards: this.http
+        .get<UserAwardsResponse>(`${this.apiUrl}/users/me/awards`, { withCredentials: true })
+        .pipe(catchError(() => of({ awards: [] })))
+    }).subscribe(({ me, stats, awards }) => {
+      this.authUser = me.user;
+      this.applyIdentity(stats);
+      this.applyStats(stats);
+      this.applyAwards(awards.awards ?? []);
+    });
+  }
+
+  private applyIdentity(stats: UserStatsResponse | null) {
+    const email = this.authUser?.email ?? '';
+    const userType = this.authUser?.user_type ?? 'standard';
+    const fallbackName = email ? email.split('@')[0] : 'User';
+
+    this.userName = fallbackName
+      .replace(/[._-]+/g, ' ')
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    this.userBio = `${this.toTitleCase(userType)} reviewer - ${stats?.reputationTitle ?? 'Newcomer'}`;
+  }
+
+  private applyStats(stats: UserStatsResponse | null) {
+    const reviewsGiven = stats?.reviewsGiven ?? 0;
+    const reputation = stats?.reputation ?? 0;
+    const level = this.getLevelFromReputation(reputation);
+
+    this.stats.reputationScore = reputation;
+    this.stats.totalReviews = reviewsGiven;
+    this.stats.currentStreak = '0 days';
+    this.stats.helpfulVotes = 0;
+
+    this.performance.keepRate = Math.round(stats?.avgPassRate ?? 0);
+    this.performance.avgReviewTime = 0;
+    this.performance.reviewsThisWeek = 0;
+    this.performance.feedbackQuality = 0;
+
+    this.impact.resumesReviewed = reviewsGiven;
+    this.impact.helpfulFeedback = 0;
+    this.impact.peopleHelped = 0;
+
+    this.level = {
+      currentLevel: level.currentLevel,
+      levelTitle: stats?.reputationTitle ?? level.levelTitle
+    };
+  }
+
+  private applyAwards(awards: AwardItem[]) {
+    const iconByType: Record<string, string> = {
+      screener: '\u{1F3AF}',
+      applicant: '\u{1F4DD}',
+      pass_rate: '\u{1F4C8}',
+      streak: '\u{1F525}',
+      quality: '\u{2B50}',
+      recruiter: '\u{1F4BC}',
+      hidden: '\u{1F3C5}'
+    };
+
+    this.badges = awards.map((award) => ({
+      name: award.award_name,
+      icon: iconByType[award.award_type] || '\u{1F3C5}',
+      earned: true,
+      highlight: true
+    }));
+  }
+
+  private toTitleCase(value: string) {
+    return value
+      .split(/[_\s-]+/)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .join(' ');
+  }
+
+  private getLevelFromReputation(reputation: number): ProfileLevel {
+    if (reputation >= 2000) {
+      return { currentLevel: 6, levelTitle: 'Master Screener' };
+    }
+
+    if (reputation >= 1000) {
+      return { currentLevel: 5, levelTitle: 'Senior Screener' };
+    }
+
+    if (reputation >= 600) {
+      return { currentLevel: 4, levelTitle: 'Industry Insight' };
+    }
+
+    if (reputation >= 300) {
+      return { currentLevel: 3, levelTitle: 'Well Respected' };
+    }
+
+    if (reputation >= 100) {
+      return { currentLevel: 2, levelTitle: 'Trusted Voice' };
+    }
+
+    return { currentLevel: 1, levelTitle: 'Newcomer' };
+  }
+
   private resolveResumeFileUrl(fileUrl: string): string {
     return resolvePublicPath(fileUrl);
   }
@@ -186,7 +334,6 @@ export class ProfileComponent implements OnInit {
     this.isLoadingUploads = true;
     this.uploadsError = '';
 
-    // FE -> BE: GET /api/resume-groups then GET /api/resume-groups/:groupId per group.
     this.http
       .get<{ groups: ResumeGroup[] }>(`${this.apiUrl}/resume-groups`, { withCredentials: true })
       .pipe(

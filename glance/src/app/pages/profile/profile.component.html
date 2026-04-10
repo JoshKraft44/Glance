@@ -1,8 +1,8 @@
-﻿<div class="profile-page">
+<div class="profile-page">
 
   <main class="profile-main">
     <section class="summary-card">
-      <button class="continue-btn">Continue Reviewing</button>
+      <button class="continue-btn" (click)="goToReview()">Continue Reviewing</button>
 
       <div class="user-header">
         <div class="user-info">
@@ -40,6 +40,10 @@
             <button class="save-btn" (click)="saveChanges()">Save</button>
             <button class="cancel-btn" (click)="cancelEditing()">Cancel</button>
           </div>
+
+          <p *ngIf="isEditing" class="edit-note">
+            Name and bio edits are local for now and are not saved to the backend.
+          </p>
         </div>
       </div>
 
@@ -78,25 +82,25 @@
               <div class="mini-bar">
                 <div class="mini-fill green" [style.width.%]="performance.keepRate"></div>
               </div>
-              <div class="perf-sub">Above average rating</div>
+              <div class="perf-sub">Calculated from submitted reviews</div>
             </div>
 
             <div class="perf-card gray-light">
               <div class="perf-title">Avg Review Time</div>
               <div class="perf-number">{{ performance.avgReviewTime }}s</div>
-              <div class="perf-sub">Within optimal range (7-10s)</div>
+              <div class="perf-sub">Calculated from submitted reviews</div>
             </div>
 
             <div class="perf-card blue-soft">
               <div class="perf-title">Reviews This Week</div>
               <div class="perf-number">{{ performance.reviewsThisWeek }}</div>
-              <div class="perf-sub">+8 from last week</div>
+              <div class="perf-sub">Rolling 7-day window</div>
             </div>
 
             <div class="perf-card green-soft">
               <div class="perf-title">Feedback Quality</div>
               <div class="perf-number">{{ performance.feedbackQuality }}</div>
-              <div class="perf-sub">Based on helpful votes</div>
+              <div class="perf-sub">Based on owner feedback ratings</div>
             </div>
           </div>
         </div>
@@ -161,11 +165,11 @@
             <div class="level-title">Current Level</div>
             <div class="level-value">Level {{ level.currentLevel }}</div>
             <div class="level-sub">{{ level.levelTitle }}</div>
-            <div class="level-note" *ngIf="hasUploadedResume">
-              {{ level.reviewsToNext }} more reviews to unlock next badge and ranking level
+            <div class="level-note" *ngIf="hasReviewHistory">
+              Keep reviewing to unlock the next badge and ranking level
             </div>
-            <div class="level-note" *ngIf="!hasUploadedResume">
-              Upload your first resume to start reviewing and earning levels
+            <div class="level-note" *ngIf="!hasReviewHistory">
+              Complete your first review to start earning levels and badges
             </div>
           </div>
 
@@ -210,7 +214,7 @@
             <div>
               <div class="activity-title">{{ resume.resumeTitle }}</div>
               <div class="activity-date">
-                Target role: {{ resume.jobTitle }} • V{{ resume.version }} • {{ resume.uploadDate | date: 'mediumDate' }} • Score: {{ resume.aggregatedScore }}%
+                Target role: {{ resume.jobTitle }} &bull; V{{ resume.version }} &bull; {{ resume.uploadDate | date: 'mediumDate' }} &bull; Score: {{ resume.aggregatedScore }}%
               </div>
             </div>
 
@@ -231,7 +235,7 @@
           <p class="text-sm text-slate-400">Upload your first resume and it will appear here</p>
         </div>
       </div>
-      <!-- Recruiter Verification -->
+
       <div class="panel">
         <h2>Recruiter Verification</h2>
 
@@ -240,25 +244,21 @@
         </div>
 
         <ng-container *ngIf="!verificationLoading">
-          <!-- Already a recruiter -->
           <div *ngIf="verification?.status === 'approved'" class="verification-status approved">
             <span class="verified-badge">Verified Recruiter</span>
             <p>Your account has recruiter access. Your reviews carry increased weight.</p>
           </div>
 
-          <!-- Pending -->
           <div *ngIf="verification?.status === 'pending'" class="verification-status pending">
             <p><strong>Your request is under review.</strong></p>
             <p class="text-sm">Company: {{ verification?.company }} &mdash; {{ verification?.job_title }}</p>
             <p class="text-sm text-slate-400">Submitted {{ verification?.created_at | date:'mediumDate' }}</p>
           </div>
 
-          <!-- Denied — allow resubmit -->
           <div *ngIf="verification?.status === 'denied'" class="verification-status denied">
             <p><strong>Your previous request was denied.</strong> You can update and resubmit below.</p>
           </div>
 
-          <!-- Form — show if no request yet or denied -->
           <form *ngIf="!verification || verification.status === 'denied'" (ngSubmit)="submitVerification()" class="verify-form">
             <div class="form-field">
               <label>Company <span class="required">*</span></label>
@@ -283,4 +283,3 @@
     </section>
   </main>
 </div>
-

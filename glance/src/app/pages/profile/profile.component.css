@@ -184,6 +184,12 @@
   gap: 8px;
 }
 
+.edit-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
 .save-btn,
 .cancel-btn {
   padding: 8px 16px;
