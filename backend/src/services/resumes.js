@@ -15,11 +15,16 @@ async function createResume(groupId, ownerId, fileUrl) {
   }
 
   const versionResult = await pool.query(
-    `SELECT COALESCE(MAX(version), 0) + 1 AS next_version
+    `SELECT COALESCE(MAX(version), 0) + 1 AS next_version, COUNT(*) AS version_count
     FROM resumes
     WHERE group_id = $1`,
     [groupId]
   );
+
+  const versionCount = parseInt(versionResult.rows[0].version_count, 10);
+  if (versionCount >= 5) {
+    return { error: 'version_limit_reached' };
+  }
 
   const nextVersion = versionResult.rows[0].next_version;
 

@@ -3,8 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UploadService } from '../../services/upload.service';
+import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { timeout } from 'rxjs/operators';
+import { catchError, timeout } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { API_BASE_URL } from '../../shared/api';
 
 @Component({
   selector: 'app-upload',
@@ -14,10 +17,13 @@ import { timeout } from 'rxjs/operators';
   styleUrls: ['./upload.component.css']
 })
 export class UploadComponent implements OnInit {
+  private readonly apiUrl = API_BASE_URL;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private uploadService: UploadService
+    private uploadService: UploadService,
+    private http: HttpClient
   ) {
     const queryParams = this.route.snapshot.queryParamMap;
     this.groupId = queryParams.get('groupId') ?? '';
@@ -46,6 +52,8 @@ export class UploadComponent implements OnInit {
   isSubmitting = false;
   submitError = '';
   submitStage = '';
+  groupLimitReached = false;
+  versionLimitReached = false;
 
   isDragging = false;
 
@@ -65,6 +73,26 @@ export class UploadComponent implements OnInit {
       next: (industries) => { this.industries = industries; },
       error: () => { this.industries = []; }
     });
+
+    if (this.isVersionMode) {
+      // Check version count for this group
+      this.http.get<{ groups: any[] }>(`${this.apiUrl}/resume-groups/${this.groupId}`, { withCredentials: true })
+        .pipe(catchError(() => of(null)))
+        .subscribe((group: any) => {
+          if (group?.resumes?.length >= 5) {
+            this.versionLimitReached = true;
+          }
+        });
+    } else {
+      // Check group count for this user
+      this.http.get<{ groups: any[] }>(`${this.apiUrl}/resume-groups`, { withCredentials: true })
+        .pipe(catchError(() => of(null)))
+        .subscribe((response: any) => {
+          if ((response?.groups?.length ?? 0) >= 5) {
+            this.groupLimitReached = true;
+          }
+        });
+    }
   }
 
   onDragOver(event: DragEvent) {

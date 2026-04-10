@@ -38,6 +38,12 @@ router.post('/resume-groups/:groupId/resumes', requireAuth, async (req, res, nex
       });
     }
 
+    if (resume.error === 'version_limit_reached') {
+      return res.status(409).json({
+        error: 'Version limit reached. You can have a maximum of 5 versions per resume.'
+      });
+    }
+
     const newBadges = await checkApplicantBadges(
       req.user.user_id,
       resume.group_id,
