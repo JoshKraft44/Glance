@@ -29,6 +29,7 @@ interface ResumeGroupWithResumes extends ResumeGroup {
 interface ResumeReview {
   review_id: string;
   reviewer_id: number;
+  reviewer_type: 'standard' | 'recruiter' | 'admin';
   verdict: 'pass' | 'fail';
   feedback: string | null;
   created_at: string;
@@ -71,6 +72,12 @@ interface FeedbackTheme {
   positive: boolean;
 }
 
+interface RecruiterTrends {
+  overall: { total_reviews: string; overall_pass_rate: string };
+  byJobTitle: { job_title: string; total_reviews: string; pass_rate: string }[];
+  byReviewerType: { user_type: string; total_reviews: string; pass_rate: string }[];
+}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -90,6 +97,10 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
     this.loadDashboardData();
+    const userType = this.authService.getCurrentUserSnapshot()?.user_type;
+    if (userType === 'recruiter' || userType === 'admin') {
+      this.loadRecruiterTrends();
+    }
   }
 
   onLogout() {
@@ -376,7 +387,7 @@ export class DashboardComponent implements OnInit {
       .slice(0, 5)
       .map((review) => ({
         name: `Reviewer ${review.reviewer_id}`,
-        role: 'Reviewer',
+        role: review.reviewer_type === 'recruiter' ? 'Recruiter' : 'Reviewer',
         time: this.formatRelativeTime(review.created_at),
         verdict: review.verdict === 'pass' ? 'Keep' : 'Trash',
         positives:
@@ -478,7 +489,7 @@ export class DashboardComponent implements OnInit {
       .slice(0, 5)
       .map((review) => ({
         name: `Reviewer ${review.reviewer_id}`,
-        role: 'Reviewer',
+        role: review.reviewer_type === 'recruiter' ? 'Recruiter' : 'Reviewer',
         time: this.formatRelativeTime(review.created_at),
         verdict: review.verdict === 'pass' ? 'Keep' : 'Trash',
         positives:
@@ -561,6 +572,20 @@ export class DashboardComponent implements OnInit {
 
   // Populated from backend reviews for selected resume.
   recentFeedback: RecentFeedbackItem[] = [];
+
+  recruiterTrends: RecruiterTrends | null = null;
+  isRecruiterOrAdmin = false;
+
+  private loadRecruiterTrends() {
+    this.isRecruiterOrAdmin = true;
+    this.http
+      .get<RecruiterTrends>(`${this.apiUrl}/recruiter/trends`, { withCredentials: true })
+      .pipe(timeout(10000), catchError(() => of(null)))
+      .subscribe((trends) => {
+        this.recruiterTrends = trends;
+        this.cdr.detectChanges();
+      });
+  }
 
   private buildFeedbackThemes(reviews: ResumeReview[]): FeedbackTheme[] {
     // Keep a stable empty state until we have at least one review.

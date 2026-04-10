@@ -13,6 +13,10 @@ function parseReviewBody(body) {
     return { error: 'verdict must be pass/fail or keep/trash' };
   }
 
+  if (!feedback) {
+    return { error: 'feedback is required' };
+  }
+
   if (!Number.isInteger(reviewDuration) || reviewDuration < 0) {
     return { error: 'reviewDuration must be a non-negative integer' };
   }

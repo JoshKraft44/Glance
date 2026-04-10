@@ -365,10 +365,12 @@ async function getReviewsForOwnedResume(resumeId, ownerId) {
   }
 
   const result = await pool.query(
-    `SELECT review_id, resume_id, reviewer_id, verdict, feedback, feedback_rating, review_duration, created_at
-     FROM reviews
-     WHERE resume_id = $1
-     ORDER BY created_at DESC`,
+    `SELECT r.review_id, r.resume_id, r.reviewer_id, r.verdict, r.feedback, r.feedback_rating, r.review_duration, r.created_at,
+            u.user_type AS reviewer_type
+     FROM reviews r
+     JOIN users u ON u.user_id = r.reviewer_id
+     WHERE r.resume_id = $1
+     ORDER BY r.created_at DESC`,
     [resumeId]
   );
 
@@ -433,5 +435,6 @@ module.exports = {
   getNextResumeForReview,
   createReview,
   getReviewsForOwnedResume,
-  rateReviewFeedback
+  rateReviewFeedback,
+  updateAggregatedScore
 };

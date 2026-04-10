@@ -76,7 +76,7 @@ CREATE TABLE awards (
     UNIQUE (user_id, award_name) -- prevent duplicate badges per user
 );
 
-CREATE TYPE admin_action_type AS ENUM ('ban', 'unban', 'role_change', 'flag_reviewed', 'flag_dismissed');
+CREATE TYPE admin_action_type AS ENUM ('ban', 'unban', 'role_change', 'flag_reviewed', 'flag_dismissed', 'review_deleted');
 CREATE TYPE flag_target_type AS ENUM ('user', 'resume', 'review');
 CREATE TYPE flag_status_type AS ENUM ('pending', 'reviewed', 'dismissed');
 

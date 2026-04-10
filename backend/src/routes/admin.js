@@ -3,6 +3,7 @@ const requireAdmin = require('../middleware/admin');
 const adminService = require('../services/admin');
 const { grantBadge } = require('../services/badges');
 const { logAction, listLogs } = require('../services/adminLogs');
+const { updateAggregatedScore } = require('../services/reviews');
 
 const router = express.Router();
 
@@ -140,6 +141,24 @@ router.get('/admin/users/:userId/resumes', requireAdmin, async (req, res, next) 
   try {
     const resumes = await adminService.getResumesByUser(req.params.userId);
     return res.json(resumes);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/admin/reviews/:reviewId', requireAdmin, async (req, res, next) => {
+  try {
+    const deleted = await adminService.deleteReview(req.params.reviewId);
+
+    if (!deleted) {
+      return res.status(404).json({ error: 'Review not found' });
+    }
+
+    await updateAggregatedScore(deleted.resume_id);
+    logAction(req.user.user_id, 'review_deleted', deleted.review_id, null).catch((err) => {
+      console.error('Failed to log review_deleted action:', err);
+    });
+    return res.json({ deleted: true, review_id: deleted.review_id });
   } catch (err) {
     return next(err);
   }
