@@ -27,23 +27,52 @@
 
           <div class="bio-section">
             <p *ngIf="!isEditing" class="user-bio">{{ userBio }}</p>
-            <textarea
-              *ngIf="isEditing"
-              [(ngModel)]="tempUserBio"
-              class="edit-input bio-input"
-              placeholder="Tell us about yourself"
-              rows="3"
-            ></textarea>
+
+            <div *ngIf="!isEditing" class="user-meta">
+              <span class="user-meta-item">{{ userCurrentRole || 'No role set' }}</span>
+              <span *ngIf="userCountry" class="user-meta-sep">&bull;</span>
+              <span *ngIf="userCountry" class="user-meta-item">{{ userCountry }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="isEditing" class="edit-fields">
+            <label class="edit-label">Current Role</label>
+            <input
+              type="text"
+              [(ngModel)]="tempCurrentRole"
+              class="edit-input"
+              placeholder="e.g. Looking for work"
+            />
+            <label class="edit-label">Country</label>
+            <div class="country-wrapper">
+              <input
+                type="text"
+                [(ngModel)]="countrySearch"
+                (focus)="showCountryDropdown = true"
+                (blur)="onCountryBlur()"
+                (ngModelChange)="tempCountry = ''"
+                class="edit-input"
+                placeholder="Search country..."
+                autocomplete="off"
+              />
+              <ul class="country-dropdown" *ngIf="showCountryDropdown && filteredCountries.length > 0">
+                <li
+                  *ngFor="let c of filteredCountries"
+                  (mousedown)="selectCountry(c)"
+                  [class.selected]="c === tempCountry"
+                >{{ c }}</li>
+              </ul>
+            </div>
           </div>
 
           <div *ngIf="isEditing" class="edit-actions">
-            <button class="save-btn" (click)="saveChanges()">Save</button>
-            <button class="cancel-btn" (click)="cancelEditing()">Cancel</button>
+            <button class="save-btn" (click)="saveChanges()" [disabled]="isSavingProfile">
+              {{ isSavingProfile ? 'Saving...' : 'Save' }}
+            </button>
+            <button class="cancel-btn" (click)="cancelEditing()" [disabled]="isSavingProfile">Cancel</button>
           </div>
 
-          <p *ngIf="isEditing" class="edit-note">
-            Name and bio edits are local for now and are not saved to the backend.
-          </p>
+          <p *ngIf="saveProfileError" class="edit-error">{{ saveProfileError }}</p>
         </div>
       </div>
 

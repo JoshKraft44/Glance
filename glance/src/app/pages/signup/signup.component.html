@@ -1,60 +1,163 @@
-﻿<div class="auth-page">
+<div class="auth-page">
   <main class="auth-main">
     <div class="auth-card">
-      <h1>Create an account</h1>
 
-      <label for="email">Email</label>
-      <input id="email" type="email" [(ngModel)]="email" placeholder="balamia@gmail.com" />
+      <!-- Step 1: Email & Password -->
+      <ng-container *ngIf="step === 1">
+        <h1>Create an account</h1>
 
-      <label for="password">Password</label>
-      <div class="password-wrapper">
+        <label for="email">Email</label>
+        <input id="email" type="email" [(ngModel)]="email" placeholder="balamia@gmail.com" />
+
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            minlength="8"
+          />
+          <button
+            type="button"
+            class="eye-btn"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >&#128065;</button>
+        </div>
+
+        <label for="confirmPassword">Confirm password</label>
         <input
-          id="password"
+          id="confirmPassword"
           [type]="showPassword ? 'text' : 'password'"
-          [(ngModel)]="password"
-          placeholder="Enter your password"
+          [(ngModel)]="confirmPassword"
+          placeholder="Re-enter your password"
           minlength="8"
         />
-        <button
-          type="button"
-          class="eye-btn"
-          (click)="showPassword = !showPassword"
-          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
-          [attr.title]="showPassword ? 'Hide password' : 'Show password'"
-        >&#128065;</button>
-      </div>
 
-      <label for="confirmPassword">Confirm password</label>
-      <input
-        id="confirmPassword"
-        [type]="showPassword ? 'text' : 'password'"
-        [(ngModel)]="confirmPassword"
-        placeholder="Re-enter your password"
-        minlength="8"
-      />
+        <p class="terms-text">Use at least 8 characters.</p>
 
-      <p class="terms-text">Use at least 8 characters.</p>
+        <p *ngIf="errorMessage" class="error-text">{{ errorMessage }}</p>
 
-      <p *ngIf="errorMessage" class="switch-text">{{ errorMessage }}</p>
+        <button class="primary-btn" type="button" (click)="submitSignup()" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Creating account...' : 'Create account' }}
+        </button>
 
-      <button class="primary-btn" type="button" (click)="submitSignup()" [disabled]="isSubmitting">
-        {{ isSubmitting ? 'Creating account...' : 'Create account' }}
-      </button>
+        <button class="google-btn" type="button" (click)="onGoogleSignup()" [disabled]="isSubmitting">
+          <i class="fab fa-google google-icon" aria-hidden="true"></i>
+          Continue with Google
+        </button>
 
-      <button class="google-btn" type="button" (click)="onGoogleSignup()" [disabled]="isSubmitting">
-        <i class="fab fa-google google-icon" aria-hidden="true"></i>
-        Continue with Google
-      </button>
+        <p class="switch-text">
+          Already Have An Account?
+          <a routerLink="/login">Log In</a>
+        </p>
 
-      <p class="switch-text">
-        Already Have An Account ?
-        <a routerLink="/login">Log In</a>
-      </p>
+        <p class="terms-text">
+          By signing up, you agree to our Terms of Service and Privacy Policy
+        </p>
+      </ng-container>
 
-      <p class="terms-text">
-        By signing up, you agree to our Terms of Service and Privacy Policy
-      </p>
+      <!-- Step 2: Profile Info -->
+      <ng-container *ngIf="step === 2">
+        <h1>Tell us about yourself</h1>
+        <p class="step-sub">Just a few details to set up your profile.</p>
+
+        <label for="displayName">Full Name <span class="required">*</span></label>
+        <input id="displayName" type="text" [(ngModel)]="displayName" placeholder="Jane Smith" />
+
+        <label>I am a... <span class="required">*</span></label>
+        <div class="role-toggle">
+          <button
+            type="button"
+            class="role-btn"
+            [class.active]="selectedRole === 'applicant'"
+            (click)="selectedRole = 'applicant'"
+          >
+            Applicant
+          </button>
+          <button
+            type="button"
+            class="role-btn"
+            [class.active]="selectedRole === 'recruiter'"
+            (click)="selectedRole = 'recruiter'"
+          >
+            Recruiter
+          </button>
+        </div>
+
+        <label for="currentRole">Current Role</label>
+        <input
+          id="currentRole"
+          type="text"
+          [(ngModel)]="currentRole"
+          placeholder="Looking for work"
+        />
+
+        <label for="countrySearch">Country <span class="optional">(optional)</span></label>
+        <div class="country-wrapper">
+          <input
+            id="countrySearch"
+            type="text"
+            [(ngModel)]="countrySearch"
+            (focus)="showCountryDropdown = true"
+            (blur)="onCountryBlur()"
+            (ngModelChange)="country = ''"
+            placeholder="Search country..."
+            autocomplete="off"
+          />
+          <ul class="country-dropdown" *ngIf="showCountryDropdown && filteredCountries.length > 0">
+            <li
+              *ngFor="let c of filteredCountries"
+              (mousedown)="selectCountry(c)"
+              [class.selected]="c === country"
+            >{{ c }}</li>
+          </ul>
+        </div>
+
+        <!-- Recruiter Verification Section -->
+        <div class="recruiter-section" *ngIf="selectedRole === 'recruiter'">
+          <div class="recruiter-section-header">
+            <span class="recruiter-section-title">Recruiter Verification</span>
+            <span class="recruiter-section-badge">Verified = higher review weight</span>
+          </div>
+          <p class="recruiter-section-desc">
+            Submit your company and LinkedIn to apply for verified recruiter status.
+            Your application will be reviewed by an admin.
+          </p>
+
+          <label for="verifyCompany">Company <span class="required">*</span></label>
+          <input
+            id="verifyCompany"
+            type="text"
+            [(ngModel)]="verifyCompany"
+            placeholder="e.g. Acme Corp"
+          />
+
+          <label for="verifyJobTitle">Job Title <span class="required">*</span></label>
+          <input
+            id="verifyJobTitle"
+            type="text"
+            [(ngModel)]="verifyJobTitle"
+            placeholder="e.g. Technical Recruiter"
+          />
+
+          <label for="verifyLinkedin">LinkedIn URL <span class="optional">(optional)</span></label>
+          <input
+            id="verifyLinkedin"
+            type="url"
+            [(ngModel)]="verifyLinkedin"
+            placeholder="https://linkedin.com/in/yourprofile"
+          />
+        </div>
+
+        <p *ngIf="profileError" class="error-text">{{ profileError }}</p>
+
+        <button class="primary-btn" type="button" (click)="submitProfile()" [disabled]="isSubmittingProfile">
+          {{ isSubmittingProfile ? 'Saving...' : 'Continue' }}
+        </button>
+      </ng-container>
+
     </div>
   </main>
 </div>
-
