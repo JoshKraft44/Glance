@@ -8,8 +8,9 @@
 
 <div >
   <pdf-viewer class = "resume-viewing"
-            src = 'assets/resume_001.pdf'
-          ></pdf-viewer>
+    [src] = "currentResumeUrl"
+    [render-text]="true"
+  ></pdf-viewer>
 </div>
 
 <button class = "nextButton"(click)="nextResume()">Next Resume</button>

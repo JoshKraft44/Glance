@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule, NgIf } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser'
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { HttpClient } from '@angular/common/http';
 @Component({
   selector: 'app-resume-viewer',
   standalone: true,
@@ -12,10 +13,27 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
 export class ResumeViewerComponent {
   private baseUrl = 'http://localhost:8080/api/resumes/'
 
-  currentResumeUrl = `${this.baseUrl}resume_001.pdf`;
+  currentResumeUrl: string = '';
 
-  nextResume(){
-    //fetch filename from backend
-    this.currentResumeUrl = `${this.baseUrl}resume_002.pdf`;
+  constructor(private http: HttpClient){}
+
+  ngOnInit(){
+    //loading the first resume. Where to start
+    this.fetchResume('resume_001.pdf')
+  }
+
+  fetchResume(fileName: string) {
+    // This points the viewer to the backend URL
+    this.currentResumeUrl = `${this.baseUrl}${fileName}`;
+  }
+  
+  nextResume() {
+    // Logic to ask backend for the next filename
+    this.http.get<{nextFile: string}>(`${this.baseUrl}next`).subscribe({
+      next: (data) => {
+        this.fetchResume(data.nextFile);
+      },
+      error: (err) => console.error('Could not fetch next resume', err)
+    });
   }
 }
