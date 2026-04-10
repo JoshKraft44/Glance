@@ -14,6 +14,7 @@
       <button class="tab-btn" [class.active]="activeTab === 'users'" (click)="setTab('users')">Users</button>
       <button class="tab-btn" [class.active]="activeTab === 'flags'" (click)="setTab('flags')">Flags</button>
       <button class="tab-btn" [class.active]="activeTab === 'logs'" (click)="setTab('logs')">Audit Log</button>
+      <button class="tab-btn" [class.active]="activeTab === 'verifications'" (click)="setTab('verifications')">Verifications</button>
     </div>
 
     <!-- Users Tab -->
@@ -123,6 +124,52 @@
               <td data-label="Target ID">{{ log.target_id }}</td>
               <td class="text-slate-400 text-sm" data-label="Details">{{ log.details || '-' }}</td>
               <td class="text-slate-400 text-sm" data-label="Date">{{ log.created_at | date:'medium' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Verifications Tab -->
+    <section *ngIf="activeTab === 'verifications'">
+      <div *ngIf="verificationsLoading" class="text-sm text-slate-400">Loading...</div>
+      <div *ngIf="!verificationsLoading && verifications.length === 0" class="text-sm text-slate-400 p-4">No verification requests found.</div>
+      <div *ngIf="!verificationsLoading && verifications.length > 0" class="table-shell bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Company</th>
+              <th>Job Title</th>
+              <th>LinkedIn</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of verifications">
+              <td class="text-slate-400 text-sm" data-label="User ID">{{ v.user_id }}</td>
+              <td class="font-medium" data-label="Company">{{ v.company }}</td>
+              <td data-label="Job Title">{{ v.job_title }}</td>
+              <td data-label="LinkedIn">
+                <a *ngIf="v.linkedin_url" [href]="v.linkedin_url" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline text-sm">View</a>
+                <span *ngIf="!v.linkedin_url" class="text-slate-400 text-sm">-</span>
+              </td>
+              <td data-label="Status">
+                <span class="status-badge"
+                  [class.active]="v.status === 'approved'"
+                  [class.pending]="v.status === 'pending'"
+                  [class.banned]="v.status === 'denied'">
+                  {{ v.status }}
+                </span>
+              </td>
+              <td class="text-slate-400 text-sm" data-label="Submitted">{{ v.created_at | date:'mediumDate' }}</td>
+              <td class="flex gap-2 actions-cell" data-label="Actions">
+                <button *ngIf="v.status === 'pending'" class="action-btn unban" (click)="reviewVerification(v, 'approved')">Approve</button>
+                <button *ngIf="v.status === 'pending'" class="action-btn ban" (click)="reviewVerification(v, 'denied')">Deny</button>
+                <span *ngIf="v.status !== 'pending'" class="text-slate-400 text-sm">Reviewed</span>
+              </td>
             </tr>
           </tbody>
         </table>
