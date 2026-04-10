@@ -28,20 +28,52 @@ function buildPrompt(reviews) {
     }).join('\n\n');
 
     return `
-    You are aggregating resume review feedback from multiple reviewers. 
-    The premise is to crowdsource opinions on a resume.
-    
-    Your task is to:
-    1. Identify the most common strength trends.
-    2. Identify the most common weakness trends.
-    3. Suggest 3 to 5 concrete improvements.
-    4. Write a short overall summary.
-    
-    You should merge repeated points, focus on the most useful recurring feedback.
-    Be concise, practical, and avoid using names. Use clear professional language.
-    
-    Resume reviews:
-    ${formattedReviews}`.trim();
+You are aggregating resume review feedback from multiple reviewers.
+
+Write exactly 4 short plain-text lines.
+Line 1 must start with "Overall:"
+Line 2 must start with "Strengths:"
+Line 3 must start with "Weaknesses:"
+Line 4 must start with "Next steps:"
+
+Keep the total response between 120 and 170 words.
+Mention the main strengths, the main weaknesses, and 2 or 3 concrete improvements.
+
+Strict output rules:
+- Plain text only
+- No markdown
+- No bullet points
+- No numbered lists
+- No bold or italics
+- No extra headings beyond the 4 required line labels
+- No opening phrases like "Here is a summary"
+- No closing phrases like "Let me know"
+- Do not mention reviewers or verdict counts
+- Do not use names
+
+Merge repeated points and focus only on the most useful recurring feedback.
+
+Resume reviews:
+${formattedReviews}`.trim();
+}
+
+function normalizeAggregatedFeedback(feedback) {
+    const cleaned = feedback
+        .replace(/\r\n/g, '\n')
+        .replace(/\*\*/g, '')
+        .replace(/^[\s>*-]+/gm, '')
+        .replace(/^\d+\.\s+/gm, '')
+        .replace(/\s*(Overall:)/gi, '\n$1')
+        .replace(/\s*(Strengths:)/gi, '\n$1')
+        .replace(/\s*(Weaknesses:)/gi, '\n$1')
+        .replace(/\s*(Next steps:)/gi, '\n$1')
+        .trim();
+
+    return cleaned
+        .split('\n')
+        .map((line) => line.replace(/\s+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n');
 }
 
 async function generateFeedback(prompt) {
@@ -62,7 +94,7 @@ async function generateFeedback(prompt) {
     }
 
     const data = await response.json();
-    return data.response?.trim() || '';
+    return normalizeAggregatedFeedback(data.response?.trim() || '');
 }
 
 async function saveAggFeedback(resumeId, feedback) {
@@ -103,6 +135,7 @@ async function aggregateResumeFeedback(resumeId) {
 module.exports = {
     getResumeReviews,
     buildPrompt,
+    normalizeAggregatedFeedback,
     generateFeedback,
     saveAggFeedback,
     aggregateResumeFeedback
