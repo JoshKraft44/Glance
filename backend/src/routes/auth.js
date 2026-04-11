@@ -74,6 +74,12 @@ router.post('/login', async (req, res, next) => {
       });
     }
 
+    if (user.is_banned) {
+      return res.status(403).json({
+        error: 'Your account has been suspended'
+      });
+    }
+
     await logInUser(req, user);
 
     return res.json({
