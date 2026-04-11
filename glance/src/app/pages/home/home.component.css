@@ -58,12 +58,17 @@
 }
 
 .hero {
+  background: #ffffff;
+  overflow: hidden;
+  padding: 80px 80px 90px;
+}
+
+.hero-inner {
   display: flex;
   align-items: center;
   gap: 48px;
-  padding: 80px 80px 90px;
-  background: #ffffff;
-  overflow: hidden;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
 .hero-content {
@@ -713,8 +718,11 @@
 
 @media (max-width: 1024px) {
   .hero {
-    flex-direction: column;
     padding: 60px 40px;
+  }
+
+  .hero-inner {
+    flex-direction: column;
     gap: 40px;
   }
 
