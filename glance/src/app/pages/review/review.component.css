@@ -103,6 +103,8 @@
   flex-direction: column;
   overflow: hidden;
   align-self: start;
+  width: 100%;
+  min-width: 0;
 }
 
 .resume-preview {
@@ -345,16 +347,57 @@
 
 /* ── Footer ───────────────────────────────────────────── */
 /* ── Mobile ───────────────────────────────────────────── */
-/* Stack the review workspace vertically for tablet/phone widths */
 @media (max-width: 860px) {
+  /* Page scrolls — remove the fixed viewport height */
+  .review-page {
+    height: auto;
+    min-height: calc(100vh - 64px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
   .review-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto auto;
-    grid-template-areas:
-      "verdict-top"
-      "resume"
-      "verdict-bottom"
-      "sidebar";
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  /* Order: buttons → resume → feedback/submit → sidebar */
+  .verdict-top    { order: 1; }
+  .resume-panel   { order: 2; }
+  .verdict-bottom { order: 3; }
+  .review-sidebar { order: 4; }
+
+  /* Keep / Trash as one horizontal row */
+  .verdict-buttons {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .decision-btn {
+    flex: 1;
+    height: 48px;
+    font-size: 18px;
+  }
+
+  /* Resume: fill width, fixed tall height, no internal scroll */
+  .resume-panel {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .resume-document {
+    width: 100%;
+    height: 70vh;
+    min-height: unset;
+    overflow: hidden;
+  }
+
+  /* Submit area doesn't need to be sticky when page scrolls */
+  .verdict-actions {
+    position: static;
   }
 
   .review-stats-bar {
@@ -371,9 +414,7 @@
     background: #ffffff;
   }
 
-  .stat-value {
-    font-size: 18px;
-  }
+  .stat-value { font-size: 18px; }
 
   .tips-list {
     list-style: none;
@@ -390,27 +431,16 @@
     background: #f8fafc;
     line-height: 1.45;
   }
-
 }
 
-/* Small phones: reduce spacing and keep decision buttons prominent */
 @media (max-width: 640px) {
   .review-layout {
-    padding: 10px;
-    gap: 10px;
-  }
-
-  .review-stats-bar {
-    grid-template-columns: 1fr;
-  }
-
-  .verdict-buttons {
+    padding: 8px;
     gap: 8px;
   }
 
-  .decision-btn {
-    height: 48px;
-    font-size: 18px;
+  .resume-document {
+    height: 60vh;
   }
 }
 
