@@ -19,6 +19,9 @@ CREATE TABLE users (
     banned_at        TIMESTAMP,
     ban_reason       TEXT,
     admin_notes      TEXT,
+    display_name     VARCHAR(255),
+    role_title       VARCHAR(255),
+    country          VARCHAR(255),
     CHECK (google_id IS NOT NULL OR password_hash IS NOT NULL) -- users can sign in with either
 );
 
@@ -107,3 +110,14 @@ CREATE TABLE admin_logs (
     details     TEXT,
     created_at  TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE recruiter_shortlists (
+    shortlist_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id      UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    resume_id    UUID NOT NULL REFERENCES resumes(resume_id) ON DELETE CASCADE,
+    notes        TEXT,
+    created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (user_id, resume_id)
+);
+
+CREATE INDEX idx_shortlists_user_id ON recruiter_shortlists(user_id);

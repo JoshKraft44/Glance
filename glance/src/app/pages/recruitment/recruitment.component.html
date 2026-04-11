@@ -5,94 +5,251 @@
     <section class="recruitment-header">
       <div>
         <h1 class="page-title">Recruitment Intelligence</h1>
-        <p class="page-subtitle">Platform-wide pass rates and market trends for verified recruiters.</p>
+        <p class="page-subtitle">Market trends, top resumes, and your candidate shortlist.</p>
       </div>
     </section>
 
-    <!-- Loading -->
-    <div *ngIf="trendsLoading" class="loading-state">
-      <p>Loading market data...</p>
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn" [class.active]="activeTab === 'trends'" (click)="setTab('trends')">Market Trends</button>
+      <button class="tab-btn" [class.active]="activeTab === 'browse'" (click)="setTab('browse')">Browse Resumes</button>
+      <button class="tab-btn" [class.active]="activeTab === 'shortlist'" (click)="setTab('shortlist')">
+        My Shortlist
+        <span *ngIf="shortlist.length > 0" class="tab-badge">{{ shortlist.length }}</span>
+      </button>
     </div>
 
-    <!-- Error -->
-    <div *ngIf="!trendsLoading && trendsError" class="error-state">
-      <p>{{ trendsError }}</p>
-    </div>
+    <!-- ===== TRENDS TAB ===== -->
+    <ng-container *ngIf="activeTab === 'trends'">
 
-    <ng-container *ngIf="!trendsLoading && trends">
+      <div *ngIf="trendsLoading" class="loading-state"><p>Loading market data...</p></div>
+      <div *ngIf="!trendsLoading && trendsError" class="error-state"><p>{{ trendsError }}</p></div>
 
-      <!-- Overall stats row -->
-      <section class="stats-row">
-        <div class="stat-card stat-primary">
-          <div class="stat-label">Overall Pass Rate</div>
-          <div class="stat-value">{{ trends.overall.overall_pass_rate }}%</div>
-          <div class="stat-note">Platform-wide across all roles</div>
-        </div>
+      <ng-container *ngIf="!trendsLoading && trends">
 
-        <div class="stat-card stat-secondary">
-          <div class="stat-label">Total Reviews</div>
-          <div class="stat-value">{{ trends.overall.total_reviews }}</div>
-          <div class="stat-note">Reviews submitted to date</div>
-        </div>
+        <section class="stats-row">
+          <div class="stat-card stat-primary">
+            <div class="stat-label">Overall Pass Rate</div>
+            <div class="stat-value">{{ trends.overall.overall_pass_rate }}%</div>
+            <div class="stat-note">Platform-wide across all roles</div>
+          </div>
+          <div class="stat-card stat-secondary">
+            <div class="stat-label">Total Reviews</div>
+            <div class="stat-value">{{ trends.overall.total_reviews }}</div>
+            <div class="stat-note">Reviews submitted to date</div>
+          </div>
+          <div class="stat-card stat-accent" *ngFor="let row of trends.byReviewerType">
+            <div class="stat-label">{{ row.user_type | titlecase }} Pass Rate</div>
+            <div class="stat-value accent">{{ row.pass_rate }}%</div>
+            <div class="stat-note">{{ row.total_reviews }} reviews</div>
+          </div>
+        </section>
 
-        <div
-          class="stat-card stat-accent"
-          *ngFor="let row of trends.byReviewerType"
-        >
-          <div class="stat-label">{{ row.user_type | titlecase }} Pass Rate</div>
-          <div class="stat-value accent">{{ row.pass_rate }}%</div>
-          <div class="stat-note">{{ row.total_reviews }} reviews</div>
-        </div>
-      </section>
-
-      <!-- Pass rate by job title -->
-      <section class="panel" *ngIf="trends.byJobTitle.length > 0">
-        <h2 class="panel-title">Pass Rate by Job Title</h2>
-        <p class="panel-subtitle">Top {{ trends.byJobTitle.length }} most-reviewed roles on the platform.</p>
-
-        <div class="job-title-list">
-          <div class="job-title-item" *ngFor="let row of trends.byJobTitle; let i = index">
-            <div class="job-rank">#{{ i + 1 }}</div>
-            <div class="job-info">
-              <div class="job-name">{{ row.job_title }}</div>
-              <div class="bar-track">
-                <div
-                  class="bar-fill"
-                  [style.width.%]="passRateNum(row.pass_rate)"
-                  [class.bar-high]="passRateNum(row.pass_rate) >= 60"
-                  [class.bar-mid]="passRateNum(row.pass_rate) >= 35 && passRateNum(row.pass_rate) < 60"
-                  [class.bar-low]="passRateNum(row.pass_rate) < 35"
-                ></div>
+        <section class="panel" *ngIf="trends.byJobTitle.length > 0">
+          <h2 class="panel-title">Pass Rate by Job Title</h2>
+          <p class="panel-subtitle">Top {{ trends.byJobTitle.length }} most-reviewed roles on the platform.</p>
+          <div class="job-title-list">
+            <div class="job-title-item" *ngFor="let row of trends.byJobTitle; let i = index">
+              <div class="job-rank">#{{ i + 1 }}</div>
+              <div class="job-info">
+                <div class="job-name">{{ row.job_title }}</div>
+                <div class="bar-track">
+                  <div class="bar-fill"
+                    [style.width.%]="passRateNum(row.pass_rate)"
+                    [class.bar-high]="passRateNum(row.pass_rate) >= 60"
+                    [class.bar-mid]="passRateNum(row.pass_rate) >= 35 && passRateNum(row.pass_rate) < 60"
+                    [class.bar-low]="passRateNum(row.pass_rate) < 35"
+                  ></div>
+                </div>
+              </div>
+              <div class="job-meta">
+                <span class="job-rate"
+                  [class.rate-high]="passRateNum(row.pass_rate) >= 60"
+                  [class.rate-mid]="passRateNum(row.pass_rate) >= 35 && passRateNum(row.pass_rate) < 60"
+                  [class.rate-low]="passRateNum(row.pass_rate) < 35"
+                >{{ row.pass_rate }}%</span>
+                <span class="job-count">{{ row.total_reviews }} reviews</span>
               </div>
             </div>
-            <div class="job-meta">
-              <span class="job-rate"
-                [class.rate-high]="passRateNum(row.pass_rate) >= 60"
-                [class.rate-mid]="passRateNum(row.pass_rate) >= 35 && passRateNum(row.pass_rate) < 60"
-                [class.rate-low]="passRateNum(row.pass_rate) < 35"
-              >{{ row.pass_rate }}%</span>
-              <span class="job-count">{{ row.total_reviews }} reviews</span>
+          </div>
+        </section>
+
+        <section class="panel" *ngIf="trends.byReviewerType.length > 1">
+          <h2 class="panel-title">Recruiter vs. Standard Comparison</h2>
+          <p class="panel-subtitle">How pass rates differ between reviewer types.</p>
+          <div class="comparison-grid">
+            <div class="comparison-card" *ngFor="let row of trends.byReviewerType">
+              <div class="comparison-label">{{ row.user_type | titlecase }} Reviewers</div>
+              <div class="comparison-rate">{{ row.pass_rate }}%</div>
+              <div class="comparison-bar-track">
+                <div class="comparison-bar-fill" [style.width.%]="passRateNum(row.pass_rate)"></div>
+              </div>
+              <div class="comparison-count">{{ row.total_reviews }} total reviews</div>
             </div>
           </div>
+        </section>
+
+      </ng-container>
+    </ng-container>
+
+    <!-- ===== BROWSE TAB ===== -->
+    <ng-container *ngIf="activeTab === 'browse'">
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div class="filter-group">
+          <label class="filter-label">Industry</label>
+          <select class="filter-select" [(ngModel)]="browseFilters.industry">
+            <option value="">All industries</option>
+            <option *ngFor="let ind of industries" [value]="ind">{{ ind }}</option>
+          </select>
         </div>
-      </section>
 
-      <!-- Reviewer type comparison -->
-      <section class="panel" *ngIf="trends.byReviewerType.length > 1">
-        <h2 class="panel-title">Recruiter vs. Standard Comparison</h2>
-        <p class="panel-subtitle">How pass rates differ between reviewer types.</p>
+        <div class="filter-group filter-group-grow">
+          <label class="filter-label">Job Title</label>
+          <input
+            type="text"
+            class="filter-input"
+            placeholder="e.g. Software Engineer"
+            [(ngModel)]="browseFilters.jobTitle"
+            (keydown.enter)="loadBrowse()"
+          />
+        </div>
 
-        <div class="comparison-grid">
-          <div class="comparison-card" *ngFor="let row of trends.byReviewerType">
-            <div class="comparison-label">{{ row.user_type | titlecase }} Reviewers</div>
-            <div class="comparison-rate">{{ row.pass_rate }}%</div>
-            <div class="comparison-bar-track">
-              <div class="comparison-bar-fill" [style.width.%]="passRateNum(row.pass_rate)"></div>
+        <div class="filter-group">
+          <label class="filter-label">Min Score</label>
+          <select class="filter-select" [(ngModel)]="browseFilters.minScore">
+            <option *ngFor="let opt of minScoreOptions" [value]="opt.value">{{ opt.label }}</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">Sort By</label>
+          <select class="filter-select" [(ngModel)]="browseFilters.sort">
+            <option value="score">Highest Score</option>
+            <option value="reviews">Most Reviews</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button class="apply-btn" (click)="loadBrowse()" [disabled]="browseLoading">
+            {{ browseLoading ? 'Loading...' : 'Apply' }}
+          </button>
+          <button class="reset-btn" (click)="resetFilters()" [disabled]="browseLoading">Reset</button>
+        </div>
+      </div>
+
+      <div *ngIf="browseLoading" class="loading-state"><p>Loading resumes...</p></div>
+      <div *ngIf="!browseLoading && browseError" class="error-state"><p>{{ browseError }}</p></div>
+
+      <div *ngIf="!browseLoading && !browseError && browseResumes.length === 0" class="empty-state">
+        <p class="empty-title">No resumes match your filters</p>
+        <p class="empty-sub">Try adjusting your filters or lowering the score threshold.</p>
+      </div>
+
+      <div *ngIf="!browseLoading && browseResumes.length > 0" class="resume-grid">
+        <div class="resume-card" *ngFor="let resume of browseResumes">
+          <div class="resume-card-top">
+            <div class="resume-card-meta">
+              <div class="resume-job-title">{{ resume.job_title }}</div>
+              <span *ngIf="resume.industry" class="industry-tag">{{ resume.industry }}</span>
             </div>
-            <div class="comparison-count">{{ row.total_reviews }} total reviews</div>
+            <div class="resume-score" [class]="scoreClass(resume.aggregated_score)">
+              {{ resume.aggregated_score }}%
+            </div>
+          </div>
+
+          <div class="resume-card-stats">
+            <span class="stat-chip">v{{ resume.version }}</span>
+            <span class="stat-chip">{{ resume.review_count }} review{{ resume.review_count === 1 ? '' : 's' }}</span>
+          </div>
+
+          <div class="resume-card-actions">
+            <a [href]="resume.file_url" target="_blank" rel="noopener noreferrer" class="view-btn">
+              View PDF
+            </a>
+            <button
+              class="shortlist-btn"
+              [class.shortlisted]="resume.shortlisted"
+              [disabled]="shortlistingId === resume.resume_id"
+              (click)="toggleShortlist(resume)"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="shortlist-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              {{ resume.shortlisted ? 'Saved' : 'Save' }}
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+
+    </ng-container>
+
+    <!-- ===== SHORTLIST TAB ===== -->
+    <ng-container *ngIf="activeTab === 'shortlist'">
+
+      <div *ngIf="shortlistLoading" class="loading-state"><p>Loading your shortlist...</p></div>
+      <div *ngIf="!shortlistLoading && shortlistError" class="error-state"><p>{{ shortlistError }}</p></div>
+
+      <div *ngIf="!shortlistLoading && !shortlistError && shortlist.length === 0" class="empty-state">
+        <p class="empty-title">Your shortlist is empty</p>
+        <p class="empty-sub">Browse resumes and save candidates to reference them here.</p>
+        <button class="apply-btn" style="margin-top: 12px" (click)="setTab('browse')">Browse Resumes</button>
+      </div>
+
+      <div *ngIf="!shortlistLoading && shortlist.length > 0" class="shortlist-list">
+        <div class="shortlist-card" *ngFor="let item of shortlist">
+          <div class="shortlist-card-top">
+            <div class="shortlist-card-meta">
+              <div class="resume-job-title">{{ item.job_title }}</div>
+              <span *ngIf="item.industry" class="industry-tag">{{ item.industry }}</span>
+              <div class="shortlist-card-sub">
+                <span class="stat-chip">v{{ item.version }}</span>
+                <span class="stat-chip">{{ item.review_count }} review{{ item.review_count === 1 ? '' : 's' }}</span>
+                <span class="stat-chip">Saved {{ item.created_at | date:'mediumDate' }}</span>
+              </div>
+            </div>
+            <div class="shortlist-card-right">
+              <div class="resume-score" [class]="scoreClass(item.aggregated_score)">{{ item.aggregated_score }}%</div>
+              <a [href]="item.file_url" target="_blank" rel="noopener noreferrer" class="view-btn">View PDF</a>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="notes-section">
+            <div *ngIf="!item.editingNotes" class="notes-display">
+              <p *ngIf="item.notes" class="notes-text">{{ item.notes }}</p>
+              <p *ngIf="!item.notes" class="notes-placeholder">No notes yet.</p>
+              <button class="notes-edit-btn" (click)="startEditNotes(item)">
+                {{ item.notes ? 'Edit note' : 'Add note' }}
+              </button>
+            </div>
+
+            <div *ngIf="item.editingNotes" class="notes-edit">
+              <textarea
+                class="notes-textarea"
+                [(ngModel)]="item.draftNotes"
+                rows="3"
+                placeholder="e.g. Strong SQL background, follow up in May"
+              ></textarea>
+              <div class="notes-edit-actions">
+                <button class="save-notes-btn" [disabled]="item.saving" (click)="saveNotes(item)">
+                  {{ item.saving ? 'Saving...' : 'Save' }}
+                </button>
+                <button class="cancel-notes-btn" (click)="cancelEditNotes(item)">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="remove-btn"
+            [disabled]="removingId === item.resume_id"
+            (click)="removeFromShortlist(item)"
+          >
+            {{ removingId === item.resume_id ? 'Removing...' : 'Remove' }}
+          </button>
+        </div>
+      </div>
 
     </ng-container>
 

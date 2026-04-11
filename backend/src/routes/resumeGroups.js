@@ -35,6 +35,13 @@ router.post('/', async (req, res, next) => {
       });
     }
 
+    const groupCount = await resumeGroupsService.countResumeGroupsByOwner(req.user.user_id);
+    if (groupCount >= 5) {
+      return res.status(409).json({
+        error: 'Resume limit reached. You can have a maximum of 5 resumes.'
+      });
+    }
+
     const group = await resumeGroupsService.createResumeGroup(
       req.user.user_id,
       groupInput.resumeTitle,

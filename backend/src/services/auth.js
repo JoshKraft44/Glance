@@ -74,7 +74,10 @@ function toSessionUser(user) {
     user_type: user.user_type,
     reputation: user.reputation,
     is_banned: user.is_banned,
-    created_at: user.created_at
+    created_at: user.created_at,
+    display_name: user.display_name ?? null,
+    role_title: user.role_title ?? null,
+    country: user.country ?? null
   };
 }
 
@@ -130,7 +133,7 @@ async function verifyPassword(password, storedHash) {
 
 async function findUserById(userId) {
   const result = await pool.query(
-    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at
+    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at, display_name, role_title, country
     FROM users
     WHERE user_id = $1`,
     [userId]
@@ -143,7 +146,7 @@ async function findUserByEmail(email) {
   const normalizedEmail = normalizeEmail(email);
 
   const result = await pool.query(
-    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at
+    `SELECT user_id, email, google_id, password_hash, user_type, reputation, is_banned, created_at, display_name, role_title, country
     FROM users
     WHERE email = $1`,
     [normalizedEmail]

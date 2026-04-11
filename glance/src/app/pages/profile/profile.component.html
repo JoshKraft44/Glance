@@ -27,23 +27,52 @@
 
           <div class="bio-section">
             <p *ngIf="!isEditing" class="user-bio">{{ userBio }}</p>
-            <textarea
-              *ngIf="isEditing"
-              [(ngModel)]="tempUserBio"
-              class="edit-input bio-input"
-              placeholder="Tell us about yourself"
-              rows="3"
-            ></textarea>
+
+            <div *ngIf="!isEditing" class="user-meta">
+              <span class="user-meta-item">{{ userCurrentRole || 'No role set' }}</span>
+              <span *ngIf="userCountry" class="user-meta-sep">&bull;</span>
+              <span *ngIf="userCountry" class="user-meta-item">{{ userCountry }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="isEditing" class="edit-fields">
+            <label class="edit-label">Current Role</label>
+            <input
+              type="text"
+              [(ngModel)]="tempCurrentRole"
+              class="edit-input"
+              placeholder="e.g. Looking for work"
+            />
+            <label class="edit-label">Country</label>
+            <div class="country-wrapper">
+              <input
+                type="text"
+                [(ngModel)]="countrySearch"
+                (focus)="showCountryDropdown = true"
+                (blur)="onCountryBlur()"
+                (ngModelChange)="tempCountry = ''"
+                class="edit-input"
+                placeholder="Search country..."
+                autocomplete="off"
+              />
+              <ul class="country-dropdown" *ngIf="showCountryDropdown && filteredCountries.length > 0">
+                <li
+                  *ngFor="let c of filteredCountries"
+                  (mousedown)="selectCountry(c)"
+                  [class.selected]="c === tempCountry"
+                >{{ c }}</li>
+              </ul>
+            </div>
           </div>
 
           <div *ngIf="isEditing" class="edit-actions">
-            <button class="save-btn" (click)="saveChanges()">Save</button>
-            <button class="cancel-btn" (click)="cancelEditing()">Cancel</button>
+            <button class="save-btn" (click)="saveChanges()" [disabled]="isSavingProfile">
+              {{ isSavingProfile ? 'Saving...' : 'Save' }}
+            </button>
+            <button class="cancel-btn" (click)="cancelEditing()" [disabled]="isSavingProfile">Cancel</button>
           </div>
 
-          <p *ngIf="isEditing" class="edit-note">
-            Name and bio edits are local for now and are not saved to the backend.
-          </p>
+          <p *ngIf="saveProfileError" class="edit-error">{{ saveProfileError }}</p>
         </div>
       </div>
 
@@ -240,41 +269,61 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" *ngIf="isStandardUser">
         <h2>Uploaded Resumes</h2>
 
         <div *ngIf="isLoadingUploads" class="empty-state">
-          <p class="text-slate-500">Loading uploaded resumes...</p>
+          <p>Loading uploaded resumes...</p>
         </div>
 
         <div *ngIf="!isLoadingUploads && uploadsError" class="empty-state">
-          <p class="text-red-500">{{ uploadsError }}</p>
+          <p style="color:#ef4444">{{ uploadsError }}</p>
         </div>
 
-        <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumes.length > 0">
-          <div class="activity-item" *ngFor="let resume of uploadedResumes">
-            <div>
-              <div class="activity-title">{{ resume.resumeTitle }}</div>
-              <div class="activity-date">
-                Target role: {{ resume.jobTitle }} &bull; V{{ resume.version }} &bull; {{ resume.uploadDate | date: 'mediumDate' }} &bull; Score: {{ resume.aggregatedScore }}%
+        <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumeGroups.length > 0" class="resume-group-list">
+          <div class="resume-group-item" *ngFor="let group of uploadedResumeGroups">
+
+            <!-- Group header row -->
+            <div class="resume-group-header">
+              <div class="resume-group-info">
+                <div class="activity-title">{{ group.resumeTitle }}</div>
+                <div class="activity-date">
+                  {{ group.jobTitle }}
+                  <span *ngIf="group.industry"> &bull; {{ group.industry }}</span>
+                  &bull; {{ group.versionCount }} {{ group.versionCount === 1 ? 'version' : 'versions' }}
+                  &bull; Latest: {{ group.latestUploadDate | date:'mediumDate' }}
+                </div>
+              </div>
+              <div class="resume-group-actions">
+                <span class="resume-score" [class.score-high]="group.latestScore >= 70" [class.score-mid]="group.latestScore >= 50 && group.latestScore < 70" [class.score-low]="group.latestScore < 50">
+                  {{ group.latestScore }}%
+                </span>
+                <a *ngIf="group.latestFileUrl" [href]="group.latestFileUrl" target="_blank" rel="noopener noreferrer" class="resume-link">Latest</a>
+                <button *ngIf="group.versionCount > 1" class="versions-toggle-btn" (click)="toggleVersions(group)">
+                  {{ group.expanded ? 'Hide' : 'Versions' }}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="versions-chevron" [class.rotated]="group.expanded" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
               </div>
             </div>
 
-            <a
-              *ngIf="resume.fileUrl"
-              [href]="resume.fileUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="resume-link"
-            >
-              Open
-            </a>
+            <!-- Version history (expandable) -->
+            <div class="version-list" *ngIf="group.expanded">
+              <div class="version-row" *ngFor="let v of group.versions">
+                <span class="version-label">V{{ v.version }}</span>
+                <span class="version-date">{{ v.uploadDate | date:'mediumDate' }}</span>
+                <span class="version-score" [class.score-high]="v.aggregatedScore >= 70" [class.score-mid]="v.aggregatedScore >= 50 && v.aggregatedScore < 70" [class.score-low]="v.aggregatedScore < 50">{{ v.aggregatedScore }}%</span>
+                <a *ngIf="v.fileUrl" [href]="v.fileUrl" target="_blank" rel="noopener noreferrer" class="resume-link">Open</a>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumes.length === 0" class="empty-state">
-          <p class="text-slate-500">No uploaded resumes yet</p>
-          <p class="text-sm text-slate-400">Upload your first resume and it will appear here</p>
+        <div *ngIf="!isLoadingUploads && !uploadsError && uploadedResumeGroups.length === 0" class="empty-state">
+          <p>No uploaded resumes yet</p>
+          <p>Upload your first resume and it will appear here</p>
         </div>
       </div>
 

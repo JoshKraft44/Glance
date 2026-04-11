@@ -4,6 +4,16 @@ const usersService = require('../services/users');
 
 const router = express.Router();
 
+router.patch('/me', requireAuth, async (req, res, next) => {
+    try {
+        const { displayName, currentRole, country } = req.body;
+        const updated = await usersService.updateProfile(req.user.user_id, { displayName, currentRole, country });
+        return res.json(updated);
+    } catch (err) {
+        return next(err);
+    }
+});
+
 router.get('/me/stats', requireAuth, async (req, res, next) => {
     try {
         const stats = await usersService.getUserStats(req.user.user_id);

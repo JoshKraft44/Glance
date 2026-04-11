@@ -7,8 +7,9 @@ import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
+import { COUNTRIES } from '../../shared/countries';
 import { RecruiterService, RecruiterVerification } from '../../services/recruiter.service';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, UpdateProfilePayload } from '../../services/auth.service';
 
 interface ProfileSessionUser {
   user_id: string;
@@ -16,6 +17,9 @@ interface ProfileSessionUser {
   user_type: string;
   reputation: number;
   created_at: string;
+  display_name: string | null;
+  role_title: string | null;
+  country: string | null;
 }
 
 interface AuthMeResponse {
@@ -66,14 +70,25 @@ interface ResumeGroupWithResumes extends ResumeGroup {
   resumes: ResumeVersion[];
 }
 
-interface UploadedResumeItem {
+interface UploadedResumeVersion {
   resumeId: string;
-  resumeTitle: string;
-  jobTitle: string;
   version: number;
   aggregatedScore: number;
   uploadDate: string;
   fileUrl: string;
+}
+
+interface UploadedResumeGroup {
+  groupId: string;
+  resumeTitle: string;
+  jobTitle: string;
+  industry: string | null;
+  latestScore: number;
+  versionCount: number;
+  latestUploadDate: string;
+  latestFileUrl: string;
+  versions: UploadedResumeVersion[];
+  expanded: boolean;
 }
 
 interface ProfileBadge {
@@ -116,9 +131,13 @@ export class ProfileComponent implements OnInit {
   ) {}
 
   hasUploadedResume = false;
-  uploadedResumes: UploadedResumeItem[] = [];
+  uploadedResumeGroups: UploadedResumeGroup[] = [];
   isLoadingUploads = false;
   uploadsError = '';
+
+  toggleVersions(group: UploadedResumeGroup) {
+    group.expanded = !group.expanded;
+  }
 
   showActivityModal = false;
 
@@ -127,8 +146,33 @@ export class ProfileComponent implements OnInit {
   }
 
   isEditing = false;
+  isSavingProfile = false;
+  saveProfileError = '';
   tempUserName = '';
-  tempUserBio = '';
+  tempCurrentRole = '';
+  tempCountry = '';
+  countrySearch = '';
+  showCountryDropdown = false;
+
+  readonly allCountries = COUNTRIES;
+
+  get filteredCountries(): string[] {
+    const q = this.countrySearch.toLowerCase();
+    return q ? this.allCountries.filter(c => c.toLowerCase().includes(q)) : this.allCountries;
+  }
+
+  selectCountry(c: string) {
+    this.tempCountry = c;
+    this.countrySearch = c;
+    this.showCountryDropdown = false;
+  }
+
+  onCountryBlur() {
+    setTimeout(() => { this.showCountryDropdown = false; }, 150);
+  }
+
+  userCurrentRole = '';
+  userCountry = '';
 
   stats = {
     reputationScore: 0,
@@ -177,20 +221,41 @@ export class ProfileComponent implements OnInit {
 
   startEditing() {
     this.isEditing = true;
+    this.saveProfileError = '';
     this.tempUserName = this.userName;
-    this.tempUserBio = this.userBio;
+    this.tempCurrentRole = this.userCurrentRole;
+    this.tempCountry = this.userCountry;
+    this.countrySearch = this.userCountry;
   }
 
   saveChanges() {
-    this.userName = this.tempUserName;
-    this.userBio = this.tempUserBio;
-    this.isEditing = false;
+    this.isSavingProfile = true;
+    this.saveProfileError = '';
+
+    const payload: UpdateProfilePayload = {
+      displayName: this.tempUserName.trim() || undefined,
+      currentRole: this.tempCurrentRole.trim() || undefined,
+      country: this.tempCountry.trim() || undefined
+    };
+
+    this.authService.updateProfile(payload).subscribe({
+      next: () => {
+        this.userName = this.tempUserName.trim() || this.userName;
+        this.userCurrentRole = this.tempCurrentRole.trim();
+        this.userCountry = this.tempCountry.trim();
+        this.isSavingProfile = false;
+        this.isEditing = false;
+      },
+      error: () => {
+        this.saveProfileError = 'Failed to save changes. Please try again.';
+        this.isSavingProfile = false;
+      }
+    });
   }
 
   cancelEditing() {
     this.isEditing = false;
-    this.tempUserName = '';
-    this.tempUserBio = '';
+    this.saveProfileError = '';
   }
 
   goToReview() {
@@ -281,9 +346,11 @@ export class ProfileComponent implements OnInit {
     const userType = this.authUser?.user_type ?? 'standard';
     const fallbackName = email ? email.split('@')[0] : 'User';
 
-    this.userName = fallbackName
-      .replace(/[._-]+/g, ' ')
-      .replace(/\b\w/g, (char) => char.toUpperCase());
+    this.userName = this.authUser?.display_name ||
+      fallbackName.replace(/[._-]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+
+    this.userCurrentRole = this.authUser?.role_title ?? '';
+    this.userCountry = this.authUser?.country ?? '';
 
     this.userBio = `${this.toTitleCase(userType)} reviewer - ${stats?.reputationTitle ?? 'Newcomer'}`;
   }
@@ -414,7 +481,7 @@ export class ProfileComponent implements OnInit {
           const groups = response.groups ?? [];
 
           if (groups.length === 0) {
-            return of([] as UploadedResumeItem[]);
+            return of([] as UploadedResumeGroup[]);
           }
 
           const requests = groups.map((group) =>
@@ -429,31 +496,40 @@ export class ProfileComponent implements OnInit {
             map((details) =>
               details
                 .filter((group): group is ResumeGroupWithResumes => Boolean(group))
-                .flatMap((group) =>
-                  (group.resumes ?? []).map((resume) => ({
-                    resumeId: resume.resume_id,
+                .map((group) => {
+                  const sorted = [...(group.resumes ?? [])].sort((a, b) => b.version - a.version);
+                  const latest = sorted[0];
+                  return {
+                    groupId: group.group_id,
                     resumeTitle: group.resume_title,
                     jobTitle: group.job_title,
-                    version: resume.version,
-                    aggregatedScore: resume.aggregated_score,
-                    uploadDate: resume.upload_date,
-                    fileUrl: this.resolveResumeFileUrl(resume.file_url)
-                  }))
-                )
-                .sort(
-                  (a, b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime()
-                )
+                    industry: (group as any).industry ?? null,
+                    latestScore: latest?.aggregated_score ?? 0,
+                    versionCount: sorted.length,
+                    latestUploadDate: latest?.upload_date ?? '',
+                    latestFileUrl: latest ? this.resolveResumeFileUrl(latest.file_url) : '',
+                    versions: sorted.map((r) => ({
+                      resumeId: r.resume_id,
+                      version: r.version,
+                      aggregatedScore: r.aggregated_score,
+                      uploadDate: r.upload_date,
+                      fileUrl: this.resolveResumeFileUrl(r.file_url)
+                    })),
+                    expanded: false
+                  } as UploadedResumeGroup;
+                })
+                .sort((a, b) => new Date(b.latestUploadDate).getTime() - new Date(a.latestUploadDate).getTime())
             )
           );
         }),
         catchError((error) => {
           this.uploadsError = error?.error?.error || 'Failed to load uploaded resumes.';
-          return of([] as UploadedResumeItem[]);
+          return of([] as UploadedResumeGroup[]);
         })
       )
-      .subscribe((items) => {
-        this.uploadedResumes = items;
-        this.hasUploadedResume = items.length > 0;
+      .subscribe((groups) => {
+        this.uploadedResumeGroups = groups;
+        this.hasUploadedResume = groups.length > 0;
         this.isLoadingUploads = false;
       });
   }
