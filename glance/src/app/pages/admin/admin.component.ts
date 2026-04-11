@@ -212,6 +212,15 @@ export class AdminComponent implements OnInit {
     this.showResumesModal = false;
   }
 
+  deleteResume(resume: AdminResume) {
+    if (!confirm(`Delete resume v${resume.version} (${resume.job_title})? This will permanently remove it and all its reviews.`)) return;
+    this.adminService.deleteResume(resume.resume_id).subscribe({
+      next: () => {
+        this.selectedUserResumes = this.selectedUserResumes.filter(r => r.resume_id !== resume.resume_id);
+      }
+    });
+  }
+
   resumeFileUrl(path: string): string {
     return this.adminService.fileUrl(path);
   }
@@ -246,6 +255,15 @@ export class AdminComponent implements OnInit {
   deleteReview(flag: AdminFlag) {
     if (!confirm(`Delete review ${flag.target_id}? This cannot be undone.`)) return;
     this.adminService.deleteReview(String(flag.target_id)).subscribe({
+      next: () => {
+        this.flags = this.flags.filter(f => f.flag_id !== flag.flag_id);
+      }
+    });
+  }
+
+  deleteFlaggedResume(flag: AdminFlag) {
+    if (!confirm(`Delete resume ${flag.target_id}? This will permanently remove it and all its reviews.`)) return;
+    this.adminService.deleteResume(String(flag.target_id)).subscribe({
       next: () => {
         this.flags = this.flags.filter(f => f.flag_id !== flag.flag_id);
       }
