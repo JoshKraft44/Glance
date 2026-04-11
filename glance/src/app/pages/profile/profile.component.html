@@ -128,7 +128,7 @@
 
             <div class="perf-card green-soft">
               <div class="perf-title">Feedback Quality</div>
-              <div class="perf-number">{{ performance.feedbackQuality }}</div>
+              <div class="perf-number">{{ performance.feedbackQuality > 0 ? performance.feedbackQuality + '%' : 'N/A' }}</div>
               <div class="perf-sub">Based on owner feedback ratings</div>
             </div>
           </div>

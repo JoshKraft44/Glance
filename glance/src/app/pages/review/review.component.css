@@ -13,6 +13,26 @@
 }
 
 /* ── Navbar ───────────────────────────────────────────── */
+/* ── Offline banner ───────────────────────────────────── */
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fef3c7;
+  border-bottom: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  flex-shrink: 0;
+}
+
+.offline-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 /* ── Empty state ──────────────────────────────────────── */
 .empty-state {
   flex: 1;
