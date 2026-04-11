@@ -103,4 +103,94 @@ router.get('/recruiter/trends', requireAuth, async (req, res, next) => {
   }
 });
 
+// Recruiter only: browse top resumes
+router.get('/recruiter/browse', requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.user_type !== 'recruiter' && req.user.user_type !== 'admin') {
+      return res.status(403).json({ error: 'Recruiter access required' });
+    }
+
+    const { industry, jobTitle, minScore, sort, limit, offset } = req.query;
+    const resumes = await recruiterService.browseResumes({
+      industry: industry || null,
+      jobTitle: jobTitle || null,
+      minScore: minScore != null && minScore !== '' ? minScore : null,
+      sort: sort || 'score',
+      limit,
+      offset,
+      excludeUserId: req.user.user_id
+    });
+
+    return res.json({ resumes });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Recruiter only: get shortlist
+router.get('/recruiter/shortlist', requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.user_type !== 'recruiter' && req.user.user_type !== 'admin') {
+      return res.status(403).json({ error: 'Recruiter access required' });
+    }
+
+    const items = await recruiterService.getShortlist(req.user.user_id);
+    return res.json({ items });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Recruiter only: add to shortlist
+router.post('/recruiter/shortlist', requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.user_type !== 'recruiter' && req.user.user_type !== 'admin') {
+      return res.status(403).json({ error: 'Recruiter access required' });
+    }
+
+    const { resumeId, notes } = req.body;
+    if (!resumeId) return res.status(400).json({ error: 'resumeId is required' });
+
+    const item = await recruiterService.addToShortlist(req.user.user_id, resumeId, notes);
+    return res.status(201).json(item);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Recruiter only: update shortlist notes
+router.put('/recruiter/shortlist/:resumeId', requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.user_type !== 'recruiter' && req.user.user_type !== 'admin') {
+      return res.status(403).json({ error: 'Recruiter access required' });
+    }
+
+    const item = await recruiterService.updateShortlistNotes(
+      req.user.user_id,
+      req.params.resumeId,
+      req.body.notes
+    );
+
+    if (!item) return res.status(404).json({ error: 'Shortlist item not found' });
+    return res.json(item);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Recruiter only: remove from shortlist
+router.delete('/recruiter/shortlist/:resumeId', requireAuth, async (req, res, next) => {
+  try {
+    if (req.user.user_type !== 'recruiter' && req.user.user_type !== 'admin') {
+      return res.status(403).json({ error: 'Recruiter access required' });
+    }
+
+    const deleted = await recruiterService.removeFromShortlist(req.user.user_id, req.params.resumeId);
+    if (!deleted) return res.status(404).json({ error: 'Shortlist item not found' });
+    return res.status(204).end();
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = router;

@@ -269,7 +269,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" *ngIf="isStandardUser">
         <h2>Uploaded Resumes</h2>
 
         <div *ngIf="isLoadingUploads" class="empty-state">
