@@ -1,4 +1,5 @@
 const pool = require('../../db/db');
+const { deleteFile } = require('./upload');
 
 async function updateUserRole(userId, userType) {
   const result = await pool.query(
@@ -105,6 +106,21 @@ async function deleteReview(reviewId) {
   return result.rows[0] || null;
 }
 
+async function deleteResume(resumeId) {
+  const result = await pool.query(
+    `DELETE FROM resumes WHERE resume_id = $1 RETURNING resume_id, file_url`,
+    [resumeId]
+  );
+  const deleted = result.rows[0];
+  if (!deleted) return null;
+
+  deleteFile(deleted.file_url).catch((err) => {
+    console.error('File delete failed after admin resume removal:', err);
+  });
+
+  return deleted;
+}
+
 module.exports = {
   updateUserRole,
   banUser,
@@ -114,5 +130,6 @@ module.exports = {
   updateReputation,
   listUsers,
   getResumesByUser,
-  deleteReview
+  deleteReview,
+  deleteResume
 };

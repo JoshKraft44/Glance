@@ -37,14 +37,18 @@ async function listFlags({ status } = {}) {
         CASE WHEN f.target_type = 'user'   THEN u_direct.user_type   END,
         CASE WHEN f.target_type = 'resume' THEN u_owner.user_type    END,
         CASE WHEN f.target_type = 'review' THEN u_reviewer.user_type END
-      ) AS target_user_type
+      ) AS target_user_type,
+      CASE WHEN f.target_type = 'review' THEN rv.resume_id END AS review_resume_id,
+      CASE WHEN f.target_type = 'review' THEN rg_review.job_title END AS review_job_title
     FROM flags f
-    LEFT JOIN users u_direct   ON f.target_type = 'user'   AND u_direct.user_id = f.target_id
-    LEFT JOIN resumes r        ON f.target_type = 'resume' AND r.resume_id = f.target_id
-    LEFT JOIN resume_groups g  ON r.group_id = g.group_id
-    LEFT JOIN users u_owner    ON f.target_type = 'resume' AND u_owner.user_id = g.owner_id
-    LEFT JOIN reviews rv       ON f.target_type = 'review' AND rv.review_id = f.target_id
-    LEFT JOIN users u_reviewer ON f.target_type = 'review' AND u_reviewer.user_id = rv.reviewer_id`;
+    LEFT JOIN users u_direct     ON f.target_type = 'user'   AND u_direct.user_id = f.target_id
+    LEFT JOIN resumes r          ON f.target_type = 'resume' AND r.resume_id = f.target_id
+    LEFT JOIN resume_groups g    ON r.group_id = g.group_id
+    LEFT JOIN users u_owner      ON f.target_type = 'resume' AND u_owner.user_id = g.owner_id
+    LEFT JOIN reviews rv         ON f.target_type = 'review' AND rv.review_id = f.target_id
+    LEFT JOIN resumes r_review   ON f.target_type = 'review' AND r_review.resume_id = rv.resume_id
+    LEFT JOIN resume_groups rg_review ON r_review.group_id = rg_review.group_id
+    LEFT JOIN users u_reviewer   ON f.target_type = 'review' AND u_reviewer.user_id = rv.reviewer_id`;
 
   if (status) {
     query += ` WHERE f.status = $1 ORDER BY f.created_at DESC`;

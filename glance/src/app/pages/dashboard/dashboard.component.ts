@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, retry, switchMap, timeout } from 'rxjs/operators';
 import { AuthService } from '../../services/auth.service';
+import { FlagService } from '../../services/flag.service';
 import { API_BASE_URL, resolvePublicPath } from '../../shared/api';
 
 interface ResumeGroup {
@@ -58,6 +59,7 @@ interface VersionHistoryItem {
 }
 
 interface RecentFeedbackItem {
+  review_id: string;
   name: string;
   role: string;
   time: string;
@@ -83,11 +85,14 @@ interface FeedbackTheme {
 export class DashboardComponent implements OnInit {
   private readonly apiUrl = API_BASE_URL;
 
+  flaggedReviewIds = new Set<string>();
+
   constructor(
     private router: Router,
     private authService: AuthService,
     private http: HttpClient,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private flagService: FlagService
   ) {}
 
   ngOnInit() {
@@ -377,6 +382,7 @@ export class DashboardComponent implements OnInit {
       )
       .slice(0, 5)
       .map((review) => ({
+        review_id: review.review_id,
         name: `Reviewer ${review.reviewer_id}`,
         role: review.reviewer_type === 'recruiter' ? 'Recruiter' : 'Reviewer',
         time: this.formatRelativeTime(review.created_at),
@@ -479,6 +485,7 @@ export class DashboardComponent implements OnInit {
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, 5)
       .map((review) => ({
+        review_id: review.review_id,
         name: `Reviewer ${review.reviewer_id}`,
         role: review.reviewer_type === 'recruiter' ? 'Recruiter' : 'Reviewer',
         time: this.formatRelativeTime(review.created_at),
@@ -645,5 +652,20 @@ export class DashboardComponent implements OnInit {
     }
 
     return themes.sort((a, b) => b.value - a.value).slice(0, 4);
+  }
+
+  flagReview(item: RecentFeedbackItem) {
+    if (this.flaggedReviewIds.has(item.review_id)) return;
+    const reason = prompt('Reason for reporting this feedback (optional):') ?? undefined;
+    this.flagService.submitFlag('review', item.review_id, reason || undefined).subscribe({
+      next: () => {
+        this.flaggedReviewIds.add(item.review_id);
+      },
+      error: (err) => {
+        if (err.status === 409) {
+          alert('You have already reported this feedback.');
+        }
+      }
+    });
   }
 }

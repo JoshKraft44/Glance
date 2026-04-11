@@ -29,6 +29,8 @@ export interface AdminFlag {
   target_email: string | null;
   target_is_banned: boolean | null;
   target_user_type: string | null;
+  review_resume_id: string | null;
+  review_job_title: string | null;
 }
 
 export interface AdminResume {
@@ -110,5 +112,9 @@ export class AdminService {
 
   deleteReview(reviewId: string): Observable<{ deleted: boolean; review_id: string }> {
     return this.http.delete<{ deleted: boolean; review_id: string }>(`${this.apiUrl}/admin/reviews/${reviewId}`, { withCredentials: true });
+  }
+
+  deleteResume(resumeId: string): Observable<{ deleted: boolean; resume_id: string }> {
+    return this.http.delete<{ deleted: boolean; resume_id: string }>(`${this.apiUrl}/admin/resumes/${resumeId}`, { withCredentials: true });
   }
 }
