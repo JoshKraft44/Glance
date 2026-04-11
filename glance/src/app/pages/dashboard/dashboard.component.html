@@ -260,6 +260,14 @@
               [ngClass]="item.verdict === 'Keep' ? 'border-cyan-400 text-cyan-600' : 'border-red-400 text-red-500'">
               {{ item.verdict }}
             </span>
+            <button
+              class="text-xs text-slate-300 hover:text-red-400 transition-colors"
+              [class.text-red-400]="flaggedReviewIds.has(item.review_id)"
+              [disabled]="flaggedReviewIds.has(item.review_id)"
+              (click)="flagReview(item)"
+              title="Report this feedback">
+              &#9873;
+            </button>
           </div>
         </div>
         <div class="space-y-1">

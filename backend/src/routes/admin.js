@@ -161,6 +161,23 @@ router.get('/admin/users/:userId/resumes', requireAdmin, async (req, res, next) 
   }
 });
 
+router.delete('/admin/resumes/:resumeId', requireAdmin, async (req, res, next) => {
+  try {
+    const deleted = await adminService.deleteResume(req.params.resumeId);
+
+    if (!deleted) {
+      return res.status(404).json({ error: 'Resume not found' });
+    }
+
+    logAction(req.user.user_id, 'resume_deleted', deleted.resume_id, null).catch((err) => {
+      console.error('Failed to log resume_deleted action:', err);
+    });
+    return res.json({ deleted: true, resume_id: deleted.resume_id });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.delete('/admin/reviews/:reviewId', requireAdmin, async (req, res, next) => {
   try {
     const deleted = await adminService.deleteReview(req.params.reviewId);

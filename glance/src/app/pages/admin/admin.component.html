@@ -77,10 +77,13 @@
             <tr *ngFor="let flag of flags">
               <td data-label="Target Type"><span class="target-badge">{{ flag.target_type }}</span></td>
               <td data-label="Responsible User">
-                <div class="flex items-center justify-start gap-2 w-full">
-                  <button *ngIf="flag.target_email && flag.target_user_id" class="email-link" (click)="openUserDetail(flag.target_user_id)">{{ flag.target_email }}</button>
-                  <span *ngIf="!flag.target_email" class="text-slate-400 text-sm">-</span>
-                  <span *ngIf="flag.target_is_banned" class="status-badge banned">Banned</span>
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2">
+                    <button *ngIf="flag.target_email && flag.target_user_id" class="email-link" (click)="openUserDetail(flag.target_user_id)">{{ flag.target_email }}</button>
+                    <span *ngIf="!flag.target_email" class="text-slate-400 text-sm">-</span>
+                    <span *ngIf="flag.target_is_banned" class="status-badge banned">Banned</span>
+                  </div>
+                  <span *ngIf="flag.target_type === 'review' && flag.review_job_title" class="text-xs text-slate-400">on resume: {{ flag.review_job_title }}</span>
                 </div>
               </td>
               <td class="text-slate-400 text-sm" data-label="Reason">{{ flag.reason || '-' }}</td>
@@ -96,6 +99,7 @@
                 <button *ngIf="flag.status === 'pending'" class="action-btn unban" (click)="resolveFlag(flag)">Resolve</button>
                 <button *ngIf="flag.status === 'pending'" class="action-btn ban" (click)="dismissFlag(flag)">Dismiss</button>
                 <button *ngIf="flag.status === 'pending' && flag.target_type === 'review'" class="action-btn ban" (click)="deleteReview(flag)">Delete Review</button>
+                <button *ngIf="flag.status === 'pending' && flag.target_type === 'resume'" class="action-btn ban" (click)="deleteFlaggedResume(flag)">Delete Resume</button>
               </td>
             </tr>
           </tbody>
@@ -263,7 +267,10 @@
           <td data-label="Version">v{{ r.version }}</td>
           <td data-label="Score">{{ r.aggregated_score }}</td>
           <td class="text-slate-400 text-sm" data-label="Uploaded">{{ r.upload_date | date:'mediumDate' }}</td>
-          <td class="actions-cell" data-label="Actions"><a [href]="resumeFileUrl(r.file_url)" target="_blank" class="action-btn unban" style="text-decoration:none">View</a></td>
+          <td class="flex gap-2 actions-cell" data-label="Actions">
+            <a [href]="resumeFileUrl(r.file_url)" target="_blank" class="action-btn unban" style="text-decoration:none">View</a>
+            <button class="action-btn ban" (click)="deleteResume(r)">Delete</button>
+          </td>
         </tr>
       </tbody>
     </table>
