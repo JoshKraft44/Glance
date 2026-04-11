@@ -1,15 +1,92 @@
 ﻿<div class="landing-page">
   <section class="hero">
-    <div class="hero-badge">Know in 10 seconds if your resume gets interviews</div>
-    <h1>Crowdsourced Resume<br />Feedback in Real-Time</h1>
-    <p>
-      Glance simulates real recruiter screening. Upload your resume, get fast
-      binary decisions from real people, and understand what works or doesn't
-      in those critical first 10 seconds
-    </p>
-    <div class="hero-actions">
-    <button class="hero-upload-btn" [routerLink]="uploadRoute">Upload Your Resume</button>
-  </div>
+    <div class="hero-content">
+      <div class="hero-badge">Know in 10 seconds if your resume gets interviews</div>
+      <h1>Crowdsourced Resume<br /><span class="hero-highlight">Feedback in Real-Time</span></h1>
+      <p class="hero-sub">Built by job seekers, for job seekers</p>
+      <p class="hero-desc">
+        Glance simulates real recruiter screening. Upload your resume, get fast
+        binary decisions from real people, and understand what works or doesn't
+        in those critical first 10 seconds.
+      </p>
+      <div class="hero-actions">
+        <button class="hero-upload-btn" [routerLink]="uploadRoute">Upload Your Resume &rarr;</button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="browser-mockup">
+        <div class="browser-chrome">
+          <div class="browser-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+          </div>
+          <div class="browser-url">glance.app/review</div>
+        </div>
+        <div class="browser-body">
+          <div class="mock-layout">
+            <div class="mock-sidebar">
+              <div class="mock-job-card">
+                <div class="mock-label">Reviewing for</div>
+                <div class="mock-role">Software Engineer</div>
+              </div>
+              <div class="mock-stats-bar">
+                <div class="mock-stat">
+                  <div class="mock-stat-val">14</div>
+                  <div class="mock-stat-lbl">Reviews Today</div>
+                </div>
+                <div class="mock-stat">
+                  <div class="mock-stat-val mock-orange">68%</div>
+                  <div class="mock-stat-lbl">Keep Rate</div>
+                </div>
+                <div class="mock-stat">
+                  <div class="mock-stat-val mock-orange">312</div>
+                  <div class="mock-stat-lbl">Reputation</div>
+                </div>
+              </div>
+              <div class="mock-tips-card">
+                <div class="mock-tips-title">Screening Tips</div>
+                <div class="mock-tip">Look at layout &amp; formatting</div>
+                <div class="mock-tip">Trust your gut reaction</div>
+                <div class="mock-tip">Be honest in your feedback</div>
+              </div>
+            </div>
+            <div class="mock-resume">
+              <div class="mock-resume-name"></div>
+              <div class="mock-resume-contact"></div>
+              <div class="mock-section-label"></div>
+              <div class="mock-line long"></div>
+              <div class="mock-line medium"></div>
+              <div class="mock-line long"></div>
+              <div class="mock-line short"></div>
+              <div class="mock-section-label mt"></div>
+              <div class="mock-line medium"></div>
+              <div class="mock-line long"></div>
+              <div class="mock-line short"></div>
+              <div class="mock-line medium"></div>
+              <div class="mock-section-label mt"></div>
+              <div class="mock-line long"></div>
+              <div class="mock-line medium"></div>
+            </div>
+            <div class="mock-verdict">
+              <div class="mock-timer-row">
+                <span class="mock-timer-label">Time Remaining:</span>
+                <span class="mock-timer-val">7s</span>
+              </div>
+              <div class="mock-timer-track"><div class="mock-timer-fill"></div></div>
+              <div class="mock-btn mock-keep">Keep</div>
+              <div class="mock-btn mock-trash">Trash</div>
+              <div class="mock-feedback-box">
+                <div class="mock-feedback-line"></div>
+                <div class="mock-feedback-line short"></div>
+              </div>
+              <div class="mock-submit-btn">Submit Review</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="problem-section">
