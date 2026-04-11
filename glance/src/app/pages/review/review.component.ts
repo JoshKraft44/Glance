@@ -67,11 +67,12 @@ export class ReviewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.loadNextResume();
-    this.http.get<{ reputation: number; reviewsGiven: number; avgPassRate: number | null }>(
+    this.http.get<{ reputation: number; reviewsGiven: number; avgPassRate: number | null; reviewsToday: number }>(
       `${API_BASE_URL}/users/me/stats`, { withCredentials: true }
     ).subscribe({
       next: (stats) => {
         this.reviewStats.reputation = stats.reputation ?? 0;
+        this.reviewStats.reviewsToday = stats.reviewsToday ?? 0;
         this.keepCount = Math.round(((stats.avgPassRate ?? 0) / 100) * stats.reviewsGiven);
         const initialReviews = stats.reviewsGiven ?? 0;
         if (initialReviews > 0) {
