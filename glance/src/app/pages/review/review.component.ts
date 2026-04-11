@@ -19,9 +19,14 @@ export class ReviewComponent implements OnInit, OnDestroy {
   private timerInterval: any;
   private prepInterval: any;
   private expireOverlayTimeout: any;
+  private retryTimeout: any;
+  private onlineHandler = () => this.onNetworkRestore();
+  private offlineHandler = () => this.onNetworkLost();
   private keepCount = 0;
   readonly TIMER_START = 10;
   readonly PREP_COUNTDOWN_START = 3;
+
+  isOffline = false;
 
   timeRemaining = this.TIMER_START;
   prepCountdownRemaining = this.PREP_COUNTDOWN_START;
@@ -66,6 +71,9 @@ export class ReviewComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.isOffline = !navigator.onLine;
+    window.addEventListener('online', this.onlineHandler);
+    window.addEventListener('offline', this.offlineHandler);
     this.loadNextResume();
     this.http.get<{ reputation: number; reviewsGiven: number; avgPassRate: number | null; reviewsToday: number }>(
       `${API_BASE_URL}/users/me/stats`, { withCredentials: true }
@@ -85,6 +93,25 @@ export class ReviewComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.clearTimers();
+    if (this.retryTimeout) clearTimeout(this.retryTimeout);
+    window.removeEventListener('online', this.onlineHandler);
+    window.removeEventListener('offline', this.offlineHandler);
+  }
+
+  private onNetworkLost() {
+    this.isOffline = true;
+    this.clearTimers();
+    this.cdr.detectChanges();
+  }
+
+  private onNetworkRestore() {
+    this.isOffline = false;
+    this.loadError = '';
+    this.cdr.detectChanges();
+    // If we were showing an error or waiting, reload
+    if (!this.currentResume) {
+      this.loadNextResume();
+    }
   }
 
   private startTimer() {
@@ -235,12 +262,18 @@ export class ReviewComponent implements OnInit, OnDestroy {
           this.clearTimers();
           return;
         }
-        this.loadError = error?.error?.error || 'Failed to load a resume. Please refresh and try again.';
-        this.hasAssignedResumes = true;
         this.currentResume = null;
         this.resumePreviewUrl = null;
         this.isSubmitting = false;
         this.clearTimers();
+        if (this.isOffline) {
+          this.loadError = 'You\'re offline. The review will resume automatically when your connection is restored.';
+        } else {
+          this.loadError = 'Connection lost. Retrying in 5 seconds...';
+          this.retryTimeout = setTimeout(() => {
+            if (!this.isOffline) this.loadNextResume();
+          }, 5000);
+        }
       }
     });
   }
