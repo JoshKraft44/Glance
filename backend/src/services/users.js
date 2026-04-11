@@ -119,6 +119,11 @@ async function getUserStats(userId) {
                 (SELECT COUNT(*)
                  FROM reviews
                  WHERE reviewer_id = $1
+                   AND created_at >= CURRENT_DATE) AS reviews_today,
+
+                (SELECT COUNT(*)
+                 FROM reviews
+                 WHERE reviewer_id = $1
                    AND feedback_rating = 'up') AS helpful_votes,
 
                 (SELECT COUNT(DISTINCT rg.owner_id)
@@ -151,6 +156,7 @@ async function getUserStats(userId) {
         avgPassRate:       row.avg_pass_rate !== null ? parseFloat(row.avg_pass_rate) : null,
         avgReviewTime:     row.avg_review_time !== null ? parseFloat(row.avg_review_time) : 0,
         reviewsThisWeek:   parseInt(row.reviews_this_week) || 0,
+        reviewsToday:      parseInt(row.reviews_today) || 0,
         helpfulVotes:      parseInt(row.helpful_votes) || 0,
         peopleHelped:      parseInt(row.people_helped) || 0,
         feedbackQuality:   row.feedback_quality !== null ? parseFloat(row.feedback_quality) : 0,
