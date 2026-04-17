@@ -1,36 +1,73 @@
-# seng513-202601-pg-28
+# Glance
 
-## Name
+Crowdsourced resume feedback built around the way resumes actually get read.
 
-Glance
+## Overview
 
-## Description
+Recruiters spend roughly seven seconds on a resume before deciding whether it moves forward. That decision happens behind closed doors, and the outcome — ghost or form rejection — gives applicants no signal about why. Generic advice on the internet fills the gap, but it assumes a reader who reads carefully, which isn't the reader applicants actually face.
 
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Glance runs that same screen as a feedback loop instead of a dead end. Users upload a resume; other users — applicants and recruiters — pass or fail it under a ten-second timer and leave two lines of feedback. Verdicts aggregate into a weighted rating, with reviewer weight shaped by reputation, role, and earned badges. The output is a pass rate plus concrete feedback, so a candidate can iterate against the actual screening process without burning real applications to do it.
 
-## Installation
+## Stack
 
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- **Frontend** — Angular 21, Angular Material, Tailwind, Capacitor (mobile shell)
+- **Backend** — Express 5, Passport (Google OAuth + email/password), session auth
+- **Database** — PostgreSQL 16
+- **LLM** — Ollama running `gemma3:1b` for feedback summarization
+- **Orchestration** — Docker Compose, separate dev and prod configurations
 
-## Docker Dev. Notes
+## Quickstart
 
-On changes to schema, the volume can be deleted via the below command. This step is necessary to run the new schema.
+The stack runs through Docker Compose. Ollama is a required service, so running the pieces individually outside Docker isn't recommended.
 
-`docker compose down -v`
+```bash
+git clone <repo-url> glance
+cd glance
 
-To run both fe/be
+cp .example.env .env
+cp backend/.example.env backend/.env
+# fill in POSTGRES_* in .env
+# fill in SESSION_SECRET (and optionally GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) in backend/.env
 
-`docker compose up` with optional `--build` flag to force image rebuilds.
-The build flag is useful when the dockerfile or packages are modified.
+docker compose up
+```
 
-## Usage
+Once healthy:
 
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- Frontend — <http://localhost:4200>
+- Backend — <http://localhost:8080>
+- Health — <http://localhost:8080/api/health>
 
-## Roadmap
+On first startup, the Ollama container pulls `gemma3:1b` before the backend is allowed to start. Subsequent runs reuse the cached model.
 
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+For a populated development database, see [`backend/db/README.md`](backend/db/README.md).
 
-## Project status
+## Environment
 
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Two env files, both git-ignored:
+
+| File           | Purpose                                                        |
+| -------------- | -------------------------------------------------------------- |
+| `.env`         | Postgres credentials consumed by `docker-compose.yml`          |
+| `backend/.env` | Backend runtime config — port, Google OAuth, session, Ollama   |
+
+Templates: `.example.env`, `backend/.example.env`. Production variants are suffixed `.prod`.
+
+Google OAuth is optional in development. With `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` unset, the backend falls back to email/password auth only.
+
+## Notes
+
+**Schema changes.** Postgres initializes from `backend/db/schema.sql` only on first volume creation. After editing the schema:
+
+```bash
+docker compose down -v
+docker compose up
+```
+
+This wipes all data. For migrations against an existing volume, apply SQL directly.
+
+**Rebuilding.** Use `docker compose up --build` when the Dockerfile or `package.json` changes.
+
+**Partial stack.** `docker compose up backend` (or `frontend`, `db`) brings up a subset. `backend` pulls in `db`, `ollama`, and `ollama-init` via `depends_on`.
+
+**AI-assisted content.** A handful of seeded content (job titles list, feedback phrase pool) was generated with an LLM. Prompts are kept in [`PROMPTS.md`](PROMPTS.md) for traceability.
